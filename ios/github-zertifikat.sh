@@ -59,6 +59,23 @@ EOF
       echo "Das Zertifikat passt nicht zu $DIR/distribution.key (mit einer anderen Anfrage erstellt?)."
       exit 1
     fi
+    # Team prüfen: Wer in mehreren Apple-Teams ist, erwischt im Entwickler-Portal
+    # leicht das falsche (Auswahl oben rechts). So ein Zertifikat passt zum
+    # Schlüssel, der Build scheitert aber erst Minuten später am Profil
+    # (26.11.2026 passiert).
+    TEAM="${JAMIE_TEAM_ID:-RTJNBK94F8}"
+    SUBJ=$(openssl x509 -noout -subject -nameopt RFC2253 -in "$DIR/distribution.pem")
+    case "$SUBJ" in
+      *"OU=$TEAM"*) ;;
+      *)
+        echo "Das Zertifikat gehört nicht zum JAMIE-Team ($TEAM):"
+        echo "  $SUBJ"
+        echo "Im Entwickler-Portal war oben rechts ein anderes Team gewählt. Mit dem Team"
+        echo "„Tina Glavanovitz“ neu anlegen (dieselbe Anfrage-Datei) oder ohne Portal:"
+        echo "  node ios/github-zertifikat-api.mjs anlegen …  (store/IOS-BUILD-GITHUB.md, Schritt C)"
+        exit 1
+        ;;
+    esac
     PASS=$(openssl rand -hex 16)
     # 3DES/SHA1 statt der OpenSSL-3-Standardwerte: macOS (security import) liest sonst die .p12 nicht.
     openssl pkcs12 -export -inkey "$DIR/distribution.key" -in "$DIR/distribution.pem" \
