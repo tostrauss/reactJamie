@@ -303,7 +303,8 @@ async function anlegen() {
 async function lesen() {
   const path = '/' + need('pfad').replace(/^\/+/, '');
   const j = await api('GET', path, Object.fromEntries(new URLSearchParams(opt.q || '')));
-  const rows = Array.isArray(j.data) ? j.data : [j.data];
+  // Eine leere Beziehung kommt als data: null (z. B. keine phasenweise Veröffentlichung).
+  const rows = (Array.isArray(j.data) ? j.data : [j.data]).filter(Boolean);
   for (const r of rows) console.log(r.id, JSON.stringify(r.attributes));
   if (!rows.length) console.log('(keine Einträge)');
 }
@@ -314,5 +315,7 @@ try {
   else await lesen();
 } catch (e) {
   if (!e.status) console.error(e.message || e);
-  process.exit(1);
+  // exitCode statt exit(): Ein sofortiges exit() direkt nach einer Abfrage
+  // löst unter Windows eine libuv-Meldung („Assertion failed … async.c“) aus.
+  process.exitCode = 1;
 }
