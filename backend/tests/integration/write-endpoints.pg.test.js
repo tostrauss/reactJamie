@@ -172,7 +172,7 @@ suite('write endpoints against real Postgres', () => {
     const fa = await import('../../src/utils/friendActivity.js');
     const fc = await import('../../src/controllers/featuredClubController.js');
     C = {
-      register: a.register, getStats: ad.getStats,
+      register: a.register, getStats: ad.getStats, getRecentUsers: ad.getRecentUsers,
       getFeaturedClubs: fc.getFeaturedClubs, getFeaturedClubsAdmin: fc.getFeaturedClubsAdmin,
       setFeaturedClubs: fc.setFeaturedClubs,
       updateProfile: a.updateProfile, completeOnboarding: a.completeOnboarding, getProfile: a.getProfile,
@@ -5813,6 +5813,107 @@ suite('write endpoints against real Postgres', () => {
         err.mockRestore();
       }
       expect((await pro()).active).toBeGreaterThan(0);
+    });
+  });
+
+  // ── Admin: Pro plaque in the users list (Tobi, 29.11.2026) ──────────────
+  // getRecentUsers flags each row with its live Pro subscription (pro_status /
+  // pro_store / pro_until) via a LEFT JOIN LATERAL, and still renders when the
+  // subscriptions table is missing (boot window, 42P01). Real SQL: the join,
+  // the store CASE and the fallback.
+  describe('admin users list: Pro flag (29.11.2026)', () => {
+    const mkUser = async (email, isAdmin = false) => (await db.query(
+      `INSERT INTO users (email, name, date_of_birth, gender, avatar_url, onboarding_completed, auth_provider, is_admin)
+       VALUES ($1, 'Pro', '1995-05-05', 'female', $2, TRUE, 'email', $3) RETURNING id`,
+      [email, avatar, isAdmin])).rows[0].id;
+    const sub = (userId, { status, endDays, subId, customer }) => db.query(
+      `INSERT INTO subscriptions (user_id, status, current_period_end, stripe_subscription_id, stripe_customer_id)
+       VALUES ($1, $2, NOW() + make_interval(days => $3::int), $4, $5)`,
+      [userId, status, endDays, subId, customer]);
+    // Search by the row's own (unique) email → at most one match, always on page one.
+    const rowFor = async (email, id) => {
+      const res = await call(C.getRecentUsers, { query: { search: email } });
+      ok(res);
+      return res.body.users.find((u) => u.id === id);
+    };
+
+    it('tags the live Apple subscriber, leaves non-payers and lapsed subs unflagged', async () => {
+      const appleEmail = 'userlist-pro-apple@x.com';
+      const apple = await mkUser(appleEmail);
+      await sub(apple, { status: 'active', endDays: 30, subId: `revenuecat:${apple}`, customer: `apple:${apple}` });
+      const appleRow = await rowFor(appleEmail, apple);
+      expect(appleRow.pro_status).toBe('active');
+      expect(appleRow.pro_store).toBe('apple');
+      expect(new Date(appleRow.pro_until).getTime()).toBeGreaterThan(Date.now());
+
+      const trialEmail = 'userlist-pro-trial@x.com';
+      const trial = await mkUser(trialEmail);
+      await sub(trial, { status: 'trialing', endDays: 14, subId: 'sub_userlist_trial', customer: 'cus_userlist_trial' });
+      const trialRow = await rowFor(trialEmail, trial);
+      expect(trialRow.pro_status).toBe('trialing');
+      expect(trialRow.pro_store).toBe('web');
+
+      const plainEmail = 'userlist-pro-plain@x.com';
+      const plain = await mkUser(plainEmail);
+      expect((await rowFor(plainEmail, plain)).pro_status ?? null).toBe(null);
+
+      // status active but the period already ran out → not Pro now, no flag
+      const lapsedEmail = 'userlist-pro-lapsed@x.com';
+      const lapsed = await mkUser(lapsedEmail);
+      await sub(lapsed, { status: 'active', endDays: -1, subId: 'sub_userlist_lapsed', customer: 'cus_userlist_lapsed' });
+      expect((await rowFor(lapsedEmail, lapsed)).pro_status ?? null).toBe(null);
+    });
+
+    it('without the subscriptions table (boot window): the list still renders, unflagged', async () => {
+      const email = 'userlist-pro-bootwin@x.com';
+      const u = await mkUser(email);
+      try {
+        await db.query('ALTER TABLE subscriptions RENAME TO subscriptions_bootwin2');
+        const row = await rowFor(email, u);
+        expect(row).toBeTruthy();
+        expect(row.pro_status ?? null).toBe(null);
+      } finally {
+        await db.query('ALTER TABLE IF EXISTS subscriptions_bootwin2 RENAME TO subscriptions');
+      }
+    });
+
+    it('the Pro filter (pro=1) keeps only live subscribers, and total agrees', async () => {
+      const proEmail = 'userlist-filter-pro@x.com';
+      const p = await mkUser(proEmail);
+      await sub(p, { status: 'active', endDays: 30, subId: `revenuecat:${p}`, customer: `apple:${p}` });
+      const plainEmail = 'userlist-filter-plain@x.com';
+      const q = await mkUser(plainEmail);
+
+      // search + filter: the subscriber comes back, with one match → total 1
+      const resPro = await call(C.getRecentUsers, { query: { search: proEmail, pro: '1' } });
+      ok(resPro);
+      expect(resPro.body.users.map((u) => u.id)).toContain(p);
+      expect(resPro.body.total).toBe(1);
+
+      // the non-payer is filtered out, totals agree with the (empty) rows
+      const resPlain = await call(C.getRecentUsers, { query: { search: plainEmail, pro: '1' } });
+      ok(resPlain);
+      expect(resPlain.body.users).toHaveLength(0);
+      expect(resPlain.body.total).toBe(0);
+      expect(q).toBeGreaterThan(0); // q created, just not expected in the filtered list
+
+      // unscoped: every row the filter returns really is Pro
+      const resAll = await call(C.getRecentUsers, { query: { pro: '1', limit: '200' } });
+      ok(resAll);
+      expect(resAll.body.users.length).toBeGreaterThan(0);
+      for (const u of resAll.body.users) expect(u.pro_status).toBeTruthy();
+    });
+
+    it('the Pro filter without the subscriptions table: empty, no crash', async () => {
+      try {
+        await db.query('ALTER TABLE subscriptions RENAME TO subscriptions_bootwin3');
+        const res = await call(C.getRecentUsers, { query: { pro: '1' } });
+        ok(res);
+        expect(res.body.users).toHaveLength(0);
+        expect(res.body.total).toBe(0);
+      } finally {
+        await db.query('ALTER TABLE IF EXISTS subscriptions_bootwin3 RENAME TO subscriptions');
+      }
     });
   });
 

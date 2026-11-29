@@ -2727,7 +2727,8 @@
       "viewProfile": "Profil ansehen",
       "loading": "Lädt…",
       "empty": "Keine Nutzer gefunden.",
-      "loadMoreFmt": "Mehr laden ({{shown}} von {{total}})"
+      "loadMoreFmt": "Mehr laden ({{shown}} von {{total}})",
+      "onlyPro": "Nur Pro"
     },
     "userModal": {
       "title": "Nutzer verwalten",

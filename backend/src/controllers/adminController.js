@@ -226,6 +226,8 @@ export const getRecentUsers = async (req, res) => {
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 200);
     const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
     const search = (req.query.search || '').trim();
+    // „nur Pro“ toggle (Tobi, 29.11.2026): show only users with a live sub.
+    const onlyPro = /^(1|true|yes)$/i.test(String(req.query.pro || ''));
 
     // Build a shared WHERE clause + params for both the count and page queries
     // so totals always agree with the rows returned.
@@ -242,29 +244,91 @@ export const getRecentUsers = async (req, res) => {
       clause += ')';
       filters.push(clause);
     }
-    const where = filters.length ? `WHERE ${filters.join(' AND ')}` : '';
-
-    const totalRes = await db.query(
-      `SELECT COUNT(*)::int AS total FROM users ${where}`,
-      params
-    );
+    // The Pro filter — same pro_now rule as the per-row flag below. Added to
+    // BOTH the count and the page query (whereFull) so „X von Y“ stays honest.
+    // whereSearch (search only) drives the no-subscriptions-table fallback.
+    const proExists = `EXISTS (SELECT 1 FROM subscriptions sp
+             WHERE sp.user_id = users.id
+               AND sp.status IN ('active','trialing','canceling')
+               AND sp.current_period_end > NOW())`;
+    const whereSearch = filters.length ? `WHERE ${filters.join(' AND ')}` : '';
+    const proFilters = onlyPro ? [...filters, proExists] : filters;
+    const whereFull = proFilters.length ? `WHERE ${proFilters.join(' AND ')}` : '';
 
     const pageParams = [...params, limit, offset];
-    const result = await db.query(`
-      SELECT id, name, email, location, avatar_url, created_at, last_seen,
+    const limitPh = `$${pageParams.length - 1}`;
+    const offsetPh = `$${pageParams.length}`;
+
+    // Columns every variant returns. Unqualified names stay unambiguous: only
+    // the users table exposes them — the Pro lateral below exposes pro_* only.
+    const cols = `id, name, email, location, avatar_url, created_at, last_seen,
              is_trusted_user, trusted_count, onboarding_completed, is_admin, is_active,
-             EXTRACT(YEAR FROM AGE(date_of_birth))::int AS age
+             EXTRACT(YEAR FROM AGE(date_of_birth))::int AS age`;
+
+    // JAMIE Pro flag per row (Tobi, 29.11.2026: „wer in der Liste Pro hat“).
+    // The user's one active-ish, unexpired subscription → its status, store and
+    // end date. Same pro_now rule as the dashboard headline and isUserPro
+    // (subscriptionController). A user pays through at most one channel at a
+    // time (subscriptions_one_active_per_user), so the latest-ending row is
+    // unambiguous. is_admin / sandbox are deliberately NOT filtered out here:
+    // this list identifies people, and a team member or TestFlight tester who
+    // really holds the entitlement is Pro — the row's own ADMIN tag and the
+    // store label (apple/google/web) say which is which.
+    const withPro = `
+      SELECT ${cols}, pro.pro_status, pro.pro_store, pro.pro_until
       FROM users
-      ${where}
+      LEFT JOIN LATERAL (
+        SELECT s.status AS pro_status,
+               CASE WHEN s.stripe_customer_id LIKE 'apple:%'  THEN 'apple'
+                    WHEN s.stripe_customer_id LIKE 'google:%' THEN 'google'
+                    ELSE 'web' END                            AS pro_store,
+               s.current_period_end                           AS pro_until
+          FROM subscriptions s
+         WHERE s.user_id = users.id
+           AND s.status IN ('active','trialing','canceling')
+           AND s.current_period_end > NOW()
+         ORDER BY s.current_period_end DESC
+         LIMIT 1
+      ) pro ON TRUE
+      ${whereFull}
       ORDER BY created_at DESC
-      LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}
-    `, pageParams);
+      LIMIT ${limitPh} OFFSET ${offsetPh}`;
+
+    // Fallback for a database without the subscriptions table yet (fresh DB /
+    // boot window, 42P01): the list must still render, just without the flag.
+    // Only used when the Pro FILTER is off — with it on there are no Pro users
+    // yet, so that case short-circuits to empty below.
+    const withoutPro = `
+      SELECT ${cols}
+      FROM users
+      ${whereSearch}
+      ORDER BY created_at DESC
+      LIMIT ${limitPh} OFFSET ${offsetPh}`;
+
+    const countOf = async (clause) =>
+      (await db.query(`SELECT COUNT(*)::int AS total FROM users ${clause}`, params)).rows[0].total;
+
+    // Page first: if the Pro lateral trips on a missing table, we skip straight
+    // to the fallback and never run a count that would fail the same way.
+    let rows, total;
+    try {
+      rows = (await db.query(withPro, pageParams)).rows;
+      total = await countOf(whereFull);
+    } catch (err) {
+      if (err?.code !== '42P01') throw err;
+      if (onlyPro) {
+        rows = []; total = 0;
+      } else {
+        rows = (await db.query(withoutPro, pageParams)).rows;
+        total = await countOf(whereSearch);
+      }
+    }
 
     res.json({
       // Abzeichen-Stufe + confirmed-meetup count next to the ✓ — admins get
       // the count to spot farming (two accounts ticking each other).
-      users: await attachAttendanceTiers(db, result.rows, { countField: 'attendance_count' }),
-      total: totalRes.rows[0].total,
+      users: await attachAttendanceTiers(db, rows, { countField: 'attendance_count' }),
+      total,
       limit,
       offset,
     });

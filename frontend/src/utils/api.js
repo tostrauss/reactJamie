@@ -957,8 +957,9 @@ export const analytics = {
 export const admin = {
   getStats: () => axiosInstance.get('/admin/stats'),
   // Searchable + paginated user list. Returns { users, total, limit, offset }.
-  getUsers: ({ limit = 50, offset = 0, search = '' } = {}) =>
-    axiosInstance.get('/admin/users', { params: { limit, offset, search } }),
+  // pro: true → only users with a live Pro subscription.
+  getUsers: ({ limit = 50, offset = 0, search = '', pro = false } = {}) =>
+    axiosInstance.get('/admin/users', { params: { limit, offset, search, ...(pro ? { pro: 1 } : {}) } }),
   deleteUser: (id) => axiosInstance.delete(`/admin/users/${id}`),
   // Toggle roles. Send only the fields you want to change, e.g.
   // { is_admin: true } or { is_trusted_user: false }.

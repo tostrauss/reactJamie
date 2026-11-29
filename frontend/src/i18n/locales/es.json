@@ -2727,7 +2727,8 @@
       "viewProfile": "Ver perfil",
       "loading": "Cargando…",
       "empty": "No se encontraron usuarios.",
-      "loadMoreFmt": "Cargar más ({{shown}} de {{total}})"
+      "loadMoreFmt": "Cargar más ({{shown}} de {{total}})",
+      "onlyPro": "Solo Pro"
     },
     "userModal": {
       "title": "Gestionar usuario",

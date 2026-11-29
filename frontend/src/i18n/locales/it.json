@@ -2727,7 +2727,8 @@
       "viewProfile": "Vedi profilo",
       "loading": "Caricamento…",
       "empty": "Nessun utente trovato.",
-      "loadMoreFmt": "Carica altri ({{shown}} di {{total}})"
+      "loadMoreFmt": "Carica altri ({{shown}} di {{total}})",
+      "onlyPro": "Solo Pro"
     },
     "userModal": {
       "title": "Gestisci utente",

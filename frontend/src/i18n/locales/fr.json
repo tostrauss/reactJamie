@@ -2727,7 +2727,8 @@
       "viewProfile": "Voir le profil",
       "loading": "Chargement…",
       "empty": "Aucun utilisateur trouvé.",
-      "loadMoreFmt": "Charger plus ({{shown}} sur {{total}})"
+      "loadMoreFmt": "Charger plus ({{shown}} sur {{total}})",
+      "onlyPro": "Pro uniquement"
     },
     "userModal": {
       "title": "Gérer l'utilisateur",

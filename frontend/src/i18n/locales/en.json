@@ -2727,7 +2727,8 @@
       "viewProfile": "View profile",
       "loading": "Loading…",
       "empty": "No users found.",
-      "loadMoreFmt": "Load more ({{shown}} of {{total}})"
+      "loadMoreFmt": "Load more ({{shown}} of {{total}})",
+      "onlyPro": "Pro only"
     },
     "userModal": {
       "title": "Manage user",

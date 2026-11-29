@@ -38,6 +38,15 @@ export const AdminDashboard = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const dateLocale = (i18n.resolvedLanguage || i18n.language || 'de').startsWith('en') ? 'en-US' : (i18n.resolvedLanguage || i18n.language || 'de').startsWith('it') ? 'it-IT' : ((i18n.resolvedLanguage || i18n.language || 'de').startsWith('fr') ? 'fr-FR' : (i18n.resolvedLanguage || i18n.language || 'de').startsWith('es') ? 'es-ES' : 'de-DE');
+  // Tooltip for the Pro plaque in the users list: state, store and end date.
+  const proTitle = (u) => {
+    const store = u.pro_store === 'apple' ? 'Apple' : u.pro_store === 'google' ? 'Google Play' : 'Web';
+    const until = u.pro_until ? new Date(u.pro_until).toLocaleDateString(dateLocale) : null;
+    const state = u.pro_status === 'trialing' ? 'Pro-Testphase'
+      : u.pro_status === 'canceling' ? 'Pro (gekündigt, läuft noch)'
+      : 'Pro aktiv';
+    return [state, store, until && `bis ${until}`].filter(Boolean).join(' · ');
+  };
   const [stats, setStats] = useState(null);
   const [screens, setScreens] = useState([]);
   const [pendingClubs, setPendingClubs] = useState([]);
@@ -56,14 +65,15 @@ export const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
   const [userTotal, setUserTotal] = useState(0);
   const [userSearch, setUserSearch] = useState('');
+  const [onlyPro, setOnlyPro] = useState(false);
   const [usersLoading, setUsersLoading] = useState(false);
 
   // Stable (empty deps) so the debounce effect below only re-runs on
-  // userSearch change, not on every users-array update.
-  const loadUsers = useCallback(async ({ reset = false, search = '', offset = 0 } = {}) => {
+  // userSearch / onlyPro change, not on every users-array update.
+  const loadUsers = useCallback(async ({ reset = false, search = '', offset = 0, pro = false } = {}) => {
     setUsersLoading(true);
     try {
-      const res = await admin.getUsers({ limit: USERS_PAGE_SIZE, offset, search });
+      const res = await admin.getUsers({ limit: USERS_PAGE_SIZE, offset, search, pro });
       // Backwards-tolerant: old backend returned a bare array, new one
       // returns { users, total }.
       const data = res.data;
@@ -78,12 +88,13 @@ export const AdminDashboard = () => {
     }
   }, []);
 
-  // Debounced search — also handles the initial load (userSearch starts '').
+  // Debounced search — also handles the initial load (userSearch starts '')
+  // and reloads from the top whenever the „nur Pro“ filter flips.
   useEffect(() => {
     const term = userSearch.trim();
-    const h = setTimeout(() => loadUsers({ reset: true, search: term, offset: 0 }), 300);
+    const h = setTimeout(() => loadUsers({ reset: true, search: term, offset: 0, pro: onlyPro }), 300);
     return () => clearTimeout(h);
-  }, [userSearch, loadUsers]);
+  }, [userSearch, onlyPro, loadUsers]);
 
   // Role change from the manage modal: patch the row in place. KPIs refresh on
   // the next dashboard reload — stale-ish numbers for a few seconds are fine.
@@ -239,7 +250,7 @@ export const AdminDashboard = () => {
           </button>
           <h1 style={{ color: '#FD7666', fontSize: 24, fontWeight: 800, margin: 0, flex: 1 }}>{t('admin.title')}</h1>
           <button
-            onClick={() => { load(); loadUsers({ reset: true, search: userSearch.trim(), offset: 0 }); }}
+            onClick={() => { load(); loadUsers({ reset: true, search: userSearch.trim(), offset: 0, pro: onlyPro }); }}
             style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: 13 }}
           >
             {t('admin.refresh')}
@@ -603,6 +614,24 @@ export const AdminDashboard = () => {
             )}
           </div>
 
+          {/* „Nur Pro“ — server-side filter to only users with a live sub. */}
+          <div style={{ marginBottom: 12 }}>
+            <button
+              onClick={() => setOnlyPro((v) => !v)}
+              aria-pressed={onlyPro}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                padding: '7px 12px', borderRadius: 999, cursor: 'pointer',
+                fontSize: 13, fontWeight: 700, letterSpacing: 0.3,
+                border: onlyPro ? '1px solid #f5c542' : '1px solid rgba(255,255,255,0.15)',
+                background: onlyPro ? '#f5c542' : 'transparent',
+                color: onlyPro ? '#1a1300' : 'rgba(255,255,255,0.8)',
+              }}
+            >
+              ⭐ {t('admin.users.onlyPro')}
+            </button>
+          </div>
+
           <div style={{ background: 'var(--bg-card, #1e2235)', borderRadius: 16, overflow: 'hidden' }}>
             {users.length === 0 ? (
               <div style={{ padding: 20, fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>
@@ -632,6 +661,18 @@ export const AdminDashboard = () => {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ color: '#fff', fontSize: 14, fontWeight: 600 }}>
                     <UserName name={u.name} age={u.age} />
+                    {u.pro_status && (
+                      <span
+                        title={proTitle(u)}
+                        style={{
+                          marginLeft: 6, fontSize: 10, fontWeight: 800, letterSpacing: 0.5,
+                          color: '#1a1300', background: u.pro_status === 'trialing' ? '#fde68a' : '#f5c542',
+                          borderRadius: 6, padding: '1px 5px', verticalAlign: 'middle',
+                        }}
+                      >
+                        {u.pro_status === 'trialing' ? 'PRO · TEST' : 'PRO'}
+                      </span>
+                    )}
                     {u.is_admin && <span style={{ color: '#FD7666', marginLeft: 6, fontSize: 10, fontWeight: 700, letterSpacing: 0.5 }}>ADMIN</span>}
                     {u.is_trusted_user && <span style={{ color: '#4ade80', marginLeft: 6, fontSize: 12 }}>✓</span>}
                     {u.attendance_step > 0 && (
@@ -672,7 +713,7 @@ export const AdminDashboard = () => {
               Search is server-side, so total reflects the filtered set. */}
           {users.length < userTotal && (
             <button
-              onClick={() => loadUsers({ reset: false, search: userSearch.trim(), offset: users.length })}
+              onClick={() => loadUsers({ reset: false, search: userSearch.trim(), offset: users.length, pro: onlyPro })}
               disabled={usersLoading}
               style={{
                 width: '100%', marginTop: 12, padding: '12px 16px', borderRadius: 12,
