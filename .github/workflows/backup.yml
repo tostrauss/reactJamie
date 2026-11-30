@@ -98,4 +98,13 @@ jobs:
           # die S3-kompatible Anbieter wie R2 ablehnen können — nur bei Bedarf.
           AWS_REQUEST_CHECKSUM_CALCULATION:  when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION:  when_required
+          # R2 kennt nur die Region "auto". Ohne feste Angabe nimmt die AWS-CLI
+          # die Region des Runners: Der Lauf vom 30.11.2026 landete erstmals auf
+          # einem Runner in der AWS-Cloud ("Region: us-west-2") und scheiterte
+          # beim Upload mit InvalidRegionName — nach elf grünen Tagen auf
+          # anderen Runnern. Fest setzen und die Metadaten-Abfrage abschalten,
+          # damit der Ort des Runners nie wieder mitentscheidet.
+          AWS_DEFAULT_REGION:                auto
+          AWS_REGION:                        auto
+          AWS_EC2_METADATA_DISABLED:         "true"
         run: bash backend/scripts/backup-db.sh
