@@ -319,9 +319,8 @@
   letter-spacing: 0.4px;
 }
 
-.form-label-icon {
-  font-size: 14px;
-}
+/* No section emoji in front of a label any more — „Community/Club gründen“
+   never had them (test video 30.11.2026). */
 
 .input {
   width: 100%;
@@ -1002,5 +1001,3 @@ label.upload-placeholder,
   padding-bottom: 18px;
 }
 
-/* An empty icon slot must not indent its label (the title label has none). */
-.form-label-icon:empty { display: none; }

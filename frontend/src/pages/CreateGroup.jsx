@@ -351,7 +351,7 @@ export const CreateGroup = () => {
         <div className="create-content">
           <div className="form-section">
             <label className="form-label">
-              <span className="form-label-icon"></span> {t('createGroup.step1.titleLabel')}
+              {t('createGroup.step1.titleLabel')}
               <span style={{ marginLeft: 'auto', color: 'var(--text-muted)', fontWeight: 400, fontSize: 12 }}>
                 {formData.name.length}/15
               </span>
@@ -371,7 +371,7 @@ export const CreateGroup = () => {
 
           <div className={`form-section${missing.categories ? ' is-missing' : ''}`}>
             <label className="form-label">
-              <span className="form-label-icon">🏷️</span> {t('createGroup.step1.categoryLabel')}
+              {t('createGroup.step1.categoryLabel')}
             </label>
             {missing.categories && <p className="form-missing form-missing--top">{t('createGroup.missingPick')}</p>}
             <div className="main-category-grid">
@@ -392,7 +392,7 @@ export const CreateGroup = () => {
           {formData.mainCategory && (
             <div className="form-section">
               <label className="form-label">
-                <span className="form-label-icon">🎯</span> {t('createGroup.step1.subCategoryLabel')}
+                {t('createGroup.step1.subCategoryLabel')}
                 {' '}<span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>({formData.categories.length}/3)</span>
               </label>
 
@@ -442,7 +442,7 @@ export const CreateGroup = () => {
 
           <div className="form-section">
             <label className="form-label">
-              <span className="form-label-icon">📝</span> {t('createGroup.step1.descLabel')}
+              {t('createGroup.step1.descLabel')}
             </label>
             <textarea
               name="description"
@@ -456,7 +456,7 @@ export const CreateGroup = () => {
 
           <div className="form-section">
             <label className="form-label">
-              <span className="form-label-icon">📸</span> {t('createGroup.step1.imageLabel')}
+              {t('createGroup.step1.imageLabel')}
             </label>
             <div className="image-upload-area">
               {formData.imagePreview ? (
@@ -497,7 +497,7 @@ export const CreateGroup = () => {
           {/* Date */}
           <div className="form-section">
             <label className="form-label">
-              <span className="form-label-icon">📅</span> {t('createGroup.step2.whenLabel')}
+              {t('createGroup.step2.whenLabel')}
             </label>
             {/* Native date picker — opens the OS calendar wheel on iOS/Android.
                 `min` blocks past dates (a past date silently hides the group
@@ -521,7 +521,7 @@ export const CreateGroup = () => {
 
           <div className="form-section">
             <label className="form-label">
-              <span className="form-label-icon">📍</span> {t('createGroup.step2.locationLabel')}
+              {t('createGroup.step2.locationLabel')}
             </label>
             <input
               ref={locationRef}
@@ -542,7 +542,7 @@ export const CreateGroup = () => {
 
           <div className="form-section">
             <label className="form-label">
-              <span className="form-label-icon">👥</span> {t('createGroup.step2.maxLabel')}
+              {t('createGroup.step2.maxLabel')}
             </label>
             <div className="counter-input">
               <button
@@ -565,7 +565,7 @@ export const CreateGroup = () => {
           {showLevel && (
             <div className="form-section">
               <label className="form-label">
-                <span className="form-label-icon">⚡</span> {t('createGroup.step2.levelLabel')}
+                {t('createGroup.step2.levelLabel')}
               </label>
               <div className="level-options">
                 {LEVELS.map(({ value, key }) => (
@@ -583,7 +583,7 @@ export const CreateGroup = () => {
 
           <div className="form-section">
             <label className="form-label">
-              <span className="form-label-icon">🎯</span> {t('createGroup.step2.ageLabel')}
+              {t('createGroup.step2.ageLabel')}
             </label>
             <p className="form-hint">{t('createGroup.step2.ageHint')}</p>
             <div className="age-range-row">
@@ -619,7 +619,7 @@ export const CreateGroup = () => {
 
           <div className="form-section">
             <label className="form-label">
-              <span className="form-label-icon">🔒</span> {t('createGroup.step2.visibilityLabel')}
+              {t('createGroup.step2.visibilityLabel')}
             </label>
             <div className="visibility-toggle">
               <button
@@ -650,7 +650,7 @@ export const CreateGroup = () => {
       {/* Step 3 — Preview */}
       {step === 3 && (
         <div className="create-content">
-          <p className="preview-intro">{t('createGroup.step3.title')} 👀</p>
+          <p className="preview-intro">{t('createGroup.step3.title')}</p>
           <div className="preview-card">
             {formData.imagePreview ? (
               <img src={formData.imagePreview} alt="" className="preview-image" decoding="async" />

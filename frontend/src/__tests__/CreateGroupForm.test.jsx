@@ -46,3 +46,15 @@ describe('CreateGroup — head and missing fields', () => {
     expect(screen.getByText('Bitte auswählen')).toBeTruthy();
   });
 });
+
+// Test video 30.11.2026: section emoji (🏷️ 📝 📸 📅 📍 …) only in
+// „Treffen erstellen“, never in „Community/Club gründen“ — now none anywhere.
+describe('CreateGroup — labels without section emoji', () => {
+  it('no emoji slot in front of any label, the preview title without 👀', () => {
+    const { container } = renderForm();
+    expect(container.querySelector('.form-label-icon')).toBeNull();
+    for (const label of container.querySelectorAll('.form-label')) {
+      expect(label.textContent.trim()).toMatch(/^[\p{L}]/u);
+    }
+  });
+});
