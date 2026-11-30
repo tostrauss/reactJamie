@@ -10186,4 +10186,167 @@ suite('write endpoints against real Postgres', () => {
       expect((await stats()).today.total).toBe(inVienna.length);
     });
   });
+
+  // ── Chats without a picture (UI-Paket 30.11.2026, Session C) ──────────────
+  // A club event without its own picture shows its club's (parent_club_image
+  // in getUserGroups, getGroupById and /friends/going), a meetup or event
+  // without either up to four members' faces (getJoinedGroupPreviews) — never
+  // a blocked person (either direction), never a frozen account, and only for
+  // the caller's own memberships, whatever ids the client sends.
+  describe('chat pictures: club picture + member mosaic (UI-Paket 30.11.2026)', () => {
+    const P = {};
+    let G, hub;
+    const pic = (key) => `https://app.jamie-app.com/media/uploads/smoke-cb-${key}.webp`;
+
+    const mk = async (key, { face = true, active = true } = {}) => {
+      const r = await db.query(
+        `INSERT INTO users (email, name, date_of_birth, gender, avatar_url, onboarding_completed, auth_provider, is_active)
+         VALUES ($1, $2, '1995-03-03', 'female', $3, TRUE, 'email', $4) RETURNING id`,
+        [`smoke-cb-${key}@x.com`, `Cb ${key}`, face ? pic(key) : null, active]);
+      P[key] = r.rows[0].id;
+    };
+    // A meetup or event without a date (out of every date-driven list), the
+    // members joining in the order given, one minute apart.
+    const mkChat = async (name, owner, others = [], o = {}) => {
+      const id = (await db.query(
+        `INSERT INTO groups (name, type, owner_id, category, location, max_members, parent_club_id, image_url)
+         VALUES ($1, $2, $3, 'Sport', 'Wien', 30, $4, $5) RETURNING id`,
+        [name, o.type || 'group', owner, o.parent ?? null, o.image ?? null])).rows[0].id;
+      await db.query(
+        `INSERT INTO group_members (group_id, user_id, role, joined_at)
+         SELECT $1, u, CASE WHEN u = $2 THEN 'owner' ELSE 'member' END,
+                NOW() - INTERVAL '40 days' + (ord * INTERVAL '1 minute')
+           FROM unnest($3::int[]) WITH ORDINALITY AS t(u, ord)`, [id, owner, [owner, ...others]]);
+      return id;
+    };
+    const mkClub = async (name, o = {}) => (await db.query(
+      `INSERT INTO groups (name, type, owner_id, category, location, max_members, approval_status,
+                           is_active, is_private, image_url, deleted_at)
+       VALUES ($1, 'club', $2, 'Sport', 'Wien', 500, 'approved', $3, FALSE, $4, $5) RETURNING id`,
+      [name, P.owner, o.active ?? true, o.image ?? null, o.deleted ? new Date() : null])).rows[0].id;
+
+    const previews = async (uid, query = {}) => {
+      const res = await call(G.getJoinedGroupPreviews, { userId: uid, query });
+      ok(res);
+      return res.body;
+    };
+    const faces = async (uid, gid) => ((await previews(uid))[gid] || []).map((m) => m.id);
+    const listRow = async (uid, gid) => {
+      // fresh=1: past the 15-second cache, like the footer bar's badge.
+      const res = await call(G.getUserGroups, { userId: uid, query: { fresh: '1' } });
+      ok(res);
+      return res.body.find((r) => r.id === gid);
+    };
+
+    beforeAll(async () => {
+      G = await import('../../src/controllers/groupController.js');
+      hub = await import('../../src/controllers/friendsHubController.js');
+      for (const key of ['me', 'owner', 'ann', 'ben', 'cara', 'dan', 'stranger', 'blockedByMe', 'blocksMe']) await mk(key);
+      await mk('noface', { face: false });
+      await mk('frozen', { active: false });
+      await db.query(
+        `INSERT INTO friendships (requester_id, addressee_id, status)
+         VALUES ($1, $2, 'blocked'), ($3, $1, 'blocked'), ($1, $4, 'accepted')`,
+        [P.me, P.blockedByMe, P.blocksMe, P.ann]);
+    }, 60000);
+
+    it('the club picture: chat list and chat header carry the LIVE club\'s, a deleted or closed club lends none', async () => {
+      const live = await mkClub('Cb Live', { image: pic('club-live') });
+      const deleted = await mkClub('Cb Gelöscht', { image: pic('club-deleted'), deleted: true });
+      const closed = await mkClub('Cb Geschlossen', { image: pic('club-closed'), active: false });
+      const evLive = await mkChat('Cb Event Live', P.owner, [P.me], { type: 'event', parent: live });
+      const evDeleted = await mkChat('Cb Event Gelöscht', P.owner, [P.me], { type: 'event', parent: deleted });
+      const evClosed = await mkChat('Cb Event Geschlossen', P.owner, [P.me], { type: 'event', parent: closed });
+      const meetup = await mkChat('Cb Treffen', P.owner, [P.me]);
+
+      expect((await listRow(P.me, evLive)).parent_club_image).toBe(pic('club-live'));
+      expect((await listRow(P.me, evDeleted)).parent_club_image).toBeNull();
+      expect((await listRow(P.me, evClosed)).parent_club_image).toBeNull();
+      expect((await listRow(P.me, meetup)).parent_club_image).toBeNull();
+      // Every other column of the row is still there for older bundles.
+      expect(await listRow(P.me, evLive)).toMatchObject({ id: evLive, type: 'event', parent_club_id: live, image_url: null });
+
+      const header = async (gid) => {
+        const res = await call(G.getGroupById, { userId: P.me, params: { id: String(gid) } });
+        ok(res);
+        return res.body;
+      };
+      expect((await header(evLive)).parent_club_image).toBe(pic('club-live'));
+      expect((await header(evDeleted)).parent_club_image).toBeNull();
+      expect((await header(meetup)).parent_club_image).toBeNull();
+      // Guests see the event page too.
+      const guest = await call(G.getGroupById, { params: { id: String(evLive) } });
+      ok(guest);
+      expect(guest.body.parent_club_image).toBe(pic('club-live'));
+    });
+
+    it('the mosaic: creator first, then join order, four at most, only people with a picture', async () => {
+      const meet = await mkChat('Cb Mosaik', P.owner, [P.me, P.ann, P.noface, P.ben, P.cara, P.dan]);
+      expect(await faces(P.me, meet)).toEqual([P.owner, P.me, P.ann, P.ben]);
+      const entry = (await previews(P.me))[meet];
+      expect(entry[0]).toEqual({ id: P.owner, avatar_url: pic('owner') });
+      // Two people, one without a picture: the group is answered, with one face.
+      const pair = await mkChat('Cb Paar', P.noface, [P.me]);
+      expect(await faces(P.me, pair)).toEqual([P.me]);
+    });
+
+    it('blocked people (either direction) and frozen accounts never appear — for the one who blocked or was blocked', async () => {
+      const meet = await mkChat('Cb Blockiert', P.blockedByMe, [P.blocksMe, P.frozen, P.ann, P.ben, P.me]);
+      // For me: neither the one I blocked (the creator), nor the one who
+      // blocked me, nor the frozen account.
+      expect(await faces(P.me, meet)).toEqual([P.ann, P.ben, P.me]);
+      // For Ann, who blocked nobody: everyone but the frozen account.
+      expect(await faces(P.ann, meet)).toEqual([P.blockedByMe, P.blocksMe, P.ann, P.ben]);
+      // An account unfrozen shows again.
+      await db.query('UPDATE users SET is_active = TRUE WHERE id = $1', [P.frozen]);
+      expect(await faces(P.ann, meet)).toEqual([P.blockedByMe, P.blocksMe, P.frozen, P.ann]);
+      await db.query('UPDATE users SET is_active = FALSE WHERE id = $1', [P.frozen]);
+    });
+
+    it('only the caller\'s own memberships: ids of other groups are ignored, a stranger gets nothing', async () => {
+      const mine = await mkChat('Cb Meine', P.ann, [P.me, P.ben]);
+      const foreign = await mkChat('Cb Fremde', P.stranger, [P.ann, P.ben]);
+      expect(Object.keys(await previews(P.me))).not.toContain(String(foreign));
+      const asked = await previews(P.me, { ids: `${foreign},${mine}` });
+      expect(Object.keys(asked)).toEqual([String(mine)]);
+      expect(await previews(P.stranger, { ids: String(mine) })).toEqual({});
+      // A member who left is no member any more.
+      await db.query('DELETE FROM group_members WHERE group_id = $1 AND user_id = $2', [mine, P.me]);
+      expect(await previews(P.me, { ids: String(mine) })).toEqual({});
+    });
+
+    it('only the chats that need faces: no own picture, no picture of a live club, never a club', async () => {
+      const liveWithPic = await mkClub('Cb Club mit Bild', { image: pic('club-2') });
+      const liveNoPic = await mkClub('Cb Club ohne Bild');
+      const gone = await mkClub('Cb Club weg', { image: pic('club-3'), deleted: true });
+      await db.query(
+        `INSERT INTO group_members (group_id, user_id, role) VALUES ($1, $2, 'owner'), ($1, $3, 'member')`,
+        [liveNoPic, P.owner, P.me]);
+      const withPicture = await mkChat('Cb Mit Bild', P.owner, [P.me], { image: pic('group') });
+      const evClubPic = await mkChat('Cb Event Clubbild', P.owner, [P.me], { type: 'event', parent: liveWithPic });
+      const evNoPic = await mkChat('Cb Event ohne', P.owner, [P.me], { type: 'event', parent: liveNoPic });
+      const evGone = await mkChat('Cb Event Club weg', P.owner, [P.me], { type: 'event', parent: gone });
+
+      const all = await previews(P.me);
+      expect(all).not.toHaveProperty(String(withPicture));
+      expect(all).not.toHaveProperty(String(evClubPic));
+      expect(all).not.toHaveProperty(String(liveNoPic));          // the club itself: its symbol
+      expect(all[evNoPic].map((m) => m.id)).toEqual([P.owner, P.me]);
+      expect(all[evGone].map((m) => m.id)).toEqual([P.owner, P.me]); // a deleted club lends nothing
+    });
+
+    it('/friends/going: an event card without a picture carries its live club\'s', async () => {
+      const club = await mkClub('Cb Club Friends', { image: pic('club-friends') });
+      const id = (await db.query(
+        `INSERT INTO groups (name, type, owner_id, category, location, max_members, parent_club_id, date)
+         VALUES ('Cb Friends Event', 'event', $1, 'Sport', 'Wien', 30, $2,
+                 date_trunc('day', NOW() AT TIME ZONE 'Europe/Vienna') + INTERVAL '3 days 19 hours')
+         RETURNING id`, [P.ann, club])).rows[0].id;
+      await db.query(`INSERT INTO group_members (group_id, user_id, role) VALUES ($1, $2, 'owner')`, [id, P.ann]);
+      const res = await call(hub.getFriendsGoing, { userId: P.me });
+      expect(res.statusCode).toBe(200);
+      const card = res.body.find((c) => c.id === id);
+      expect(card).toMatchObject({ id, type: 'event', image_url: null, parent_club_image: pic('club-friends') });
+    });
+  });
 });

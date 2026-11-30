@@ -26,7 +26,7 @@ vi.mock('../../src/controllers/groupController.js', () => stubs([
   'updateGroup', 'deleteGroup', 'getCategories', 'kickMember', 'cancelGroup', 'joinWaitlist',
   'leaveWaitlist', 'getWaitlist', 'getUserWaitlistStatus', 'getGroupMemberAvatars',
   'inviteMember', 'setGroupChatArchived', 'setGroupNotifications', 'getHallOfFame',
-  'getMyUpcomingEvents',
+  'getMyUpcomingEvents', 'getJoinedGroupPreviews',
 ]));
 vi.mock('../../src/controllers/hallOfFameController.js', () => stubs([
   'getEventPhotos', 'addEventPhoto', 'deleteEventPhoto', 'getMemoryPrompts', 'getHallOfFameFriends',
@@ -60,5 +60,16 @@ describe('group routes — own profile', () => {
     expect(await handlerOf(request(app).get('/api/groups/user/upcoming'))).toBe('getMyUpcomingEvents');
     expect(await handlerOf(request(app).get('/api/groups/user/joined'))).toBe('getUserGroups');
     expect(await handlerOf(request(app).get('/api/groups/user/requests'))).toBe('getAllJoinRequests');
+  });
+});
+
+// Members' faces for the chats without a picture (UI-Paket 30.11.2026): one
+// level below /user/joined, which must keep answering the chat list itself.
+describe('group routes — chat mosaics', () => {
+  it('/user/joined/previews reaches its own handler, /user/joined keeps getUserGroups', async () => {
+    expect(await handlerOf(request(app).get('/api/groups/user/joined/previews'))).toBe('getJoinedGroupPreviews');
+    expect(await handlerOf(request(app).get('/api/groups/user/joined/previews?ids=3,5'))).toBe('getJoinedGroupPreviews');
+    expect(await handlerOf(request(app).get('/api/groups/user/joined'))).toBe('getUserGroups');
+    expect(await handlerOf(request(app).get('/api/groups/42/members/avatars'))).toBe('getGroupMemberAvatars');
   });
 });

@@ -30,6 +30,7 @@ import {
   setGroupNotifications,
   getHallOfFame,
   getMyUpcomingEvents,
+  getJoinedGroupPreviews,
 } from '../controllers/groupController.js';
 import {
   getEventPhotos,
@@ -64,6 +65,9 @@ router.get('/hall-of-fame/friends', authenticate, getHallOfFameFriends);
 router.get('/user/favorites', authenticate, getUserFavorites);
 router.get('/likes/mine', authenticate, getMyLikes);
 router.get('/user/joined', authenticate, getUserGroups);
+// Members' faces for the chats without a picture (UI-Paket 30.11.2026) —
+// asked by the chat list after the list itself, never on the badge path.
+router.get('/user/joined/previews', authenticate, getJoinedGroupPreviews);
 // All pending join requests across the caller's owned/managed groups+clubs —
 // feeds the chat page's aggregated "Anfragen" swipe deck. Must stay above the
 // parameterised /:id routes so "user" is never parsed as a group id.

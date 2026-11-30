@@ -983,9 +983,14 @@ export const getGroupById = async (req, res) => {
               -- „☆ Partner“ (Tina 16.11.2026, utils/clubGate.js). In the main
               -- SELECT, not the logged-in block below: guests and share links
               -- see the partner look too.
-              ${partnerSql('g')} AS is_partner
+              ${partnerSql('g')} AS is_partner,
+              -- The chat header of a club event without its own picture shows
+              -- its club's (UI-Paket 30.11.2026) — the rule of getUserGroups.
+              pc.image_url AS parent_club_image
        FROM groups g
        LEFT JOIN users u ON g.owner_id = u.id
+       LEFT JOIN groups pc ON pc.id = g.parent_club_id
+                          AND pc.deleted_at IS NULL AND pc.is_active = TRUE
        WHERE g.id = $1 AND g.deleted_at IS NULL`,
       [id]
     );
@@ -2043,6 +2048,11 @@ export const getUserGroups = async (req, res) => {
       `SELECT g.id, g.name, g.type, g.category, g.image_url, g.is_private,
               g.max_members, g.members_count, g.location, g.date, g.deleted_at,
               g.chat_only_owner, g.parent_club_id,
+              -- A club event without its own picture shows its club's in the
+              -- chat list (UI-Paket 30.11.2026). One PK join per row and
+              -- nothing more: this is the footer bar's counter path, the
+              -- members' faces come from getJoinedGroupPreviews.
+              pc.image_url AS parent_club_image,
               u.name as owner_name, gm.role, gm.archived,
               -- A voice message stores a URL in content; the list shows a
               -- label instead (the client switches on last_message_type).
@@ -2071,6 +2081,10 @@ export const getUserGroups = async (req, res) => {
        FROM group_members gm
        JOIN groups g ON gm.group_id = g.id
        LEFT JOIN users u ON g.owner_id = u.id
+       -- Only a club that still lives lends its picture: a deleted or closed
+       -- one (is_active FALSE, e.g. rejected) does not.
+       LEFT JOIN groups pc ON pc.id = g.parent_club_id
+                          AND pc.deleted_at IS NULL AND pc.is_active = TRUE
        LEFT JOIN LATERAL (
          SELECT m.content, m.created_at, m.user_id, m.message_type
          FROM messages m
@@ -2096,6 +2110,98 @@ export const getUserGroups = async (req, res) => {
   } catch (err) {
     console.error('Error fetching user groups:', err);
     res.status(500).json({ error: 'Gruppen konnten nicht geladen werden' });
+  }
+};
+
+// ==========================================
+// MEMBER MOSAICS FOR CHATS WITHOUT A PICTURE  (UI-Paket 30.11.2026)
+// ==========================================
+// GET /api/groups/user/joined/previews[?ids=1,2,3]
+//
+// A meetup or event chat without its own picture — and, for a club event,
+// without a picture of its live club — shows up to four members' faces
+// instead of a letter (frontend components/ChatAvatar.jsx): creator first,
+// then join order, the rule of every member list (getGroups member_previews).
+//
+// Its own endpoint, not getUserGroups: that one is the footer bar's unread
+// counter path and has no LIMIT, so faces per row would cost every badge
+// refresh. The chat list asks once for all of its groups, after the list
+// itself has arrived; the chat header narrows it to its one group (?ids=).
+//
+// Rules:
+//   - only groups the CALLER is a member of — checked here, never taken from
+//     the client: ?ids= only narrows the caller's own memberships. A member
+//     sees the whole roster anyway (getGroupMembers, 22.10.2026).
+//   - never a club or community: their cards are shown to people who are no
+//     members (a private club's roster is 403 for them), and the club must
+//     look the same in the chat list as on its card — the client shows the
+//     club symbol (Koordinator 30.11.2026).
+//   - only the groups that need it: no picture of their own, no picture of a
+//     live parent club (the same LEFT JOIN as getUserGroups).
+//   - only members with a picture; blocked people (either direction) and
+//     frozen accounts (is_active = FALSE) never appear.
+// Answer: { "<group id>": [{ id, avatar_url }, …] } for every such group —
+// also with fewer than two faces (the client then shows the symbol), so the
+// client can tell an empty answer from a group it did not ask about.
+const PREVIEW_IDS_MAX = 100;
+export const getJoinedGroupPreviews = async (req, res) => {
+  try {
+    let ids = null;
+    if (req.query.ids !== undefined) {
+      ids = [...new Set(String(req.query.ids).split(',')
+        .map((s) => Number(s.trim()))
+        .filter((n) => Number.isInteger(n) && n > 0 && n <= 2147483647))]
+        .slice(0, PREVIEW_IDS_MAX);
+      if (ids.length === 0) return res.json({});
+    }
+
+    const params = [req.userId];
+    if (ids) params.push(ids);
+
+    const result = await db.query(
+      `/* groups:joined-previews */
+       WITH blocked AS (
+         SELECT CASE WHEN f.requester_id = $1 THEN f.addressee_id ELSE f.requester_id END AS user_id
+           FROM friendships f
+          WHERE f.status = 'blocked'
+            AND (f.requester_id = $1 OR f.addressee_id = $1)
+       )
+       SELECT g.id,
+              (
+                SELECT COALESCE(json_agg(sub), '[]'::json)
+                FROM (
+                  SELECT u.id, u.avatar_url
+                  FROM group_members m
+                  JOIN users u ON u.id = m.user_id
+                  WHERE m.group_id = g.id
+                    AND u.avatar_url IS NOT NULL AND u.avatar_url <> ''
+                    AND u.is_active IS DISTINCT FROM FALSE
+                    AND u.id NOT IN (SELECT user_id FROM blocked)
+                  ORDER BY CASE WHEN m.role = 'owner' THEN 0 ELSE 1 END, m.joined_at ASC, u.id
+                  LIMIT 4
+                ) sub
+              ) AS members
+       FROM group_members gm
+       JOIN groups g ON g.id = gm.group_id
+       LEFT JOIN groups pc ON pc.id = g.parent_club_id
+                          AND pc.deleted_at IS NULL AND pc.is_active = TRUE
+       WHERE gm.user_id = $1
+         AND g.deleted_at IS NULL
+         AND g.type IS DISTINCT FROM 'club'
+         AND COALESCE(g.image_url, '') = ''
+         AND COALESCE(pc.image_url, '') = ''${ids ? `
+         AND g.id = ANY($2::int[])` : ''}`,
+      params
+    );
+
+    const previews = {};
+    for (const row of result.rows) {
+      previews[row.id] = Array.isArray(row.members) ? row.members : [];
+    }
+    res.json(previews);
+  } catch (err) {
+    console.error('Error fetching group previews:', err);
+    res.status(500).json({ error: 'Vorschaubilder konnten nicht geladen werden' });
   }
 };
 

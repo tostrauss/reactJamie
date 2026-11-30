@@ -98,6 +98,18 @@ describe('GET /friends/going — „Wo gehen deine Freunde hin?“', () => {
     expect(res.body[0]).not.toHaveProperty('has_requested');
   });
 
+  // A club event without its own picture shows its club's, as in the chat
+  // list (UI-Paket 30.11.2026) — only a club that still lives lends it.
+  it('the card carries the picture of its live club as parent_club_image', async () => {
+    scenario.rows = [row({ id: 9, type: 'event', image_url: null, parent_club_image: '/media/uploads/club.webp' })];
+    const res = await run(hub.getFriendsGoing);
+    expect(res.body[0].parent_club_image).toBe('/media/uploads/club.webp');
+    expect(res.body[0].image_url).toBeNull();
+    const sql = listQuery().text;
+    expect(sql).toContain('pc.image_url AS parent_club_image');
+    expect(sql).toMatch(/LEFT JOIN groups pc ON pc\.id = g\.parent_club_id\s+AND pc\.deleted_at IS NULL AND pc\.is_active = TRUE/);
+  });
+
   it('names at most three friends — friend_count stays the number of all of them', async () => {
     const many = Array.from({ length: 7 }, (_, i) => ({ id: i + 1, name: `F${i + 1}`, avatar_url: null }));
     scenario.rows = [row({ friend_count: 7, friends: many }), row({ id: 6, friend_count: 1, friends: null })];

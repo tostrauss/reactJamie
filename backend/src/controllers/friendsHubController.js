@@ -142,9 +142,15 @@ export const getFriendsGoing = async (req, res) => {
           LIMIT ${GOING_LIMIT}
        )
        SELECT g.id, g.name, g.type, g.image_url, g.date, page.next_at, g.is_recurring_weekly,
-              page.friend_count, page.friends, page.is_member, page.has_requested
+              page.friend_count, page.friends, page.is_member, page.has_requested,
+              -- A club event without its own picture shows its club's, as in
+              -- the chat list (UI-Paket 30.11.2026, groupController
+              -- getUserGroups). Only a club that still lives lends it.
+              pc.image_url AS parent_club_image
          FROM page
          JOIN groups g ON g.id = page.id
+         LEFT JOIN groups pc ON pc.id = g.parent_club_id
+                            AND pc.deleted_at IS NULL AND pc.is_active = TRUE
         -- Re-stated: the JOIN above does not preserve the CTE's ordering.
         ORDER BY page.next_at ASC, g.id`,
       params
