@@ -1031,24 +1031,34 @@ export const GroupDetail = () => {
               </div>
             )}
 
-            {/* Owner actions */}
-            {isJoined && (
+            {/* Boost: owner — and app admins since 31.10.2026, also for
+                EVENTS (the server authorizes owner || is_admin and takes
+                target_type 'event'; the feeds sort boosted events). Alone in
+                its row since the test video of 30.11.2026: „Verlassen" stood
+                just as big right next to it, one slip away. */}
+            {isJoined && (isOwner || user?.is_admin) && (
               <div className="gd-owner-actions">
-                {/* Boost: owner — and app admins since 31.10.2026, also for
-                    EVENTS (the server authorizes owner || is_admin and takes
-                    target_type 'event'; the feeds sort boosted events). */}
-                {(isOwner || user?.is_admin) && (
-                  <button className="gd-boost-btn" onClick={() => setShowBoostModal(true)}>
-                    {t('groups.detail.actions.boost')}
-                  </button>
-                )}
-                {/* Club events: the parent club's owner/managers may delete too
-                    (group.is_manager), not just the creator — mirrors the edit gear. */}
-                {(isOwner || (isEvent && group.is_manager))
-                  ? <button className="gd-btn-leave" onClick={handleDelete}>{isClub ? t('groups.detail.delete.club') : isEvent ? t('groups.detail.delete.event') : t('groups.detail.delete.group')}</button>
-                  : <button className="gd-btn-leave" onClick={handleJoinToggle}>{t('groups.detail.delete.leave')}</button>
-                }
+                <button className="gd-boost-btn" onClick={() => setShowBoostModal(true)}>
+                  {t('groups.detail.actions.boost')}
+                </button>
               </div>
+            )}
+
+            {/* Leaving or deleting: a small text button of its own, apart from
+                Boost — both still ask first (handleJoinToggle, handleDelete).
+                Club events: the parent club's owner/managers may delete too
+                (group.is_manager), not just the creator — mirrors the edit gear. */}
+            {isJoined && (
+              (isOwner || (isEvent && group.is_manager))
+                ? (
+                  <button className="gd-quiet-btn gd-quiet-btn--danger" onClick={handleDelete}>
+                    {isClub ? t('groups.detail.delete.club') : isEvent ? t('groups.detail.delete.event') : t('groups.detail.delete.group')}
+                  </button>
+                ) : (
+                  <button className="gd-quiet-btn gd-quiet-btn--danger" onClick={handleJoinToggle}>
+                    {isEvent ? t('groups.detail.delete.leaveEvent') : t('groups.detail.delete.leaveGroup')}
+                  </button>
+                )
             )}
 
             <button className="gd-report-btn" onClick={() => setShowReportModal(true)}>

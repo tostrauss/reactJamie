@@ -352,3 +352,56 @@ describe('GroupDetail — loading skeleton instead of „Laden..."', () => {
     expect(screen.queryByTestId('detail-skeleton')).not.toBeInTheDocument();
   });
 });
+
+// Test video 30.11.2026: „Verlassen" stood just as big right next to
+// „Boosten" — one slip away. Boost keeps its row, leaving/deleting is a small
+// text button apart from it and still asks first.
+describe('GroupDetail — „Verlassen" apart from „Boosten"', () => {
+  const renderAs = async (user, group) => {
+    state.group = group;
+    render(
+      <AuthContext.Provider value={{ user, isPro: false }}>
+        <MemoryRouter initialEntries={[`/group/${group.id}`]}>
+          <Routes><Route path="/group/:id" element={<GroupDetail />} /></Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    await act(async () => {});
+    await screen.findByRole('heading', { level: 2 });
+  };
+  const meetupOf = (over = {}) => ({
+    id: 42, type: 'group', name: 'Weihnachtsfeier', category: 'Cocktails', owner_id: 99,
+    members_count: 5, max_members: 20, date: dayAt19(3), is_member: true, ...over,
+  });
+
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('an admin member: Boost alone in its row, „Gruppe verlassen" outside it', async () => {
+    await renderAs({ ...ME, is_admin: true }, meetupOf());
+    const boost = screen.getByRole('button', { name: /Boosten/ });
+    const row = boost.closest('.gd-owner-actions');
+    expect(row.querySelectorAll('button')).toHaveLength(1);
+    const leave = screen.getByRole('button', { name: 'Gruppe verlassen' });
+    expect(row.contains(leave)).toBe(false);
+    expect(leave.className).toContain('gd-quiet-btn');
+  });
+
+  it('leaving still asks first — cancelled, nothing happens', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await renderAs(ME, meetupOf());
+    expect(screen.queryByRole('button', { name: /Boosten/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Gruppe verlassen' }));
+    expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/wirklich verlassen/));
+    expect(screen.getByRole('button', { name: 'Gruppe verlassen' })).toBeInTheDocument();
+  });
+
+  it('an event says „Event verlassen"; the owner gets „… löschen" in the same quiet place', async () => {
+    await renderAs(ME, meetupOf({ type: 'event', parent_club_id: 7 }));
+    expect(screen.getByRole('button', { name: 'Event verlassen' }).className).toContain('gd-quiet-btn');
+    cleanup();
+    await renderAs(ME, meetupOf({ owner_id: ME.id }));
+    const del = screen.getByRole('button', { name: 'Gruppe löschen' });
+    expect(del.className).toContain('gd-quiet-btn');
+    expect(del.closest('.gd-owner-actions')).toBeNull();
+  });
+});
