@@ -1,8 +1,7 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { coverCardUrl } from '../utils/images';
 import { isPaidPartnerClub } from '../utils/paidPartner';
-import { CoverImage } from './CommunityCard';
+import { ClubCover } from './CommunityCard';
 import VerifiedBadge from './VerifiedBadge';
 import '../styles/club-card.css';
 
@@ -80,7 +79,7 @@ export const ClubCard = memo(({ club, onOpen }) => {
           className="avatar-slot card-club-full-image"
           style={{ gridColumn: '1 / -1', gridRow: '1 / -1', borderRadius: '9px' }}
         >
-          <CoverImage src={coverCardUrl(club.image_url)} alt={name} fallbackChar={first || name} />
+          <ClubCover club={club} name={name} />
         </div>
       </div>
 

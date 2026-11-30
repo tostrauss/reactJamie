@@ -16,6 +16,8 @@ import { AttendanceTierBadge } from '../components/AttendanceTierBadge';
 import { AttendanceTiersCard } from '../components/AttendanceTiersCard';
 import ProfileClubBubbles from '../components/ProfileClubBubbles';
 import ProfileUpcomingEvents from '../components/ProfileUpcomingEvents';
+import { GroupAvatar } from '../components/ChatAvatar';
+import { needsGroupFaces, useGroupFaces } from '../utils/groupPreviews';
 import { tierEmoji, tierMinEvents } from '../utils/attendanceTiers';
 import { safeStorage } from '../utils/safeStorage';
 import '../styles/home.css';
@@ -97,6 +99,12 @@ export const Profile = () => {
   const [pastEvents, setPastEvents] = useState([]);
   const [hofLoading, setHofLoading] = useState(false);
   const [favItems, setFavItems] = useState([]);
+  // Members' faces for the favourite meetups without a picture (UI-Paket
+  // 30.11.2026) — known for the ones the user is in (utils/groupPreviews.js),
+  // the others show their symbol, as everywhere.
+  const favFaces = useGroupFaces(favItems
+    .filter((i) => needsGroupFaces({ type: i.type, image: i.image_url }))
+    .map((i) => i.id), { narrow: true });
   const [pendingFriends, setPendingFriends] = useState(0);
   // Abzeichen-Stufen (B2): the own numbers come from their own endpoint, so
   // SAFE_USER_COLS / login / getProfile stay untouched. null = unknown → the
@@ -534,10 +542,15 @@ export const Profile = () => {
                     onClick={() => navigate(item.type === 'club' ? `/club/${item.id}` : `/group/${item.id}`)}
                   >
                     <div className="profile-fav-img-wrap">
-                      {item.image_url
-                        ? <img src={item.image_url} alt={item.name || item.title} className="profile-fav-img" loading="lazy" />
-                        : <div className="profile-fav-placeholder">{(item.category || item.name || '?')[0]}</div>
-                      }
+                      {/* The picture of the chat list (UI-Paket 30.11.2026):
+                          no letter of the category any more. */}
+                      <GroupAvatar
+                        size="fill"
+                        name={item.name || item.title}
+                        type={item.type}
+                        image={item.image_url}
+                        members={favFaces[item.id]}
+                      />
                       {item.type === 'club' && <span className="profile-fav-type-badge">{t('profile.clubBadge')}</span>}
                     </div>
                     <span className="profile-fav-label">{item.name || item.title || item.category}</span>

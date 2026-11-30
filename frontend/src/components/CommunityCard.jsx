@@ -1,6 +1,6 @@
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { coverCardUrl } from '../utils/images';
+import { GroupAvatar } from './ChatAvatar';
 
 /**
  * A community in the Communities segment of Entdecken (Tina, 22.10.2026):
@@ -13,29 +13,13 @@ import { coverCardUrl } from '../utils/images';
  * deliberately has NO join or plus affordance — tapping it opens the community,
  * where joining is a decision with context.
  */
-// Exported for ClubCard — the official clubs wear the same card (Tina 17.11.2026).
-export const CoverImage = memo(({ src, alt, fallbackChar }) => {
-  const [broken, setBroken] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  if (!src || broken) {
-    return (
-      <div className="avatar-placeholder" style={{ fontSize: 48, fontWeight: 700 }}>
-        {(fallbackChar || '?').slice(0, 1).toUpperCase()}
-      </div>
-    );
-  }
-  return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      className={`card-img-fade${loaded ? ' loaded' : ''}`}
-      onLoad={() => setLoaded(true)}
-      onError={() => setBroken(true)}
-    />
-  );
-});
+// The cover: the club's picture across the card (the uncropped card file,
+// utils/images coverCardUrl), else — also when it does not load — the club
+// symbol of the chat list (UI-Paket 30.11.2026, components/ChatAvatar.jsx).
+// No letter of the category any more. ClubCard wears the same.
+export const ClubCover = ({ club, name }) => (
+  <GroupAvatar size="fill" variant="cover" fade name={name} type="club" image={club.image_url} />
+);
 
 export const CommunityCard = memo(({ community, onClick }) => {
   const { t } = useTranslation();
@@ -83,7 +67,7 @@ export const CommunityCard = memo(({ community, onClick }) => {
           className="avatar-slot card-club-full-image"
           style={{ gridColumn: '1 / -1', gridRow: '1 / -1', borderRadius: '9px' }}
         >
-          <CoverImage src={coverCardUrl(community.image_url)} alt={name} fallbackChar={category || name} />
+          <ClubCover club={community} name={name} />
         </div>
       </div>
     </div>

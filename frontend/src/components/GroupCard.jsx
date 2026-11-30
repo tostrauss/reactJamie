@@ -5,8 +5,9 @@ import { AuthContext } from '../context/AuthContext';
 import { nextOccurrence, parseDateDescriptor } from '../utils/recurrence';
 import { purchasesEnabled } from '../utils/platform';
 import { usePaymentsConfig } from '../utils/paymentsConfig';
-import { thumbUrl, coverCardUrl } from '../utils/images';
+import { thumbUrl } from '../utils/images';
 import PartnerBadge from './PartnerBadge';
+import { GroupAvatar } from './ChatAvatar';
 
 // Dispatched on every Pro-gate click (member-preview lock on group cards).
 // AppRoutes listens for this and opens <ProModal />. Using a window event
@@ -167,11 +168,15 @@ export const GroupCard = memo(({
       <div className="card-photo-grid">
         {isClub ? (
           <div className="avatar-slot card-club-full-image" style={{ gridColumn: '1 / -1', gridRow: '1 / -1', borderRadius: '9px' }}>
-            <AvatarImage
-              src={coverCardUrl(group.image_url)}
-              alt={group.name || group.title || ''}
-              fallbackChar={group.category || group.name || group.title}
-              placeholderStyle={{ fontSize: 48, fontWeight: 700 }}
+            {/* The club's cover, else its symbol — the chat list's picture
+                (UI-Paket 30.11.2026), no letter of the category. */}
+            <GroupAvatar
+              size="fill"
+              variant="cover"
+              fade
+              name={group.name || group.title || ''}
+              type="club"
+              image={group.image_url}
             />
           </div>
         ) : (

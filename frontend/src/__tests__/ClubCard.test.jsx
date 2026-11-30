@@ -56,11 +56,24 @@ describe('ClubCard — the same card as a community', () => {
     expect(screen.getByText('1 Mitglied')).toBeTruthy();
   });
 
-  it('a hyphenated name does not break at the hyphen; a club without a cover shows its initial', () => {
+  // UI-Paket 30.11.2026: no letter any more — the club symbol of the chat
+  // list (components/ChatAvatar.jsx), the same club looks the same everywhere.
+  it('a hyphenated name does not break at the hyphen; a club without a cover shows the club symbol', () => {
     renderCard({ name: 'Bar-Hopping Wien', image_url: null, category_label: null });
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Bar‑Hopping Wien');
     expect(card().querySelector('.card-photo-grid img')).toBeNull();
-    expect(card().querySelector('.avatar-placeholder').textContent).toBe('B');
+    const cover = card().querySelector('.card-photo-grid .ga');
+    expect(cover.dataset.stage).toBe('symbol');
+    expect(cover.querySelector('[data-glyph="club"]')).toBeTruthy();
+    expect(cover.textContent).toBe('');
+    expect(cover).toHaveAttribute('aria-label', 'Bar-Hopping Wien');
+  });
+
+  it('a cover that does not load falls back to the symbol, never the broken-image glyph', () => {
+    renderCard();
+    fireEvent.error(card().querySelector('.card-photo-grid img'));
+    expect(card().querySelector('.card-photo-grid img')).toBeNull();
+    expect(card().querySelector('.card-photo-grid .ga').dataset.stage).toBe('symbol');
   });
 
   it('a private club keeps the lock beside the member count', () => {

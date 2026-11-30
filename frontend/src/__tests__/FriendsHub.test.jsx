@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act, within } from '@testing-library/react';
+import { render, screen, fireEvent, act, within, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { AuthContext } from '../context/AuthContext';
 import { viennaTodayUTC } from '../utils/recurrence';
+import { resetGroupFacesForTests } from '../utils/groupPreviews';
 
 // Tina's „JAMIE: Neue Friends Seite“ (17.11.2026) — the Friends tab of
 // Explore, top to bottom: the ⊕ with a person-plus icon, the bar „👋 3 neue
@@ -15,7 +16,7 @@ import { viennaTodayUTC } from '../utils/recurrence';
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn(), info: vi.fn() }));
 vi.mock('../context/ToastContext', () => ({ useToast: () => toast }));
 vi.mock('../utils/api', () => ({
-  groups: { join: vi.fn() },
+  groups: { join: vi.fn(), getJoinedPreviews: vi.fn(async () => ({ data: {} })) },
   users: { search: vi.fn() },
   friends: {
     getAll: vi.fn(), getSuggestions: vi.fn(), sendRequest: vi.fn(), respondRequest: vi.fn(),
@@ -135,6 +136,24 @@ describe('Friends page — heading and the requests bar', () => {
 });
 
 describe('Friends page — „Wo gehen deine Freunde hin? 🎉“', () => {
+  // The chat list's picture (UI-Paket 30.11.2026, components/ChatAvatar.jsx).
+  it('the picture is the one of the chat list: an event shows its club picture, a meetup the viewer is IN its members faces', async () => {
+    resetGroupFacesForTests();
+    const two = [{ id: 1, avatar_url: '/media/uploads/a.webp' }, { id: 2, avatar_url: '/media/uploads/b.webp' }];
+    vi.mocked(groups.getJoinedPreviews).mockResolvedValue({ data: { 8: two } });
+    await renderHub({ going: [
+      goingCard({ id: 7, name: 'Punsch Night', type: 'event', image_url: null, parent_club_image: '/media/uploads/club.webp' }),
+      goingCard({ id: 8, name: 'Brunch am Sonntag', image_url: null, my_status: 'member' }),
+      goingCard({ id: 9, name: 'Picknick am See', image_url: null }),
+    ] });
+    expect(cardOf('Punsch Night').querySelector('.fh-going-img img').getAttribute('src')).toBe('/media/uploads/club.webp?size=chat');
+    await waitFor(() => expect(cardOf('Brunch am Sonntag').querySelector('.fh-going-img .ga').dataset.stage).toBe('mosaic'));
+    // Asked for the member card only — the server knows faces for memberships only.
+    expect(groups.getJoinedPreviews).toHaveBeenCalledTimes(1);
+    expect(groups.getJoinedPreviews).toHaveBeenCalledWith(['8']);
+    expect(cardOf('Picknick am See').querySelector('.fh-going-img .ga').dataset.stage).toBe('symbol');
+  });
+
   it('no card, or a failed load: no section at all', async () => {
     const empty = await renderHub({ going: [] });
     expect(screen.queryByText('Wo gehen deine Freunde hin? 🎉')).toBeNull();
@@ -163,9 +182,11 @@ describe('Friends page — „Wo gehen deine Freunde hin? 🎉“', () => {
     expect(within(cardOf('Punsch & Rave 2')).getByText('Heute, 21:00')).toBeTruthy();
     // One friend alone: just the name.
     expect(cardOf('Skitag aufs Hochkar').querySelector('.fh-going-friends').textContent).toBe('Max');
-    // No picture: the first letter instead of a broken image.
+    // No picture: the chat list's symbol (UI-Paket 30.11.2026) — no letter,
+    // no broken image.
     expect(cardOf('Skitag aufs Hochkar').querySelector('.fh-going-img img')).toBeNull();
-    expect(cardOf('Skitag aufs Hochkar').querySelector('.fh-going-img').textContent).toBe('S');
+    expect(cardOf('Skitag aufs Hochkar').querySelector('.fh-going-img').textContent).toBe('');
+    expect(cardOf('Skitag aufs Hochkar').querySelector('.fh-going-img .ga').dataset.stage).toBe('symbol');
     // More than six days ahead: the date beside the weekday.
     const d = new Date(later.next_at);
     expect(within(cardOf('Skitag aufs Hochkar')).getByText(

@@ -174,11 +174,6 @@
   height: 100%;
   object-fit: cover;
 }
-.fh-going-img--empty {
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--accent-coral);
-}
 /* Two lines, and always the room of two — the rows under it line up. */
 .fh-going-name {
   display: -webkit-box;

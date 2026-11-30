@@ -256,6 +256,37 @@ describe('utils/groupPreviews — one shared answer', () => {
   });
 });
 
+// ── The same picture everywhere (Tobi: „Überall, wo heute ein Buchstabe steht“)
+describe('the cards wear the same picture', () => {
+  it('a community card without a cover: the club symbol, no letter of the category', async () => {
+    const { CommunityCard } = await import('../components/CommunityCard');
+    render(<CommunityCard community={{ id: 3, name: 'Brettspiel-Runde', category: 'Spiele', image_url: null, members_count: 4 }} />);
+    const cover = document.querySelector('.card-photo-grid .ga');
+    expect(cover.dataset.stage).toBe('symbol');
+    expect(cover.querySelector('[data-glyph="club"]')).toBeTruthy();
+    expect(cover.textContent).toBe('');
+  });
+
+  it('a community card with a cover: the uncropped card file, fading in', async () => {
+    const { CommunityCard } = await import('../components/CommunityCard');
+    render(<CommunityCard community={{ id: 3, name: 'Brettspiel-Runde', image_url: OWN, members_count: 4 }} />);
+    const img = document.querySelector('.card-photo-grid img');
+    expect(img).toHaveAttribute('src', `${OWN}?size=chat`);
+    expect(img).toHaveClass('card-img-fade');
+  });
+
+  it('a club in the Gruppen feed card: its cover, else the club symbol', async () => {
+    const { GroupCard } = await import('../components/GroupCard');
+    const club = { id: 4, name: 'Lauftreff', category: 'Sport', type: 'club', members_count: 30, image_url: null };
+    const { unmount } = render(<MemoryRouter><GroupCard group={club} /></MemoryRouter>);
+    expect(document.querySelector('.card-club-full-image .ga').dataset.stage).toBe('symbol');
+    expect(document.querySelector('.card-club-full-image .avatar-placeholder')).toBeNull();
+    unmount();
+    render(<MemoryRouter><GroupCard group={{ ...club, image_url: OWN }} /></MemoryRouter>);
+    expect(document.querySelector('.card-club-full-image img')).toHaveAttribute('src', `${OWN}?size=chat`);
+  });
+});
+
 // ── In the screens ────────────────────────────────────────────────────────
 const row = (o) => ({
   role: 'member', last_message: 'Hallo', last_message_type: 'text', unread_count: 0,

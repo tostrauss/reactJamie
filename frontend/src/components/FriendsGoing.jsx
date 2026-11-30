@@ -5,12 +5,14 @@ import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { groups } from '../utils/api';
 import { serverErrorMessage } from '../utils/apiError';
-import { coverCardUrl, thumbUrl } from '../utils/images';
+import { thumbUrl } from '../utils/images';
+import { needsGroupFaces, useGroupFaces } from '../utils/groupPreviews';
 import { eventDateLocale } from '../utils/eventDate';
 import { viennaTodayUTC } from '../utils/recurrence';
 import { firstName, goingWhen } from '../utils/friendsHub';
 import AvatarGateModal from './AvatarGateModal';
 import { ChatNudgeSheet } from './ChatNudgeSheet';
+import { GroupAvatar } from './ChatAvatar';
 import DailyLimitModal from './DailyLimitModal';
 
 // „Wo gehen deine Freunde hin? 🎉“ (Tina, 17.11.2026 — the new Friends page):
@@ -47,14 +49,23 @@ const isPendingRefusal = (err) => {
 const isAlreadyMember = (err) =>
   err?.response?.status === 400 && /already a member/i.test(err?.response?.data?.error || '');
 
-function CardPicture({ src, name }) {
-  const [broken, setBroken] = useState(false);
-  if (!src || broken) {
-    return <span className="fh-going-img fh-going-img--empty" aria-hidden="true">{(name || '?').slice(0, 1).toUpperCase()}</span>;
-  }
+// The card's picture is the chat list's (UI-Paket 30.11.2026,
+// components/ChatAvatar.jsx): its own, an event's club picture, the members'
+// faces — known only for meetups the viewer is in — or the type's symbol.
+// Decorative: the name is right under it.
+function CardPicture({ card, faces }) {
   return (
     <span className="fh-going-img">
-      <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+      <GroupAvatar
+        size="fill"
+        variant="cover"
+        label=""
+        name={card.name}
+        type={card.type}
+        image={card.image_url}
+        clubImage={card.parent_club_image}
+        members={faces}
+      />
     </span>
   );
 }
@@ -69,6 +80,13 @@ export function FriendsGoing({ cards, setCards }) {
   const [limitOpen, setLimitOpen] = useState(false);
   // The card just joined, while its „Sag kurz Hallo“ sheet is open.
   const [hello, setHello] = useState(null);
+  // Members' faces for the meetups the viewer is IN that have no picture —
+  // the server knows them for memberships only (utils/groupPreviews.js), so
+  // nothing is asked for the others; a „Mitkommen“ adds its card.
+  const faces = useGroupFaces((Array.isArray(cards) ? cards : [])
+    .filter((c) => c.my_status === 'member'
+      && needsGroupFaces({ type: c.type, image: c.image_url, clubImage: c.parent_club_image }))
+    .map((c) => c.id), { narrow: true });
 
   if (!Array.isArray(cards) || cards.length === 0) return null;
 
@@ -124,7 +142,7 @@ export function FriendsGoing({ cards, setCards }) {
           return (
             <li key={card.id} className="fh-going-card">
               <button type="button" className="fh-going-open" onClick={() => navigate(`/group/${card.id}`)}>
-                <CardPicture src={coverCardUrl(card.image_url)} name={card.name} />
+                <CardPicture card={card} faces={faces[card.id]} />
                 <span className="fh-going-name">{card.name}</span>
                 {when && <span className="fh-going-when">{when}</span>}
                 {SHOW_FRIEND_AVATARS && friends.length > 0 && (

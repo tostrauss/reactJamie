@@ -15,7 +15,7 @@ const api = vi.hoisted(() => ({
   subscription: { getStatus: vi.fn() },
   groups: {
     getFavorites: vi.fn(), getJoined: vi.fn(), getUpcoming: vi.fn(), getMemoryPrompts: vi.fn(),
-    deletePhoto: vi.fn(), addPhoto: vi.fn(),
+    deletePhoto: vi.fn(), addPhoto: vi.fn(), getJoinedPreviews: vi.fn(),
   },
   clubs: { getFavorites: vi.fn(), getJoined: vi.fn() },
   friends: { getPending: vi.fn() },
@@ -64,6 +64,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   api.subscription.getStatus.mockResolvedValue({ data: { is_pro: false } });
   api.groups.getFavorites.mockResolvedValue({ data: [] });
+  api.groups.getJoinedPreviews.mockResolvedValue({ data: {} });
   api.groups.getJoined.mockResolvedValue({ data: [] });
   api.groups.getUpcoming.mockResolvedValue({ data: [] });
   api.groups.getMemoryPrompts.mockResolvedValue({ data: [] });
@@ -343,5 +344,37 @@ describe('Profile — „Warst du dabei?"', () => {
     await renderProfile('/profile?tab=halloffame');
     await screen.findByText('Bar-Abend');
     expect(screen.queryByRole('button', { name: /Warst du dabei\?/ })).toBeNull();
+  });
+});
+
+// Favourites (UI-Paket 30.11.2026): the picture of the chat list
+// (components/ChatAvatar.jsx) — no letter of the category any more, which
+// showed a „C“ for a Weihnachtsfeier while its chat showed a „W“.
+describe('Profile — the favourites wear the chat list picture', () => {
+  it('own picture, the faces of a joined meetup, else the symbol of its type', async () => {
+    const { resetGroupFacesForTests } = await import('../utils/groupPreviews');
+    resetGroupFacesForTests();
+    api.groups.getFavorites.mockResolvedValue({ data: [
+      { id: 1, type: 'group', name: 'Weihnachtsfeier', category: 'Clubbing', image_url: null },
+      { id: 2, type: 'group', name: 'Picknick', category: 'Outdoor', image_url: null },
+      { id: 3, type: 'group', name: 'Spieleabend', category: 'Spiele', image_url: '/media/uploads/spiele.webp' },
+    ] });
+    api.clubs.getFavorites.mockResolvedValue({ data: [{ id: 4, type: 'club', name: 'Lauftreff', category: 'Sport', image_url: null }] });
+    api.groups.getJoinedPreviews.mockResolvedValue({ data: {
+      1: [{ id: 7, avatar_url: '/media/uploads/a.webp' }, { id: 8, avatar_url: '/media/uploads/b.webp' }],
+    } });
+    await renderProfile();
+    const tile = (name) => screen.getByText(name, { selector: '.profile-fav-label' })
+      .closest('.profile-fav-card').querySelector('.ga');
+    await waitFor(() => expect(tile('Weihnachtsfeier').dataset.stage).toBe('mosaic'));
+    // The meetups without a picture, in one request; the server answers for
+    // the joined ones only.
+    expect(api.groups.getJoinedPreviews).toHaveBeenCalledTimes(1);
+    expect(api.groups.getJoinedPreviews.mock.calls[0][0]).toEqual(['1', '2']);
+    expect(tile('Picknick').dataset.stage).toBe('symbol');
+    expect(tile('Picknick').textContent).toBe('');
+    expect(tile('Spieleabend').querySelector('img')).toHaveAttribute('src', '/media/uploads/spiele.webp?size=thumb');
+    expect(tile('Lauftreff').dataset.stage).toBe('symbol');
+    expect(tile('Lauftreff').querySelector('[data-glyph="club"]')).toBeTruthy();
   });
 });
