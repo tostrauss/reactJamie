@@ -451,6 +451,18 @@ describe('Friends page — „Wo gehen deine Freunde hin? 🎉“', () => {
       .toEqual(['Punsch & Rave 2', 'Spieleabend im Café', 'Picknick', 'Skitag aufs Hochkar']);
   });
 
+  // Test video 30.11.2026: two „Weihnachtsfeier“, both „Do“ — identical.
+  it('the place\'s first part under day and time; no line where the server sends none', async () => {
+    await renderHub({ going: [
+      goingCard({ id: 3, name: 'Weihnachtsfeier', location: 'Obere Augartenstraße 46, 1020 Wien, Österreich' }),
+      goingCard({ id: 4, name: 'Weihnachtsfeier', location: 'Café Kriemhild, Mariahilfer Straße 21, 1060 Wien' }),
+      goingCard({ id: 6, name: 'Picknick' }),
+    ] });
+    expect([...document.querySelectorAll('.fh-going-place')].map((n) => n.textContent))
+      .toEqual(['Obere Augartenstraße 46', 'Café Kriemhild']);
+    expect(cardOf('Picknick').querySelector('.fh-going-place')).toBeNull();
+  });
+
   it('the friends\' profile pictures sit on the card (one switch turns them off)', async () => {
     await renderHub({ going: [goingCard()] });
     expect(SHOW_FRIEND_AVATARS).toBe(true);

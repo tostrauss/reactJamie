@@ -142,6 +142,10 @@ export const getFriendsGoing = async (req, res) => {
           LIMIT ${GOING_LIMIT}
        )
        SELECT g.id, g.name, g.type, g.image_url, g.date, page.next_at, g.is_recurring_weekly,
+              -- The card names the place too: two meetups of the same name
+              -- on the same day looked identical (test video 30.11.2026).
+              -- A new field; older apps ignore it.
+              g.location,
               page.friend_count, page.friends, page.is_member, page.has_requested,
               -- A club event without its own picture shows its club's, as in
               -- the chat list (UI-Paket 30.11.2026, groupController

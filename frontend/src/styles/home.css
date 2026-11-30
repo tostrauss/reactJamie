@@ -560,12 +560,38 @@
   pointer-events: none;
 }
 
-/* When a date badge is present, reserve just enough room on the right that
-   "Bar-Hopping" fits on one line — the previous 56px was wide enough to force
-   hyphenated titles onto two lines. The slimmer badge above shaves enough
-   horizontal space to drop this to 40px. */
-.group-card.has-badge .card-text-area {
-  padding-right: 40px;
+/* The date badge gets its own strip: the title starts below it and has the
+   card's full width on both lines. Before, a fixed 40px reserve beside it was
+   narrower than the badge itself (51px for „03. Dez.", 70px for the French
+   „Aujourd'hui"), so the badge covered the title's end and „Weihnachtsfeier"
+   read „Weihnachtsf" (test video 30.11.2026). With the full 148px it fits. */
+.group-card.has-badge .card-header {
+  padding-top: 19px;
+}
+
+/* A title of ONE word that is still too long ends in „…" on its line — a
+   two-line clamp gives no ellipsis to a single word that overflows sideways,
+   it was simply cut off. Several words keep the two-line clamp; a word too
+   long for a line of its own breaks instead of running under the edge. */
+.card-title.card-title--word {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.card-title:not(.card-title--word) {
+  overflow-wrap: break-word;
+}
+
+/* Time (club events) and the place's first part — two meetups of the same
+   name on the same day differ here (test video 30.11.2026). One line. */
+.card-where-when {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ── Photo grid (bottom portion) ───────────────────────── */
@@ -2991,6 +3017,8 @@ input:checked + .slider:before {
   pointer-events: none;
 }
 .feed-skel-card .skeleton-line { margin: 0; }
+/* A group card's title starts below its date badge (.has-badge). */
+.feed-skel-card--group { padding-top: 19px; }
 .feed-skel-title { height: 17px; }
 .feed-skel-faces {
   flex: 1;

@@ -10,6 +10,7 @@ import { needsGroupFaces, useGroupFaces } from '../utils/groupPreviews';
 import { eventDateLocale } from '../utils/eventDate';
 import { viennaTodayUTC } from '../utils/recurrence';
 import { firstName, goingWhen } from '../utils/friendsHub';
+import { firstPlacePart } from '../utils/place';
 import AvatarGateModal from './AvatarGateModal';
 import { ChatNudgeSheet } from './ChatNudgeSheet';
 import { GroupAvatar } from './ChatAvatar';
@@ -139,12 +140,17 @@ export function FriendsGoing({ cards, setCards }) {
           const first = firstName(friends[0]?.name);
           const others = Math.max(0, (card.friend_count || friends.length) - 1);
           const when = goingWhen(card.next_at || card.date, { locale, today, todayLabel });
+          // Where — two meetups of the same name on the same day looked
+          // identical (test video 30.11.2026: two „Weihnachtsfeier“, both
+          // „Do“). Servers from before send no location: no line.
+          const place = firstPlacePart(card.location);
           return (
             <li key={card.id} className="fh-going-card">
               <button type="button" className="fh-going-open" onClick={() => navigate(`/group/${card.id}`)}>
                 <CardPicture card={card} faces={faces[card.id]} />
                 <span className="fh-going-name">{card.name}</span>
                 {when && <span className="fh-going-when">{when}</span>}
+                {place && <span className="fh-going-place">{place}</span>}
                 {SHOW_FRIEND_AVATARS && friends.length > 0 && (
                   <span className="fh-going-avatars" aria-hidden="true">
                     {friends.map((f) => (

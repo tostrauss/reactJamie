@@ -9732,6 +9732,21 @@ suite('write endpoints against real Postgres', () => {
         // …the twelve next ones.
         expect(cards.map((c) => c.name)).toEqual(Array.from({ length: 12 }, (_, i) => `Fhub Viele ${i}`));
       });
+
+      // Test video 30.11.2026: two „Weihnachtsfeier“ on the same day were two
+      // identical cards. Each card names its place now — a new field, read
+      // straight from the meetup; nothing else of the card changes.
+      it('each card carries its place: two meetups of one name on one day differ', async () => {
+        await mk('placeme');
+        await mk('placehost');
+        await befriend(P.placeme, P.placehost);
+        const a = await mkMeet('Fhub Weihnachtsfeier', inDays(3), P.placehost);
+        const b = await mkMeet('Fhub Weihnachtsfeier', inDays(3), P.placehost);
+        await db.query('UPDATE groups SET location = $2 WHERE id = $1', [a, 'Obere Augartenstraße 46, 1020 Wien, Österreich']);
+        await db.query('UPDATE groups SET location = NULL WHERE id = $1', [b]);
+        expect((await cardOf(P.placeme, a)).location).toBe('Obere Augartenstraße 46, 1020 Wien, Österreich');
+        expect((await cardOf(P.placeme, b)).location).toBeNull();
+      });
     });
 
     describe('GET /friends/people', () => {

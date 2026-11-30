@@ -98,6 +98,17 @@ describe('GET /friends/going — „Wo gehen deine Freunde hin?“', () => {
     expect(res.body[0]).not.toHaveProperty('has_requested');
   });
 
+  // Test video 30.11.2026: two „Weihnachtsfeier“ on the same day were two
+  // identical cards. The card names the place — an extra field, nothing else
+  // of the card changes.
+  it('the card carries the meetup\'s location', async () => {
+    scenario.rows = [row({ location: 'Café Kriemhild, Mariahilfer Straße 21, 1060 Wien' }), row({ id: 6, location: null })];
+    const res = await run(hub.getFriendsGoing);
+    expect(res.body[0].location).toBe('Café Kriemhild, Mariahilfer Straße 21, 1060 Wien');
+    expect(res.body[1].location).toBeNull();
+    expect(listQuery().text).toMatch(/SELECT g\.id, g\.name, g\.type, g\.image_url, g\.date, page\.next_at, g\.is_recurring_weekly,[\s\S]*?\bg\.location,/);
+  });
+
   // A club event without its own picture shows its club's, as in the chat
   // list (UI-Paket 30.11.2026) — only a club that still lives lends it.
   it('the card carries the picture of its live club as parent_club_image', async () => {

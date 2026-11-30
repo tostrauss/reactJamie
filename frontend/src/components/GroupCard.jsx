@@ -8,6 +8,7 @@ import { usePaymentsConfig } from '../utils/paymentsConfig';
 import { thumbUrl } from '../utils/images';
 import PartnerBadge from './PartnerBadge';
 import { GroupAvatar } from './ChatAvatar';
+import { timeAndPlace } from '../utils/place';
 
 // Dispatched on every Pro-gate click (member-preview lock on group cards).
 // AppRoutes listens for this and opens <ProModal />. Using a window event
@@ -109,6 +110,20 @@ export const GroupCard = memo(({
     else                                      badgeLabel = descriptor.date;
   }
 
+  // The card title is the user-entered group title (max 15 chars); the
+  // category is shown separately on the map + detail page. Fall back to the
+  // category only for legacy groups that have no title. Hyphens → U+2011
+  // (non-breaking hyphen) so titles like "Bar-Hopping" don't wrap.
+  const title = ((group.name || group.title || group.category) || '').replace(/-/g, '‑');
+  // One word that does not fit the line ends in „…" instead of being cut off
+  // hard at the card's edge (test video 30.11.2026: „Weihnachtsf").
+  const singleWord = !/\s/.test(title.trim());
+  // Time (where the meetup has one) and the place's first part — two cards of
+  // the same name on the same day were indistinguishable (test video
+  // 30.11.2026: two „Weihnachtsfeier" on 3 Dec). Clubs show their place in
+  // the row above already.
+  const whereWhen = isClub ? '' : timeAndPlace(displayDate, group.location, locale);
+
   return (
     <div className={`group-card ${isFull ? 'full' : ''}${badgeLabel ? ' has-badge' : ''}${isPartner ? ' is-partner' : ''}`} onClick={onClick}>
 
@@ -118,14 +133,7 @@ export const GroupCard = memo(({
       {/* ── Top text section ── */}
       <div className="card-header">
         <div className="card-text-area">
-          <h3 className="card-title">
-            {/* The card title is the user-entered group title (max 15 chars);
-                the category is shown separately on the map + detail page. Fall
-                back to the category only for legacy groups that have no title.
-                Hyphens → U+2011 (non-breaking hyphen) so titles like
-                "Bar-Hopping" don't wrap onto two lines. */}
-            {((group.name || group.title || group.category) || '').replace(/-/g, '‑')}
-          </h3>
+          <h3 className={`card-title${singleWord ? ' card-title--word' : ''}`}>{title}</h3>
           <div className="card-subtitle-row">
             {isClub ? (
               <>
@@ -156,6 +164,7 @@ export const GroupCard = memo(({
             )}
             {group.is_boosted && <span className="card-private-badge">🚀</span>}
           </div>
+          {whereWhen && <div className="card-where-when">{whereWhen}</div>}
         </div>
         {isClub && (
           <span className={`card-visibility-badge ${group.is_private ? 'private' : 'public'}`}>

@@ -179,3 +179,44 @@ describe('GroupCard', () => {
     expect(screen.getByText('Partner')).toBeInTheDocument();
   });
 });
+
+// Test video 30.11.2026: the date badge cut titles off hard („Weihnachtsf“),
+// and two „Weihnachtsfeier“ on the same day were two identical cards.
+describe('GroupCard — title beside the badge, time and place', () => {
+  it('one word gets the single-line class that ends in „…“; several words keep the two-line clamp', () => {
+    const { container, unmount } = render(<MemoryRouter><GroupCard group={{ ...baseGroup, name: 'Weihnachtsfeier' }} /></MemoryRouter>);
+    expect(container.querySelector('.card-title')).toHaveClass('card-title--word');
+    unmount();
+    render(<MemoryRouter><GroupCard group={{ ...baseGroup, name: 'Hakken in Vienna' }} /></MemoryRouter>);
+    expect(screen.getByText('Hakken in Vienna')).not.toHaveClass('card-title--word');
+  });
+
+  it('a hyphenated name is one word too — it keeps its non-breaking hyphen', () => {
+    render(<MemoryRouter><GroupCard group={{ ...baseGroup, name: 'Bar-Hopping' }} /></MemoryRouter>);
+    expect(screen.getByText('Bar‑Hopping')).toHaveClass('card-title--word');
+  });
+
+  it('the place\'s first part under the member count — two meetups of one name differ', () => {
+    const a = { ...baseGroup, id: 3, name: 'Weihnachtsfeier', date: '2026-12-03T00:00:00.000Z', location: 'Obere Augartenstraße 46, 1020 Wien, Österreich' };
+    const b = { ...a, id: 5, location: 'Café Kriemhild, Mariahilfer Straße 21, 1060 Wien' };
+    const { container } = render(<MemoryRouter><GroupCard group={a} /><GroupCard group={b} /></MemoryRouter>);
+    const lines = [...container.querySelectorAll('.card-where-when')].map((n) => n.textContent);
+    // A meetup stores only its day: no time, the place alone.
+    expect(lines).toEqual(['Obere Augartenstraße 46', 'Café Kriemhild']);
+  });
+
+  it('a club event with a time: „18:00 · place“', () => {
+    const ev = { ...baseGroup, type: 'event', parent_club_id: 7, date: '2026-12-03T18:00:00.000Z', location: 'Pratersauna, Waldsteingartenstraße 135, 1020 Wien' };
+    const { container } = render(<MemoryRouter><GroupCard group={ev} /></MemoryRouter>);
+    expect(container.querySelector('.card-where-when').textContent).toBe('18:00 · Pratersauna');
+  });
+
+  it('no line without time and place — and none on a club card', () => {
+    const { container, unmount } = render(<MemoryRouter><GroupCard group={{ ...baseGroup, location: null }} /></MemoryRouter>);
+    expect(container.querySelector('.card-where-when')).toBeNull();
+    unmount();
+    const club = { ...baseGroup, type: 'club', location: 'Wien', date: null };
+    const r = render(<MemoryRouter><GroupCard group={club} /></MemoryRouter>);
+    expect(r.container.querySelector('.card-where-when')).toBeNull();
+  });
+});

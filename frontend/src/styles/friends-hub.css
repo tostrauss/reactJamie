@@ -166,6 +166,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The place's first part under day and time (test video 30.11.2026). */
+.fh-going-place {
+  margin: 1px 2px 0;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* Profile pictures of the friends who go — a row of their own: beside
    „Fynn + 2 Freunde“ they do not fit a 140px card. */
 .fh-going-avatars {
