@@ -7,6 +7,8 @@ import { SocketContext } from '../context/SocketContext';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { RequestCard } from '../components/RequestCard';
+import { ChatAvatar } from '../components/ChatAvatar';
+import { ensureGroupFaces, needsGroupFaces, useGroupFaces } from '../utils/groupPreviews';
 import useOnPullRefresh from '../hooks/useOnPullRefresh';
 import { proUpsellAllowed } from '../utils/platform';
 import { usePaymentsConfig } from '../utils/paymentsConfig';
@@ -103,9 +105,22 @@ export const ChatList = () => {
     loadRequests();
   }, []);
 
+  // Members' faces for the chats without a picture (UI-Paket 30.11.2026):
+  // asked once for all of them AFTER the list has arrived — the rows show
+  // their symbol first, the faces fade in. Never per row, never on the
+  // footer bar's counter path (utils/groupPreviews.js).
+  const faceIds = groupChats
+    .filter(c => needsGroupFaces({ type: c.type, image: c.avatar, clubImage: c.clubAvatar }))
+    .map(c => c.id);
+  const faces = useGroupFaces(faceIds);
+
   // Pull-to-refresh: re-fetch chats + requests (stale unread/request counts
-  // were the complaint — Tina 2026-08-02).
-  useOnPullRefresh(() => { loadData(); loadRequests(); });
+  // were the complaint — Tina 2026-08-02), and the faces with them.
+  useOnPullRefresh(() => {
+    loadData();
+    loadRequests();
+    if (faceIds.length) ensureGroupFaces(faceIds, { force: true });
+  });
 
   // Clear the search when switching main tabs so each starts unfiltered.
   useEffect(() => { setSearch(''); }, [activeTab]);
@@ -168,6 +183,9 @@ export const ChatList = () => {
             time: g.last_message_time ? formatTime(g.last_message_time) : '',
             unread: g.unread_count || 0,
             avatar: g.image_url,
+            // An event without a picture shows its club's (UI-Paket
+            // 30.11.2026) — sent only while the club lives.
+            clubAvatar: g.parent_club_image || null,
             type: g.type,
             isOwner: g.role === 'owner',
             is_private: g.is_private,
@@ -626,16 +644,26 @@ export const ChatList = () => {
   // ── Renderers ──────────────────────────────────────────────────────────
   // Type distinction via avatar RING instead of text badges (Tobi 2026-08-05
   // after local testing): coral ring = Gruppe, lila ring = Club, DMs plain.
-  // Rows get a tighter two-line layout in return.
-  const avatarRing = (chat) =>
-    chat.isDM ? '' : chat.type === 'club' ? ' chat-avatar--ring-club' : ' chat-avatar--ring-group';
+  // Rows get a tighter two-line layout in return. Without a picture: the
+  // club's, the members' faces or the type's symbol — one component for the
+  // chat rows, the hidden rows and Verwalten (UI-Paket 30.11.2026); a direct
+  // chat keeps the person's initial.
+  const renderAvatar = (chat) => (
+    <ChatAvatar
+      name={chat.name}
+      type={chat.type}
+      image={chat.avatar}
+      clubImage={chat.clubAvatar}
+      members={chat.isDM ? undefined : faces[chat.id]}
+      isDM={!!chat.isDM}
+      ring
+    />
+  );
 
   const renderChatRow = (chat) => (
     <div key={`${chat.isDM ? 'dm' : 'g'}-${chat.id}`} className="chat-item" {...pressProps(chat)} onClick={guardedOpen(chat)}>
       <div className="chat-avatar-wrapper">
-        {chat.avatar
-          ? <img src={thumbUrl(chat.avatar)} alt={chat.name} className={`chat-avatar${avatarRing(chat)}`} loading="lazy" />
-          : <div className={`chat-avatar-placeholder${avatarRing(chat)}`}>{(chat.name || '?')[0].toUpperCase()}</div>}
+        {renderAvatar(chat)}
       </div>
       <div className="chat-info">
         <div className="chat-top-row">
@@ -682,9 +710,7 @@ export const ChatList = () => {
             <div key={`${chat.isDM ? 'dm' : 'g'}-${chat.id}`} className="chat-item chat-item--hidden">
               <div className="chat-item-main" onClick={() => openChat(chat)}>
                 <div className="chat-avatar-wrapper">
-                  {chat.avatar
-                    ? <img src={thumbUrl(chat.avatar)} alt={chat.name} className={`chat-avatar${avatarRing(chat)}`} loading="lazy" />
-                    : <div className={`chat-avatar-placeholder${avatarRing(chat)}`}>{(chat.name || '?')[0].toUpperCase()}</div>}
+                  {renderAvatar(chat)}
                 </div>
                 <div className="chat-info">
                   <div className="chat-top-row"><span className="chat-name">{chat.name}</span></div>
@@ -900,7 +926,7 @@ export const ChatList = () => {
                     <span>✕</span>
                     <span className="swipe-indicator-label">{t('chat.list.requestsModal.decline')}</span>
                   </div>
-                  <RequestCard request={current} />
+                  <RequestCard request={current} groupFaces={current.group_id ? faces[current.group_id] : undefined} />
                   {nextReq && (
                     <div className="next-card-preview">
                       {nextReq.user_avatar
@@ -1003,9 +1029,7 @@ export const ChatList = () => {
                   onClick={() => navigate(chat.type === 'club' ? `/club/${chat.id}` : `/group/${chat.id}`)}
                 >
                   <div className="chat-avatar-wrapper">
-                    {chat.avatar
-                      ? <img src={thumbUrl(chat.avatar)} alt={chat.name} className={`chat-avatar${avatarRing(chat)}`} loading="lazy" />
-                      : <div className={`chat-avatar-placeholder${avatarRing(chat)}`}>{(chat.name || '?')[0].toUpperCase()}</div>}
+                    {renderAvatar(chat)}
                   </div>
                   <div className="chat-info">
                     <div className="chat-top-row">

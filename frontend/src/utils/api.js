@@ -460,6 +460,15 @@ export const groups = {
   getJoined: (fresh = false) =>
     axiosInstance.get('/groups/user/joined', { params: fresh ? { fresh: '1' } : {} }),
 
+  // Members' faces for the joined chats without a picture (UI-Paket
+  // 30.11.2026): { "<group id>": [{ id, avatar_url }] }. Without ids every
+  // such group of the caller; with ids only those (the server checks the
+  // membership itself). Read through utils/groupPreviews.js, never per row.
+  getJoinedPreviews: (ids) =>
+    axiosInstance.get('/groups/user/joined/previews', {
+      params: Array.isArray(ids) && ids.length ? { ids: ids.join(',') } : {},
+    }),
+
   // „Demnächst dabei“ in the own profile (Tina 16.11.2026): meetups and club
   // events the user created or was let into, next first, with is_own,
   // can_edit, is_partner and kind — never cached server-side.

@@ -139,15 +139,35 @@ describe('RequestCard — the type band (Ziel 4)', () => {
     expect(document.querySelector('.request-type-band-date').textContent).toBe('23. Nov.');
   });
 
-  it('the picture: the group\'s own, else the club\'s, else its initial', () => {
+  // The chat list's picture (UI-Paket 30.11.2026, components/ChatAvatar.jsx):
+  // no letter any more.
+  it('the picture: the group\'s own, else the club\'s, else the members\' faces, else the type\'s symbol', () => {
+    const thumb = () => document.querySelector('.request-type-band-thumb');
     const { unmount } = renderCard(clubEvent({ group_image: '/media/uploads/punsch.webp', parent_club_image: '/media/uploads/solea.webp' }));
-    expect(document.querySelector('.request-type-band-thumb img')).toHaveAttribute('src', '/media/uploads/punsch.webp?size=thumb');
+    expect(thumb().querySelector('img')).toHaveAttribute('src', '/media/uploads/punsch.webp?size=thumb');
     unmount();
     const second = renderCard(clubEvent({ parent_club_image: '/media/uploads/solea.webp' }));
-    expect(document.querySelector('.request-type-band-thumb img')).toHaveAttribute('src', '/media/uploads/solea.webp?size=thumb');
+    expect(thumb().querySelector('img')).toHaveAttribute('src', '/media/uploads/solea.webp?size=thumb');
     second.unmount();
+    const faces = [{ id: 1, avatar_url: '/media/uploads/a.webp' }, { id: 2, avatar_url: '/media/uploads/b.webp' }];
+    const third = render(<MemoryRouter><RequestCard request={clubEvent()} groupFaces={faces} /></MemoryRouter>);
+    expect(thumb().querySelector('.ga').dataset.stage).toBe('mosaic');
+    expect([...thumb().querySelectorAll('.ga-mosaic img')].map((i) => i.getAttribute('src')))
+      .toEqual(['/media/uploads/a.webp?size=thumb', '/media/uploads/b.webp?size=thumb']);
+    third.unmount();
     renderCard(clubEvent());
-    expect(document.querySelector('.request-type-band-thumb').textContent).toBe('P');
+    expect(thumb().textContent).toBe('');
+    expect(thumb().querySelector('.ga').dataset.stage).toBe('symbol');
+    expect(thumb().querySelector('[data-glyph="event"]')).toBeTruthy();
+  });
+
+  it('a club in the band never shows faces — its symbol, decorative inside the band', () => {
+    const faces = [{ id: 1, avatar_url: '/media/uploads/a.webp' }, { id: 2, avatar_url: '/media/uploads/b.webp' }];
+    render(<MemoryRouter><RequestCard request={join({ group_type: 'club', group_name: 'Lauftreff', group_club_type: 'official' })} groupFaces={faces} /></MemoryRouter>);
+    const avatar = document.querySelector('.request-type-band-thumb .ga');
+    expect(avatar.dataset.stage).toBe('symbol');
+    expect(avatar.querySelector('[data-glyph="club"]')).toBeTruthy();
+    expect(avatar).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('a payload without kind or group (a server before 16.11.) keeps the plain card', () => {

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import VerifiedBadge from './VerifiedBadge';
 import { AttendanceTierBadge } from './AttendanceTierBadge';
 import PartnerBadge from './PartnerBadge';
-import { thumbUrl } from '../utils/images';
+import { GroupAvatar } from './ChatAvatar';
 import { eventDateLocale, formatEventDate } from '../utils/eventDate';
 import { nextOccurrence, utcDayStart, viennaTodayUTC } from '../utils/recurrence';
 
@@ -19,8 +19,10 @@ import { nextOccurrence, utcDayStart, viennaTodayUTC } from '../utils/recurrence
 // in the type's colour: coral for a group or event, the club purple for a
 // club or community, the partner yellow for a partner's event, neutral for a
 // friend request. A join card's band names the group or event, its type and
-// date, with its picture (an event without one shows its club's). A payload
-// with neither kind nor group (an old server) gets no band, as before.
+// date, with its picture (an event without one shows its club's; then the
+// members' faces the chat list knows, `groupFaces`, else the type's symbol —
+// the same picture as in the chat list, UI-Paket 30.11.2026). A payload with
+// neither kind nor group (an old server) gets no band, as before.
 
 // What a join request is for — the server's facts only (getAllJoinRequests):
 // a club by its own club_type, an event by its club's (parent_club_type; the
@@ -69,7 +71,7 @@ const bandDate = (r, locale, t) => {
   return `${day}, ${formatEventDate(d.toISOString(), locale).time}`;
 };
 
-export function RequestCard({ request }) {
+export function RequestCard({ request, groupFaces }) {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
 
@@ -92,7 +94,6 @@ export function RequestCard({ request }) {
   const kind = !isFriend && request.group_type ? joinKindOf(request) : null;
   const tone = isFriend ? 'friend' : kind ? toneOf(kind) : null;
   const date = kind ? bandDate(request, eventDateLocale(i18n.resolvedLanguage || i18n.language), t) : null;
-  const thumb = request.group_image || request.parent_club_image || null;
 
   return (
     <div className={`request-card${tone ? ` request-card--typed request-card--${tone}` : ''}`}>
@@ -111,9 +112,15 @@ export function RequestCard({ request }) {
       {kind && (
         <div className="request-type-band">
           <span className="request-type-band-thumb" aria-hidden="true">
-            {thumb
-              ? <img src={thumbUrl(thumb)} alt="" loading="lazy" decoding="async" />
-              : (request.group_name || '?')[0].toUpperCase()}
+            <GroupAvatar
+              size="fill"
+              label=""
+              name={request.group_name}
+              type={request.group_type}
+              image={request.group_image}
+              clubImage={request.parent_club_image}
+              members={groupFaces}
+            />
           </span>
           <span className="request-type-band-text">
             <span className="request-type-band-kind">

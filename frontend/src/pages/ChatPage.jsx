@@ -30,6 +30,8 @@ import { isRenderablePoll, mergePoll } from '../utils/polls';
 import { linkifyText } from '../utils/linkify';
 import { copyText } from '../utils/clipboard';
 import ReconnectBanner from '../components/ReconnectBanner';
+import { ChatAvatar } from '../components/ChatAvatar';
+import { needsGroupFaces, useGroupFaces } from '../utils/groupPreviews';
 import '../styles/chat.css';
 
 // The sender's profile picture beside a received group message, like
@@ -240,6 +242,14 @@ export const ChatPage = () => {
     else navigate(group?.type === 'club' ? '/chats?filter=clubs' : '/chats');
   };
   useSwipeBack(chatPageRef, goBackToList, !loading && !!group);
+
+  // The header's members' faces when the chat has no picture of its own or
+  // of its club (UI-Paket 30.11.2026): the chat list's shared answer, or —
+  // opened straight from a push — this one group's, asked once (?ids=).
+  const headerNeedsFaces = !!group && needsGroupFaces({
+    type: group.type, image: group.image_url, clubImage: group.parent_club_image,
+  });
+  const headerFaces = useGroupFaces(headerNeedsFaces ? [groupId] : [], { narrow: true })[groupId];
 
   // Composer auto-grow moved into components/ChatComposer.jsx along with the
   // input itself, so the group chat and DMs cannot drift apart again.
@@ -769,9 +779,19 @@ export const ChatPage = () => {
             </svg>
           )}
         </button>
-        {group.image_url && (
-          <img src={group.image_url} alt={group.name || group.title} className="chat-page-avatar" onClick={() => navigate(`/group/${groupId}`)} style={{ cursor: 'pointer' }} decoding="async" fetchPriority="high" />
-        )}
+        {/* Always a picture (UI-Paket 30.11.2026): its own, its club's, the
+            members' faces or the type's symbol — the chat list's, without
+            the ring. It used to show nothing without a picture. */}
+        <ChatAvatar
+          name={group.name || group.title}
+          type={group.type}
+          image={group.image_url}
+          clubImage={group.parent_club_image}
+          members={headerFaces}
+          className="chat-page-avatar"
+          priority
+          onClick={() => navigate(`/group/${groupId}`)}
+        />
       </div>
 
       {/* Reconnection Banner — only after 3s sustained disconnect. Swipes up

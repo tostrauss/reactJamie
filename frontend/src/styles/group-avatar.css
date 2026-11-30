@@ -1,0 +1,76 @@
+/* ── Group / chat avatar (UI-Paket 30.11.2026) ─────────────────────────────
+   components/ChatAvatar.jsx. One look for a group without a picture wherever
+   it shows: its club's picture, its members' faces, or a line symbol on the
+   app's purples — no coral letter any more. Colours only from global.css. */
+
+.ga {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* Nothing spills out of the shape — not a face, not the glyph. */
+  isolation: isolate;
+  /* Behind a picture while it loads. */
+  background: var(--bg-input);
+}
+.ga--circle { border-radius: 50%; }
+.ga--inherit { border-radius: inherit; }
+.ga--fill { width: 100%; height: 100%; }
+.ga--button { cursor: pointer; }
+
+.ga > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Members' faces: two halves, one plus two, or 2×2 — hairline gaps in the
+   card colour. They fade in: the list shows the symbol first, the faces
+   arrive with their own request. */
+.ga-mosaic {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  gap: 1.5px;
+  background: var(--bg-card);
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  animation: ga-in 0.25s ease both;
+}
+.ga-mosaic--2 { grid-template-rows: 1fr; }
+.ga-mosaic--3 > img:first-child { grid-row: 1 / 3; }
+.ga-mosaic > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+}
+@keyframes ga-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* The symbol: the club purple glowing out of the input purple, with a light
+   line glyph for the type (meetup, event, club). */
+.ga--symbol {
+  background:
+    linear-gradient(140deg, rgba(var(--accent-club-rgb), 0.62) 0%, rgba(var(--accent-club-rgb), 0.06) 78%),
+    var(--bg-input);
+  color: var(--text-light);
+}
+.ga-glyph {
+  flex-shrink: 0;
+  width: 56%;
+  height: 56%;
+  max-width: 72px;
+  max-height: 72px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ga-mosaic { animation: none; }
+}
