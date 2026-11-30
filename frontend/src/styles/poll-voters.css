@@ -199,12 +199,13 @@
   font-size: 15px;
   font-weight: 700;
 }
+/* Wraps instead of an ellipsis: there is nothing else on the row, and a cut
+   name would also cut off the age behind it. */
 .pv-person-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
   font-size: 15px;
   font-weight: 600;
   color: var(--text-white);
