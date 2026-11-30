@@ -259,7 +259,7 @@ describe('Friends page — „Anfragen“', () => {
     expect(document.getElementById('fh-requests')).toBeNull();
   });
 
-  it('404 — the request is no longer open: the row leaves quietly, no error, the list is read again', async () => {
+  it('404 — the request is no longer open: the row leaves, the list is read again, and the message is the one of the chats', async () => {
     for (const name of ['Annehmen', 'Anfrage von Lena ablehnen']) {
       vi.clearAllMocks();
       resetPendingFriends();
@@ -269,7 +269,9 @@ describe('Friends page — „Anfragen“', () => {
       await click(within(requestRow('Lena')).getByRole('button', { name }));
       expect(within(document.getElementById('fh-requests')).queryByText('Lena')).toBeNull();
       expect(requestRow('Jonas')).toBeTruthy();
-      expect(toast.error).not.toHaveBeenCalled();
+      expect(toast.error).toHaveBeenCalledTimes(1);
+      expect(toast.error).toHaveBeenCalledWith('Diese Anfrage ist nicht mehr offen.');
+      expect(toast.error).not.toHaveBeenCalledWith('Friend request not found');
       expect(toast.success).not.toHaveBeenCalled();
       expect(toast.showUndo).not.toHaveBeenCalled();
       expect(friends.getPending).toHaveBeenCalledTimes(2);

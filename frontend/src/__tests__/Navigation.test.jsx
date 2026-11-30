@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { MemoryRouter, useNavigate } from 'react-router-dom';
+import { MemoryRouter, useNavigate, useLocation } from 'react-router-dom';
 import fs from 'fs';
 import path from 'path';
 import { AuthContext } from '../context/AuthContext';
@@ -27,12 +27,19 @@ function GoTo({ path }) {
   return <button type="button" onClick={() => navigate(path)}>go</button>;
 }
 
+function Where() {
+  const loc = useLocation();
+  return <output data-testid="where">{loc.pathname + loc.search}</output>;
+}
+const where = () => screen.getByTestId('where').textContent;
+
 function setup(path = '/home', { user = USER, socket = null, goTo } = {}) {
   return render(
     <AuthContext.Provider value={{ user }}>
       <SocketContext.Provider value={{ socket, isConnected: false }}>
         <MemoryRouter initialEntries={[path]}>
           <Navigation />
+          <Where />
           {goTo && <GoTo path={goTo} />}
         </MemoryRouter>
       </SocketContext.Provider>
@@ -200,9 +207,33 @@ describe('Navigation — open friend requests', () => {
     expect(dot.textContent).toBe('');
     const tab = screen.getByRole('link', { name: 'Entdecken, offene Freundschaftsanfragen' });
     expect(tab.contains(dot)).toBe(true);
-    expect(tab.getAttribute('href')).toBe('/explore');
+    // …and the tab leads straight to where they are answered.
+    expect(tab.getAttribute('href')).toBe('/explore?tab=friends');
     // The chats' dot is its own.
     expect(screen.queryByTestId('nav-unread-dot')).toBeNull();
+  });
+
+  it('with open requests a tap leads to the Friends tab — also from Memories; only there it scrolls up instead', async () => {
+    vi.mocked(friends.getPending).mockResolvedValue({ data: [{ id: 4 }] });
+    setup('/explore');
+    await screen.findByTestId('nav-requests-dot');
+    fireEvent.click(tabs().explore);
+    expect(where()).toBe('/explore?tab=friends');
+    expect(activeNames()).toEqual(['explore']);
+    // Already there: the tap is the usual scroll to the top, no new entry.
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    act(() => { tabs().explore.dispatchEvent(click); });
+    expect(click.defaultPrevented).toBe(true);
+    expect(where()).toBe('/explore?tab=friends');
+  });
+
+  it('without open requests the tab is the Memories page, as before', async () => {
+    setup('/home');
+    await waitFor(() => expect(friends.getPending).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+    expect(tabs().explore.getAttribute('href')).toBe('/explore');
+    fireEvent.click(tabs().explore);
+    expect(where()).toBe('/explore');
   });
 
   it('asks once at the start — not per tab change, and not inside the chats counter', async () => {

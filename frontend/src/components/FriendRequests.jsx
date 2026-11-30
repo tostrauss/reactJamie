@@ -37,12 +37,14 @@ export function FriendRequests({ pending, sent, onAccepted }) {
   const [sentOpen, setSentOpen] = useState(false);
 
   // 404 = the request is no longer open: answered on another device, expired
-  // after 30 days, or the sender is gone. Nothing went wrong for the person
-  // tapping — the row just leaves, and the list is read again.
+  // after 30 days, or the sender is gone. The row leaves, the list is read
+  // again, and the message is the one of the chats' deck — both places react
+  // the same (Tobi 30.11.2026). Never the server's English text.
   const goneOr = (err, r, errorKey) => {
     if (err?.response?.status === 404) {
       removePendingFriend(r.id);
       refreshPendingFriends();
+      toast.error(t('chat.list.toast.requestGone'));
       return;
     }
     toast.error(t(errorKey));

@@ -179,7 +179,7 @@ export function FriendsTab({ reloadKey = 0 }) {
     loadPeople();
   }, [loadFriends, loadPending, loadSent, loadGoing, loadPeople, reloadKey]);
 
-  // Live, like the chats' deck: the server pings once a request to us is
+  // Live, like the chats' deck (a 404 on answering reacts like there, too): the server pings once a request to us is
   // stored and after one of ours was answered (here or on another device).
   // The payload names no one — the lists are the truth.
   useEffect(() => {

@@ -340,15 +340,18 @@ const Navigation = () => {
 
   // Props shared by the four tab links. On the tab's own root page a tap
   // scrolls to the top; from a detail page it navigates back to the root.
-  const tab = (slot, path, label) => {
+  // `to` may point deeper than the tab's root (tab 2 with open friend
+  // requests → the Friends tab); then only being exactly there scrolls up.
+  const tab = (slot, path, label, to = path) => {
     const active = activeSlot === slot;
     return {
-      to: path,
+      to,
       className: `nav-item${active ? ' active' : ''}`,
       'aria-label': label,
       'aria-current': active ? 'page' : undefined,
       onClick: (e) => {
         if (location.pathname !== path) return;
+        if (to !== path && location.pathname + location.search !== to) return;
         e.preventDefault();
         scrollPageToTop();
       },
@@ -370,7 +373,10 @@ const Navigation = () => {
             <span className="nav-icon"><HomeIcon /></span>
           </Link>
 
-          <Link {...tab(1, '/explore', hasFriendRequests ? t('app.nav.exploreRequests') : t('app.nav.explore'))}>
+          {/* With open friend requests the tab leads straight to where they
+              are answered (Tobi 30.11.2026) — otherwise to Memories. */}
+          <Link {...tab(1, '/explore', hasFriendRequests ? t('app.nav.exploreRequests') : t('app.nav.explore'),
+            hasFriendRequests ? '/explore?tab=friends' : '/explore')}>
             <span className="nav-icon">
               <ExploreIcon />
               {hasFriendRequests && <span className="nav-dot" data-testid="nav-requests-dot" aria-hidden="true" />}
