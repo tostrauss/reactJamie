@@ -5,7 +5,7 @@
 .ge-page {
   display: flex;
   flex-direction: column;
-  min-height: 100%; /* fills .app-viewport; scrolls there, nav sits below */
+  min-height: 100%; /* fills .app-viewport and scrolls there */
   background: var(--bg-primary);
   overflow-x: hidden;
 }
@@ -566,7 +566,9 @@
 .ge-footer {
   margin-top: 16px;
   padding: 14px 20px;
-  padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 14px);
+  /* Last thing on the page: Speichern ends above the nav capsule. The
+     safe-area is part of --nav-overlay-space (global.css). */
+  padding-bottom: calc(14px + var(--nav-overlay-space));
   background: linear-gradient(to top, var(--bg-primary) 70%, transparent);
 }
 

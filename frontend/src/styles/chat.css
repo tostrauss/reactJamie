@@ -528,7 +528,7 @@
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.6);
-  /* Above .bottom-nav (z-index: 1000) — at equal z the statically-positioned nav
+  /* Above .bottom-nav (z-index: 1000) — at equal z the nav
      painted OVER the sheet and cut off the ✓/✗ buttons (Tina 2026-07-31). Matches
      .filter-overlay / .chat-menu-overlay, which sit above the nav for the same reason. */
   z-index: 1100;
@@ -862,8 +862,9 @@
   justify-content: center;
   gap: 40px;
   padding: 24px;
-  /* 24px gap + 68px nav clearance (flush nav, no safe-area — see
-     .bottom-nav). Keep in sync with the inline copy in GroupRequests.jsx. */
+  /* Its one user (the requests deck in ChatList.jsx) sets its own padding
+     inline; the deck sits in .home-content, which carries the clearance for
+     the nav capsule. */
   padding-bottom: 92px;
 }
 

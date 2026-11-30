@@ -4,12 +4,9 @@
 
 /* ── Container / layout ──────────────────────────────────────── */
 .explore-container {
-  height: 100%; /* fills .app-viewport; nav is a flex sibling below */
-  /* Clearance for the fixed bottom nav: 48px flush strip + 11px "+"-button
-     protrusion + breathing room. NO env(safe-area-inset-bottom) here — the
-     nav deliberately ignores it (see .bottom-nav); adding it double-counts
-     ~34px and showed as a dead band clipping the feed above the nav. */
-  padding-bottom: 16px;
+  height: 100%; /* fills .app-viewport; .explore-content scrolls inside */
+  /* No padding-bottom here: the feed runs under the nav capsule, the
+     clearance sits at the END of the scroll region (.explore-content). */
   box-sizing: border-box;
   background: var(--bg-primary);
   display: flex;
@@ -33,9 +30,9 @@
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
-  /* No extra padding-bottom — .explore-container already reserves
-     safe-area + 60px for the bottom nav, doubling it produced a visible
-     16px gap that Home doesn't have. */
+  /* Own gap + the room under the nav capsule (see --nav-overlay-space in
+     global.css) — the same end-of-feed gap as Home. */
+  padding-bottom: calc(16px + var(--nav-overlay-space));
 }
 
 /* Kill the iOS system-blue text-selection handle (the "blue stripe" on the
@@ -1257,9 +1254,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  /* No bottom padding — the container's safe-area + 60px already reserves
-     space for the bottom nav, doubling it produced a visible gap that Home
-     doesn't have. */
+  /* No bottom padding — .explore-content carries the nav clearance. */
   padding: 14px 16px 0;
 }
 

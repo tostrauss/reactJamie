@@ -198,9 +198,9 @@ function DealPage({ id }) {
       // header below sits cleanly under iOS Dynamic Island / notch. Using
       // max() guarantees a sane minimum even if env() ever returns 0.
       paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)',
-      // Flat nav clearance (flush 48px strip + "+" protrusion, no safe-area
-      // — see .bottom-nav in global.css)
-      paddingBottom: '68px',
+      // Own gap + the room under the nav capsule (see --nav-overlay-space
+      // in global.css)
+      paddingBottom: 'calc(16px + var(--nav-overlay-space))',
     }}>
       {/* ── Top bar ──────────────────────────────────────────────── */}
       <div style={{
@@ -374,8 +374,8 @@ function DealPage({ id }) {
           aria-modal="true"
           onClick={() => !redeeming && setShowConfirm(false)}
           style={{
-            // 1000 like the app's other modals — above the status-bar scrim (150).
-            position: 'fixed', inset: 0, zIndex: 1000,
+            // Above the status-bar scrim (150) and the nav capsule (1000).
+            position: 'fixed', inset: 0, zIndex: 1100,
             background: 'rgba(0,0,0,0.6)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             padding: 20,

@@ -142,7 +142,7 @@ export function ImageCropModal({ file, aspect = 1, title, onConfirm, onCancel })
       role="dialog"
       aria-modal="true"
       style={{
-        position: 'fixed', inset: 0, zIndex: 1000,
+        position: 'fixed', inset: 0, zIndex: 1100,
         background: 'rgba(0,0,0,0.88)',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
         padding: 'max(env(safe-area-inset-top,0px),16px) 16px max(env(safe-area-inset-bottom,0px),16px)',

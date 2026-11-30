@@ -3,7 +3,7 @@
    ======================================== */
 
 .home-container {
-  min-height: 100%; /* fills .app-viewport; scrolls there, nav sits below */
+  min-height: 100%; /* fills .app-viewport and scrolls there */
   background: var(--bg-primary);
   display: flex;
   flex-direction: column;
@@ -27,19 +27,24 @@
   background: var(--bg-primary);
 }
 
-/* ── Content: normal page flow, clears fixed bottom nav ── */
+/* ── Content: normal page flow; the feed scrolls under the nav capsule ── */
 .home-content {
-  /* Nav clearance: the in-flow nav sits below, but the floating "+" button
-     protrudes ~11px above the 48px strip — keep a comfortable gap so the last
-     row / CTA never sits under it. No safe-area; the nav ignores it. */
-  padding-bottom: 28px;
+  /* Own gap + the room under the nav capsule, so the last row / CTA ends
+     above it (see --nav-overlay-space in global.css). */
+  padding-bottom: calc(16px + var(--nav-overlay-space));
 }
 
-/* Map tab: fill remaining flex space, no scroll, no padding */
+/* Map tab: fill remaining flex space, no scroll.
+   The map does NOT run under the nav capsule: Google's logo and the
+   „Kartendaten“ line sit on the map's lower edge and have to stay readable
+   (terms of use), and the Maps JS API cannot inset them. So the map ends
+   where the capsule's band begins — the band is the overlay space minus its
+   12px of air. Locate button, pioneer card and empty state are positioned
+   inside the map and therefore need no offset of their own. */
 .home-content--map {
   flex: 1;
   overflow: hidden;
-  padding-bottom: 0;
+  padding-bottom: max(0px, calc(var(--nav-overlay-space) - 12px));
 }
 
 /* ── Loading spinner ── */
@@ -1591,8 +1596,8 @@
   min-height: 100vh;
   background: var(--bg-primary);
   color: white;
-  /* Nav clearance — flat, see .bottom-nav (no safe-area by design). */
-  padding-bottom: 16px;
+  /* Own gap + the room under the nav capsule (--nav-overlay-space). */
+  padding-bottom: calc(16px + var(--nav-overlay-space));
 }
 
 .edit-header {
@@ -1948,8 +1953,8 @@ input:checked + .slider:before {
 /* Locate me button (floating, bottom-right) */
 .map-locate-btn {
   position: absolute;
-  /* Flat offset above the flush 48px nav — the env() term compensated the
-     OLD nav's safe-area height and floated the button ~34px too high on iOS. */
+  /* Measured from the map's lower edge, which ends above the nav capsule
+     (.home-content--map) — a flat offset, no safe-area term. */
   bottom: 84px;
   right: 16px;
   z-index: 1000;
@@ -2215,51 +2220,6 @@ input:checked + .slider:before {
   color: var(--text-muted, #888);
 }
 
-/* ========================================
-   BOTTOM CREATION BAR
-   ======================================== */
-.home-create-bar {
-  position: fixed;
-  /* 68px was tuned as "8px above the nav top" back when the nav's bottom
-     padding was bare env() — since the nav gained a padding floor the bar
-     must track the same var or it sinks INTO the nav on 0-inset devices. */
-  bottom: calc(var(--nav-safe-bottom) + 68px);
-  left: 0;
-  right: 0;
-  z-index: 500;
-  display: flex;
-  gap: 10px;
-  padding: 0 20px;
-  pointer-events: none;
-}
-
-.home-create-btn {
-  flex: 1;
-  height: 44px;
-  border-radius: var(--radius-full);
-  background: var(--accent-coral);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  font-family: inherit;
-  border: none;
-  cursor: pointer;
-  pointer-events: all;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  box-shadow: 0 4px 16px rgba(253, 118, 102, 0.45);
-  transition: opacity 0.15s, transform 0.15s;
-}
-
-.home-create-btn:active { transform: scale(0.97); opacity: 0.9; }
-
-.home-create-btn--secondary {
-  background: var(--bg-card);
-  border: 1.5px solid rgba(253, 118, 102, 0.4);
-  color: var(--accent-coral);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-}
-
 /* ── Clubs 1-column grid (wider than groups 2-col) ── */
 .clubs-grid {
   grid-template-columns: 1fr;
@@ -2313,14 +2273,14 @@ input:checked + .slider:before {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.6);
-  /* Must be above bottom-nav (z-index: 1000) */
+  /* Must be above the nav capsule (z-index: 1000) */
   z-index: 1100;
   display: flex;
   align-items: flex-end;
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
   animation: fadeInOverlay 0.2s ease;
-  /* Reserve the bottom-nav's real height (60px + safe-area, see .bottom-nav
+  /* Reserve the nav capsule's band (60px + safe-area, see .bottom-nav
      in global.css) as padding so the flex-end-aligned .filter-sheet's bottom
      edge can NEVER land underneath the nav. Without this, a SHORT sheet
      (Clubs tab — no Zeitraum section, less content than Gruppen) doesn't need
@@ -2331,7 +2291,7 @@ input:checked + .slider:before {
      of content height/scroll state. The dark backdrop still covers the full
      screen (background paints the padding box too), so the nav still reads
      as dimmed/inactive while the sheet is open. */
-  /* Nav true height = 60px strip + var(--nav-safe-bottom) padding — must use
+  /* The band = 60px capsule + var(--nav-safe-bottom) under it — must use
      the same var as .bottom-nav (bare env() under-reserved on 0-inset). */
   padding-bottom: calc(60px + var(--nav-safe-bottom));
 }
@@ -2918,9 +2878,10 @@ input:checked + .slider:before {
 
 /* ── Standalone Events page (/events) ── */
 .events-page {
-  min-height: 100%; /* fills .app-viewport; nav is a flex sibling below */
+  min-height: 100%; /* fills .app-viewport and scrolls there */
   background: var(--bg-primary);
-  padding-bottom: 16px;
+  /* Own gap + the room under the nav capsule. */
+  padding-bottom: calc(16px + var(--nav-overlay-space));
 }
 .events-page-header {
   display: flex;

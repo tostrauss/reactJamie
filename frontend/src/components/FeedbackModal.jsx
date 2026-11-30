@@ -55,7 +55,7 @@ export const FeedbackModal = ({ onClose }) => {
   return (
     <div
       className="modal-overlay modal-overlay-center"
-      style={{ zIndex: 1000 }}
+      style={{ zIndex: 1100 }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="modal-container create-action-modal" style={{ maxWidth: 380 }}>

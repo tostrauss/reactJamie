@@ -326,7 +326,7 @@ export const GroupRequests = () => {
       )}
 
       <style>{`
-        .reqov-page { display: flex; flex-direction: column; min-height: 100vh; padding-top: 0; padding-bottom: calc(60px + var(--nav-safe-bottom) + 16px); }
+        .reqov-page { display: flex; flex-direction: column; min-height: 100vh; padding-top: 0; padding-bottom: calc(16px + var(--nav-overlay-space)); }
         .reqov-header { display: flex; align-items: center; justify-content: space-between; padding: 16px; padding-top: calc(env(safe-area-inset-top, 20px) + 16px); position: sticky; top: 0; z-index: 5; background: var(--bg-dark, #14101f); }
         .back-btn { background: none; border: none; color: var(--text-white); cursor: pointer; padding: 8px; }
         .reqov-title-wrap { flex: 1; min-width: 0; text-align: center; }

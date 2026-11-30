@@ -3,7 +3,7 @@
    ======================================== */
 
 .gd-page {
-  height: 100%; /* fills .app-viewport; nav is a flex sibling below */
+  height: 100%; /* fills .app-viewport; .gd-scroll scrolls inside */
   display: flex;
   flex-direction: column;
   background: var(--bg-primary);
@@ -89,10 +89,9 @@
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
-  /* Nav clearance: the in-flow nav sits below, but the floating "+" button
-     protrudes ~11px above the 48px strip — keep a comfortable gap so the last
-     content / CTA never sits under it. No safe-area; the nav ignores it. */
-  padding-bottom: 28px;
+  /* Own gap + the room under the nav capsule, so the last content / CTA
+     ends above it (see --nav-overlay-space in global.css). */
+  padding-bottom: calc(16px + var(--nav-overlay-space));
 }
 
 /* ── Photo grid ── */

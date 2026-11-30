@@ -228,9 +228,9 @@ export const AdminDashboard = () => {
       // Reserve the iOS Dynamic Island / Android status bar so the back button
       // and title aren't trapped under the notch — previously the header sat
       // at y=24 with no inset, which on iPhone 15+ landed under the camera.
-      // bottom 68px = flat nav clearance (flush 48px strip + "+" protrusion,
-      // no safe-area — see .bottom-nav in global.css)
-      padding: 'calc(16px + env(safe-area-inset-top, 0px)) 16px 68px',
+      // bottom = own gap + the room under the nav capsule (see
+      // --nav-overlay-space in global.css)
+      padding: 'calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + var(--nav-overlay-space))',
     }}>
       <div style={{ maxWidth: 800, margin: '0 auto' }}>
 

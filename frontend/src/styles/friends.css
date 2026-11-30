@@ -3,8 +3,8 @@
    ================================================================ */
 
 .fr-page {
-  /* Fills the .app-viewport scroll region (not the viewport directly) so the
-     bottom nav — now a flex sibling — keeps its own space below this page. */
+  /* Fills the .app-viewport scroll region; .fr-body scrolls inside and
+     carries the clearance for the nav capsule. */
   height: 100%;
   background: var(--bg-primary);
   display: flex;
@@ -172,9 +172,9 @@
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
-  /* Nav clearance: flush 48px strip + 11px "+" protrusion + gap — no
-     safe-area here, the nav ignores it (see .bottom-nav). */
-  padding-bottom: 16px;
+  /* Own gap + the room under the nav capsule (see --nav-overlay-space in
+     global.css). */
+  padding-bottom: calc(16px + var(--nav-overlay-space));
 }
 
 .fr-loading {

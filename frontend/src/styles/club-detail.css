@@ -5,12 +5,12 @@
    ======================================== */
 
 .cd-page {
-  min-height: 100%; /* fills .app-viewport; scrolls there, nav sits below */
+  min-height: 100%; /* fills .app-viewport and scrolls there */
   background: var(--bg-primary);
   color: var(--text-light);
-  /* Nav clearance: flush 48px strip + 11px "+" protrusion + gap — no
-     safe-area here, the nav ignores it (see .bottom-nav). */
-  padding-bottom: 16px;
+  /* Own gap + the room under the nav capsule (see --nav-overlay-space in
+     global.css). Also the members page (ClubMembers.jsx). */
+  padding-bottom: calc(16px + var(--nav-overlay-space));
 }
 
 .cd-loading {
@@ -25,9 +25,8 @@
 .cd-scroll {
   display: flex;
   flex-direction: column;
-  /* Nav clearance: the in-flow bottom nav sits below, but the floating "+"
-     button protrudes ~11px above the 48px strip — reserve room so the last
-     content (events list / report button) never sits under it. */
+  /* Gap under the last content (events list / report button); the nav
+     clearance itself is on .cd-page. */
   padding-bottom: 28px;
 }
 

@@ -23,10 +23,11 @@
   max-width: 600px;
   margin: 0 auto;
   width: 100%;
-  /* Nav clearance: flush 48px strip + 11px "+" protrusion + gap — no
-     safe-area here, the nav ignores it (see .bottom-nav). Keeps the Weiter
-     footer fully above the nav without a void between them. */
-  padding-bottom: 16px;
+  /* The whole page ends above the nav capsule: the Weiter footer is the
+     last flex child and must stand free, not behind the glass. The form
+     above it scrolls in .create-content, so nothing here runs under the
+     capsule (see --nav-overlay-space in global.css). */
+  padding-bottom: var(--nav-overlay-space);
 }
 
 /* Header */
@@ -179,8 +180,8 @@
 }
 
 .create-footer {
-  /* Page-level padding-bottom already clears the bottom nav, so the footer
-     itself only needs a tight inset. */
+  /* .create-page's padding-bottom already clears the nav capsule, so the
+     footer itself only needs a tight inset. */
   padding: 12px 20px 14px;
   border-top: 1px solid rgba(255,255,255,0.06);
   background: var(--bg-primary);

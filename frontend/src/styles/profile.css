@@ -3,11 +3,11 @@
    ======================================== */
 
 .profile-page {
-  min-height: 100%; /* fills .app-viewport; scrolls there, nav sits below */
+  min-height: 100%; /* fills .app-viewport and scrolls there */
   background: var(--bg-primary);
-  /* Nav clearance: flush 48px strip + 11px "+" protrusion + gap — no
-     safe-area here, the nav ignores it (see .bottom-nav). */
-  padding-bottom: 16px;
+  /* Own gap + the room under the nav capsule (see --nav-overlay-space in
+     global.css). */
+  padding-bottom: calc(16px + var(--nav-overlay-space));
 }
 
 /* Profile Header Image */
@@ -583,8 +583,8 @@
    ======================================== */
 .profile-edit-page {
   padding: 20px;
-  /* Nav clearance — flat, see .bottom-nav (no safe-area by design). */
-  padding-bottom: 16px;
+  /* Own gap + the room under the nav capsule (--nav-overlay-space). */
+  padding-bottom: calc(16px + var(--nav-overlay-space));
 }
 
 /* Header */
@@ -909,7 +909,7 @@
    Settings Page (redesigned)
    ======================================== */
 .settings-page {
-  height: 100%; /* fills .app-viewport; nav is a flex sibling below */
+  height: 100%; /* fills .app-viewport; .settings-body scrolls inside */
   display: flex;
   flex-direction: column;
   background: var(--bg-primary);
@@ -935,8 +935,9 @@
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   padding: 20px;
-  /* Nav clearance — flat, see .bottom-nav (no safe-area by design). */
-  padding-bottom: 16px;
+  /* Own gap + the room under the nav capsule. Shared by Einstellungen,
+     Profil bearbeiten and Blockierte Nutzer. */
+  padding-bottom: calc(16px + var(--nav-overlay-space));
 }
 
 .settings-back {

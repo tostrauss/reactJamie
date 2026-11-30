@@ -3,7 +3,7 @@
    ============================================ */
 
 .up-page {
-  height: 100%; /* fills .app-viewport; nav is a flex sibling below */
+  height: 100%; /* fills .app-viewport; .up-scroll-body scrolls inside */
   background: var(--bg-primary);
   display: flex;
   flex-direction: column;
@@ -346,10 +346,9 @@
 /* ── Footer ── */
 .up-footer {
   flex-shrink: 0;
-  /* The nav is now a flex sibling below the page (not a fixed overlay), so the
-     footer no longer needs the old ~68px nav clearance — that left a dead band
-     between the links and the nav. Just a small breathing gap now. */
-  padding: 14px 20px 16px;
+  /* Last flex child of the page, so it would sit behind the nav capsule:
+     its links end above it (own 16px + --nav-overlay-space, global.css). */
+  padding: 14px 20px calc(16px + var(--nav-overlay-space));
   background: var(--bg-primary);
   border-top: 1px solid rgba(255,255,255,0.06);
   display: flex;
