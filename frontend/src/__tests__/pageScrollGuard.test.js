@@ -40,7 +40,6 @@ const PAGE_SCROLLERS = [
   ['group-detail.css', '.gd-scroll'],
   ['user-profile.css', '.up-scroll-body'],
   ['global.css', '.notif-scroll'],
-  ['friends.css', '.fr-body'],
   ['profile.css', '.settings-body'],
   ['create.css', '.create-content'],
   ['explore.css', '.explore-content'],

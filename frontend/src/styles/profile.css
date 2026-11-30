@@ -204,8 +204,8 @@
 }
 
 /* "Mein Profil teilen" — sits below the favorite song picker.
-   Visually matches profile-friends-btn and, like it since 16.11.2026 (PR1),
-   uses 100% width without side margins. */
+   Like every card under the bio since 16.11.2026 (PR1) it uses 100% width
+   without side margins. */
 .profile-share-btn {
   display: flex;
   align-items: center;
@@ -2016,52 +2016,6 @@
   text-overflow: ellipsis;
 }
 
-/* ── Friends shortcut button (Profile page) ── */
-.profile-friends-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  /* Exactly as wide as „Über Dich!" (.profile-bio-card) above it — the extra
-     20px side margins on top of .profile-info-section's padding made every
-     card under the bio narrower (Tina 16.11.2026, PR1). */
-  width: 100%;
-  margin: 0 0 16px;
-  padding: 14px 16px;
-  background: var(--bg-card);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 16px;
-  color: var(--text-white);
-  font-size: 15px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  text-align: left;
-  transition: background 0.15s;
-}
-
-.profile-friends-btn:active { background: rgba(255,255,255,0.08); }
-
-.profile-friends-btn svg:first-child { color: var(--accent-coral); flex-shrink: 0; }
-.profile-friends-btn svg:last-child  { color: var(--text-muted); margin-left: auto; }
-
-/* Incoming friend-request count badge on the Freunde shortcut */
-.profile-friends-badge {
-  background: var(--accent-coral);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  min-width: 20px;
-  height: 20px;
-  border-radius: 10px;
-  padding: 0 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
 /* ── Stats row „Meet-ups | Friends | Memories" (Tina 22.10.2026) ── */
 .profile-stats-row {
   display: grid;
@@ -2112,7 +2066,9 @@
 /* ── The card of „Clubs & Communities" + „Demnächst dabei" (Tina
    16.11.2026, PR2–PR5), in place of the „Meine Gruppen & Clubs" hub ── */
 .profile-hub {
-  /* Full width like .profile-bio-card (PR1, see .profile-friends-btn). */
+  /* Exactly as wide as „Über Dich!" (.profile-bio-card) above it — extra
+     side margins on top of .profile-info-section's padding made every card
+     under the bio narrower (Tina 16.11.2026, PR1). */
   width: 100%;
   margin: 0 0 16px;
   padding: 12px 0 14px;
@@ -2767,7 +2723,7 @@
 
 /* ── Favoriten section ── */
 .profile-favs {
-  /* Full width like .profile-bio-card (PR1, see .profile-friends-btn). */
+  /* Full width like .profile-bio-card (PR1, see .profile-hub). */
   width: 100%;
   margin: 0 0 16px;
   background: var(--bg-card);

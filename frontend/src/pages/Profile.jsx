@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { auth, subscription as subscriptionApi, groups as groupsApi, clubs as clubsApi, friends as friendsApi, reviews as reviewsApi, users as usersApi, upload as uploadApi } from '../utils/api';
+import { auth, subscription as subscriptionApi, groups as groupsApi, clubs as clubsApi, reviews as reviewsApi, users as usersApi, upload as uploadApi } from '../utils/api';
 import SpotifySongPicker from '../components/SpotifySongPicker';
 import { shareLink } from '../utils/share';
 import { MAX_MEMORY_BYTES, photoErrorText } from '../utils/memories';
@@ -105,7 +105,6 @@ export const Profile = () => {
   const favFaces = useGroupFaces(favItems
     .filter((i) => needsGroupFaces({ type: i.type, image: i.image_url }))
     .map((i) => i.id), { narrow: true });
-  const [pendingFriends, setPendingFriends] = useState(0);
   // Abzeichen-Stufen (B2): the own numbers come from their own endpoint, so
   // SAFE_USER_COLS / login / getProfile stay untouched. null = unknown → the
   // pill and the card simply do not render.
@@ -146,14 +145,6 @@ export const Profile = () => {
   useEffect(() => {
     subscriptionApi.getStatus()
       .then(res => setIsPro(res.data?.is_pro || false))
-      .catch(() => {});
-  }, []);
-
-  // Incoming friend-request count — drives the badge on the Freunde shortcut so
-  // requests are discoverable without opening the Friends page.
-  useEffect(() => {
-    friendsApi.getPending()
-      .then(res => setPendingFriends((res.data || []).length))
       .catch(() => {});
   }, []);
 
@@ -464,7 +455,10 @@ export const Profile = () => {
                 <span className="profile-stat-value">{profileStats.meetups}</span>
                 <span className="profile-stat-label">{t('profile.stats.meetups')}</span>
               </button>
-              <button type="button" className="profile-stat" onClick={() => navigate('/friends')}>
+              {/* The whole friends list. Requests are answered on the Friends
+                  page itself now (UI-Paket 30.11.2026) — the row „Freunde &
+                  Anfragen“ that stood under the bio is gone. */}
+              <button type="button" className="profile-stat" onClick={() => navigate('/explore?tab=friends&view=all')}>
                 <span className="profile-stat-value">{profileStats.friends}</span>
                 <span className="profile-stat-label">{t('profile.stats.friends')}</span>
               </button>
@@ -491,23 +485,6 @@ export const Profile = () => {
               <p className="profile-bio">{user.bio}</p>
             </div>
           )}
-
-          {/* Friends shortcut */}
-          <button className="profile-friends-btn" onClick={() => navigate('/friends?tab=pending')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-              <circle cx="9" cy="7" r="4"/>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-            </svg>
-            {t('profile.friendsBtn')}
-            {pendingFriends > 0 && (
-              <span className="profile-friends-badge">{pendingFriends}</span>
-            )}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ marginLeft: 'auto' }}>
-              <path d="M9 18l6-6-6-6"/>
-            </svg>
-          </button>
 
           {/* „Clubs & Communities" + „Demnächst dabei" (Tina 16.11.2026) —
               one card in place of the „Meine Gruppen & Clubs" hub; managing

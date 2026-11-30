@@ -25,6 +25,7 @@ import { NativePushDeniedBanner, WebPushDeniedBanner } from './components/Native
 import PullToRefresh from './components/PullToRefresh';
 import Navigation from './components/Navigation';
 import AvatarGateModal from './components/AvatarGateModal';
+import FriendsRedirect from './components/FriendsRedirect';
 import { InstallBanner } from './components/InstallBanner';
 import { postAuthPath } from './utils/authRedirect';
 import { shouldNudge, AVATAR_NUDGE_KEY, AVATAR_NUDGE_SNOOZE_MS } from './utils/avatarNudge';
@@ -69,7 +70,6 @@ const ChildSafety = lazyWithReload(() => import('./pages/ChildSafety'));
 const AdminDashboard = lazyWithReload(() => import('./pages/AdminDashboard'));
 const OutOfRegion    = lazyWithReload(() => import('./pages/OutOfRegion'));
 const GoogleCallback = lazyWithReload(() => import('./pages/GoogleCallback'));
-const Friends        = lazyWithReload(() => import('./pages/Friends'));
 const DealDetail     = lazyWithReload(() => import('./pages/DealDetail'));
 const DealRedeem     = lazyWithReload(() => import('./pages/DealRedeem'));
 const Help           = lazyWithReload(() => import('./pages/Help'));
@@ -725,7 +725,7 @@ function AppRoutes() {
           <Route path="/events" element={<ProtectedRoute><Events /></ProtectedRoute>} />
 
           {/* Friends */}
-          <Route path="/friends" element={<ProtectedRoute><Friends /></ProtectedRoute>} />
+          <Route path="/friends" element={<ProtectedRoute><FriendsRedirect /></ProtectedRoute>} />
 
           {/* Für Dich Deals */}
           <Route path="/deal/:id" element={<ProtectedRoute><DealDetail /></ProtectedRoute>} />

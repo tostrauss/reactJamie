@@ -1133,7 +1133,6 @@
     },
     "progressFmt": "Profil complété à {{percent}} %",
     "bioCardTitle": "À propos de toi !",
-    "friendsBtn": "Amis & demandes",
     "favoritesTitle": "Favoris",
     "clubBadge": "Club",
     "stats": {
@@ -1249,36 +1248,6 @@
       "blocked": "{{name}} bloqué·e",
       "unblocked": "Débloqué·e",
       "blockError": "L'action a échoué"
-    }
-  },
-  "friends": {
-    "title": "Amis",
-    "tabs": {
-      "friends": "Amis",
-      "pending": "Demandes",
-      "sent": "Envoyées"
-    },
-    "search": {
-      "placeholder": "Chercher des gens…",
-      "clear": "Effacer la recherche",
-      "empty": "Aucun résultat"
-    },
-    "empty": {
-      "noFriends": "Pas encore d'amis",
-      "noFriendsHint": "Regarde des profils et envoie des demandes !",
-      "noPending": "Aucune demande en attente",
-      "noSent": "Aucune demande envoyée"
-    },
-    "sentPending": "En attente",
-    "removeConfirm": "Vraiment retirer cette personne de tes amis ?",
-    "toast": {
-      "loadError": "Les amis n'ont pas pu être chargés",
-      "accepted": "Amitié acceptée !",
-      "acceptError": "Erreur lors de l'acceptation",
-      "rejected": "Demande refusée",
-      "rejectError": "Erreur lors du refus",
-      "removed": "Ami·e retiré·e",
-      "removeError": "Erreur lors du retrait"
     }
   },
   "notifications": {

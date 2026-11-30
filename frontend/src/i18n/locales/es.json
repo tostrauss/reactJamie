@@ -1133,7 +1133,6 @@
     },
     "progressFmt": "Perfil completado al {{percent}}%",
     "bioCardTitle": "¡Sobre ti!",
-    "friendsBtn": "Amigos y solicitudes",
     "favoritesTitle": "Favoritos",
     "clubBadge": "Club",
     "stats": {
@@ -1249,36 +1248,6 @@
       "blocked": "{{name}} bloqueado",
       "unblocked": "Desbloqueado",
       "blockError": "La acción ha fallado"
-    }
-  },
-  "friends": {
-    "title": "Amigos",
-    "tabs": {
-      "friends": "Amigos",
-      "pending": "Solicitudes",
-      "sent": "Enviadas"
-    },
-    "search": {
-      "placeholder": "Buscar gente…",
-      "clear": "Borrar búsqueda",
-      "empty": "Sin resultados"
-    },
-    "empty": {
-      "noFriends": "Aún no tienes amigos",
-      "noFriendsHint": "¡Mira perfiles y envía solicitudes!",
-      "noPending": "No hay solicitudes pendientes",
-      "noSent": "No hay solicitudes enviadas"
-    },
-    "sentPending": "Pendiente",
-    "removeConfirm": "¿Seguro que quieres eliminar a esta persona de tus amigos?",
-    "toast": {
-      "loadError": "Los amigos no se pudieron cargar",
-      "accepted": "¡Amistad aceptada!",
-      "acceptError": "Error al aceptar",
-      "rejected": "Solicitud rechazada",
-      "rejectError": "Error al rechazar",
-      "removed": "Amigo eliminado",
-      "removeError": "Error al eliminar"
     }
   },
   "notifications": {

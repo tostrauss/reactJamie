@@ -33,7 +33,14 @@ describe('profile cards are as wide as „Über Dich!"', () => {
     expect(bio.margin).toBeUndefined();
   });
 
-  for (const selector of ['.profile-friends-btn', '.profile-hub', '.profile-favs']) {
+  // The „Freunde & Anfragen“ row left the profile with the UI-Paket of
+  // 30.11.2026; its rule must not come back.
+  it('.profile-friends-btn is gone', () => {
+    expect(profileCss).not.toContain('.profile-friends-btn');
+    expect(profileCss).not.toContain('.profile-friends-badge');
+  });
+
+  for (const selector of ['.profile-hub', '.profile-favs']) {
     it(`${selector}: full width, no side margins`, () => {
       const decl = block(profileCss, selector);
       expect(decl.width).toBe('100%');

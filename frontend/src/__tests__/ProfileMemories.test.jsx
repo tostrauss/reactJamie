@@ -89,10 +89,18 @@ describe('Profile — stats row', () => {
     expect(tiles.map((b) => b.textContent)).toEqual(['2Meet-ups', '5Friends', '7Memories']);
   });
 
-  it('Friends opens the friends list', async () => {
+  it('Friends opens the whole friends list on the Friends page', async () => {
     await renderProfile();
     fireEvent.click(screen.getByText('Friends').closest('button'));
-    expect(where()).toBe('/friends');
+    expect(where()).toBe('/explore?tab=friends&view=all');
+  });
+
+  // UI-Paket 30.11.2026: requests are answered on the Friends page.
+  it('has no „Freunde & Anfragen“ row any more, and asks for no request count', async () => {
+    await renderProfile();
+    expect(screen.queryByText('Freunde & Anfragen')).toBeNull();
+    expect(document.querySelector('.profile-friends-btn')).toBeNull();
+    expect(api.friends.getPending).not.toHaveBeenCalled();
   });
 
   it('Memories opens the Memories tab', async () => {
@@ -154,8 +162,8 @@ describe('Profile — „Clubs & Communities" + „Demnächst dabei"', () => {
     expect(within(card).getByRole('region', { name: 'Demnächst dabei' })).toBeTruthy();
     expect(screen.queryByText('Meine Gruppen & Clubs')).toBeNull();
     expect(api.groups.getJoined).not.toHaveBeenCalled();
-    // Right under the friends button, as the hub was.
-    expect(document.querySelector('.profile-friends-btn').nextElementSibling).toBe(card);
+    // The first card of its kind — no friends row above it any more.
+    expect(document.querySelector('.profile-friends-btn')).toBeNull();
   });
 
   it('the open requests of an own club still lead to the Anfragen deck', async () => {

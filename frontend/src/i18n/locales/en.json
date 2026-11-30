@@ -1133,7 +1133,6 @@
     },
     "progressFmt": "{{percent}}% profile complete",
     "bioCardTitle": "About you!",
-    "friendsBtn": "Friends & requests",
     "favoritesTitle": "Favorites",
     "clubBadge": "Club",
     "stats": {
@@ -1249,36 +1248,6 @@
       "blocked": "{{name}} blocked",
       "unblocked": "Unblocked",
       "blockError": "Action failed"
-    }
-  },
-  "friends": {
-    "title": "Friends",
-    "tabs": {
-      "friends": "Friends",
-      "pending": "Requests",
-      "sent": "Sent"
-    },
-    "search": {
-      "placeholder": "Search people…",
-      "clear": "Clear search",
-      "empty": "No matches"
-    },
-    "empty": {
-      "noFriends": "No friends yet",
-      "noFriendsHint": "Check out profiles and send requests!",
-      "noPending": "No pending requests",
-      "noSent": "No sent requests"
-    },
-    "sentPending": "Pending",
-    "removeConfirm": "Remove this person from your friends?",
-    "toast": {
-      "loadError": "Could not load friends",
-      "accepted": "Friendship accepted!",
-      "acceptError": "Could not accept",
-      "rejected": "Request declined",
-      "rejectError": "Could not decline",
-      "removed": "Friend removed",
-      "removeError": "Could not remove"
     }
   },
   "notifications": {
