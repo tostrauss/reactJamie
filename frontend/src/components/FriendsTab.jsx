@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback, useMemo, useContext } from 'react';
+import { useState, useEffect, useCallback, useMemo, useContext, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { friends as friendsApi } from '../utils/api';
+import { AuthContext } from '../context/AuthContext';
 import { thumbUrl } from '../utils/images';
-import { pickRandom } from '../utils/friendsHub';
+import { keepOrPick, cachedFriendsHub, rememberFriendsHub } from '../utils/friendsHub';
 import { FriendSearch, PersonRow, useFriendActions, statusSetter } from './FriendSearch';
 import { FriendsGoing } from './FriendsGoing';
 import { PeopleYouMayKnow } from './PeopleYouMayKnow';
@@ -24,7 +25,7 @@ import '../styles/friends-hub.css';
 //      Anfragen; they stay there as well, on the same list;
 //   3. „Wo gehen deine Freunde hin? 🎉“ (FriendsGoing);
 //   4. „Deine Freunde“: three random friends, drawn anew every time the page
-//      opens, and „Alle ansehen“;
+//      opens (kept while it is open, see keepOrPick), and „Alle ansehen“;
 //   5. „Leute, die du kennen könntest“ (PeopleYouMayKnow).
 //
 // „Alle ansehen“ opens the whole friends list — the page as it was since
@@ -36,8 +37,9 @@ import '../styles/friends-hub.css';
 // ?show=requests (the redirect of /friends?tab=pending) scrolls „Anfragen“
 // into view once, then leaves the URL.
 //
-// The ⊕ sheet „Friends hinzufügen“ with „Von deinen letzten Events“ stays as
-// it was; its suggestions now load when it opens. The memories feed of
+// The ⊕ sheet „Freunde hinzufügen“ with „Von deinen letzten Events“ stays as
+// it was; its suggestions now load when it opens. „Friends“ is only the tab's
+// and the page's name — sentences and actions say „Freunde“ (Tobi 30.11.2026). The memories feed of
 // friends' events (GET /groups/hall-of-fame/friends) stays on the server for
 // older app bundles.
 
@@ -128,14 +130,19 @@ export function FriendsTab({ reloadKey = 0 }) {
   const showAll = searchParams.get('view') === 'all';
 
   const { socket } = useContext(SocketContext) || {};
-  const [friendList, setFriendList] = useState(null);
+  const { user } = useContext(AuthContext) || {};
+  const uid = user?.id ?? null;
+  // The page of the last visit of this account (utils/friendsHub.js), shown
+  // at once while the lists load again underneath — read once per mount.
+  const [cached] = useState(() => cachedFriendsHub(uid));
+  const [friendList, setFriendList] = useState(() => cached?.friendList ?? null);
   // Incoming requests: the app-wide list (utils/friendRequests.js) — the
   // footer bar's dot and the chats' deck read the same one. null = unknown.
   const pending = usePendingFriends();
-  const [sent, setSent] = useState([]);
+  const [sent, setSent] = useState(() => cached?.sent ?? []);
   const [menuFriend, setMenuFriend] = useState(null);
-  const [going, setGoing] = useState(null);
-  const [people, setPeople] = useState(null);         // { people, has_shared }
+  const [going, setGoing] = useState(() => cached?.going ?? null);
+  const [people, setPeople] = useState(() => cached?.people ?? null); // { people, has_shared }
   const [suggestions, setSuggestions] = useState(null); // the ⊕ sheet's own list
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -207,9 +214,20 @@ export function FriendsTab({ reloadKey = 0 }) {
   const openSheet = useCallback(() => setSheetOpen(true), []);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
 
-  // „bei jedem Öffnen neu gemischt“: drawn once per loaded list — every mount
-  // and every refresh loads a new one — and stable while the page is in view.
-  const preview = useMemo(() => pickRandom(friendList || [], FRIENDS_SHOWN), [friendList]);
+  // Whatever the lists hold now is what the next visit shows first. Written on
+  // every change — loads, „Mitkommen“, a removed friend — so it never lags.
+  useEffect(() => {
+    if (friendList === null) return;
+    rememberFriendsHub(uid, { friendList, sent, going, people });
+  }, [uid, friendList, sent, going, people]);
+
+  // „bei jedem Öffnen neu gemischt“: drawn when the page opens, kept while it
+  // is in view — also across the refresh underneath (keepOrPick).
+  const drawnRef = useRef(null);
+  const preview = useMemo(() => {
+    drawnRef.current = keepOrPick(drawnRef.current, friendList || [], FRIENDS_SHOWN);
+    return drawnRef.current;
+  }, [friendList]);
 
   // A real history entry: back (Android's key, the swipe, the arrow) returns
   // to the page with the sections.

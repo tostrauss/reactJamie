@@ -30,6 +30,7 @@ const { SocketContext } = await import('../context/SocketContext');
 const { resetPendingFriends } = await import('../utils/friendRequests');
 const { REQUESTS_SHOWN } = await import('../components/FriendRequests');
 const { FriendsTab, FRIENDS_SHOWN } = await import('../components/FriendsTab');
+const { resetFriendsHubCache, keepOrPick } = await import('../utils/friendsHub');
 const { SHOW_FRIEND_AVATARS } = await import('../components/FriendsGoing');
 
 // A date `days` from today at h:m — the stored Vienna wall-clock, tagged UTC.
@@ -119,22 +120,24 @@ beforeEach(() => {
   vi.clearAllMocks();
   // The incoming requests are one app-wide list (utils/friendRequests.js).
   resetPendingFriends();
+  // …and the page of the last visit is remembered (FriendsTab hubCache).
+  resetFriendsHubCache();
 });
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
 describe('Friends page — heading', () => {
-  it('the ⊕ button shows a person with a plus — no bare plus any more — and still opens „Friends hinzufügen“', async () => {
+  it('the ⊕ button shows a person with a plus — no bare plus any more — and still opens „Freunde hinzufügen“', async () => {
     await renderHub();
-    const button = screen.getByRole('button', { name: 'Friends hinzufügen' });
+    const button = screen.getByRole('button', { name: 'Freunde hinzufügen' });
     const icon = button.querySelector('svg.fh-add-icon');
     expect(icon).toBeTruthy();
     expect(icon.querySelector('circle')).toBeTruthy();           // the head
     expect(icon.querySelectorAll('path')).toHaveLength(2);       // shoulders + the small plus
     expect(button.innerHTML).not.toContain('M12 5v14M5 12h14'); // the old big plus
     await click(button);
-    expect(screen.getByRole('dialog', { name: 'Friends hinzufügen' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Freunde hinzufügen' })).toBeTruthy();
   });
 
 });
@@ -597,6 +600,61 @@ describe('Friends page — „Deine Freunde“', () => {
     expect(document.querySelector('.fh-friend-name sup').textContent).toBe(String(FIVE[4].age));
   });
 
+  // Test video 30.11.2026: every return to the tab — even from a form of the
+  // plus sheet — started with an empty page and a spinner. The last state of
+  // this account shows at once; the lists are asked again underneath.
+  const renderAgain = (user = { id: 9, name: 'Ich', avatar_url: '/media/me.webp' }) => render(
+    <AuthContext.Provider value={{ user }}>
+      <SocketContext.Provider value={{ socket: null, isConnected: false }}>
+        <MemoryRouter initialEntries={['/explore?tab=friends']}>
+          <Routes><Route path="/explore" element={<FriendsTab />} /></Routes>
+        </MemoryRouter>
+      </SocketContext.Provider>
+    </AuthContext.Provider>,
+  );
+  const slowServer = () => {
+    for (const fn of [friends.getAll, friends.getSent, friends.getGoing, friends.getPeople]) {
+      vi.mocked(fn).mockClear().mockImplementation(() => new Promise(() => {}));
+    }
+  };
+
+  it('a return shows the last page at once — no spinner — and refreshes underneath', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const first = await renderHub({ going: [goingCard()] });
+    first.unmount();
+    slowServer();
+    renderAgain();
+    expect(document.querySelector('.explore-spinner')).toBeNull();
+    expect(shownNames()).toHaveLength(3);
+    expect(screen.getByText('Spieleabend im Café')).toBeTruthy();
+    expect(friends.getAll).toHaveBeenCalledTimes(1);
+    expect(friends.getGoing).toHaveBeenCalledTimes(1);
+  });
+
+  it('…only for the same account: another one starts with the spinner', async () => {
+    const first = await renderHub();
+    first.unmount();
+    slowServer();
+    renderAgain({ id: 10, name: 'Jemand', avatar_url: '/media/x.webp' });
+    expect(document.querySelector('.explore-spinner')).toBeTruthy();
+    expect(screen.queryByText('Tim')).toBeNull();
+  });
+
+  it('the refresh underneath keeps the three drawn — a new draw only when one of them is gone', () => {
+    const pick = vi.fn((list, n) => list.slice(0, n));
+    const drawn = keepOrPick(null, FIVE, 3, pick);
+    expect(drawn.map((f) => f.name)).toEqual(['Tim', 'Laura', 'Fynn']);
+    // Same friends, fresh objects (a reload): the same three, with the new data.
+    const fresh = FIVE.map((f) => ({ ...f, age: f.age + 1 }));
+    const kept = keepOrPick(drawn, fresh, 3, pick);
+    expect(kept.map((f) => f.name)).toEqual(['Tim', 'Laura', 'Fynn']);
+    expect(kept[0]).toBe(fresh[0]);
+    expect(pick).toHaveBeenCalledTimes(1);
+    // Laura was removed: drawn anew.
+    keepOrPick(kept, fresh.filter((f) => f.name !== 'Laura'), 3, pick);
+    expect(pick).toHaveBeenCalledTimes(2);
+  });
+
   it('a tap on a friend opens the profile', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     await renderHub();
@@ -620,7 +678,7 @@ describe('Friends page — „Deine Freunde“', () => {
     expect(screen.queryByText('Lena')).toBeNull();
     // Heading, ⊕ and search are the same.
     expect(screen.getByRole('heading', { name: 'Friends' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Friends hinzufügen' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Freunde hinzufügen' })).toBeTruthy();
     expect(screen.getByPlaceholderText('Nach Namen suchen…')).toBeTruthy();
 
     await click(screen.getByRole('button', { name: 'Zurück' }));
@@ -660,7 +718,7 @@ describe('Friends page — „Deine Freunde“', () => {
   it('without friends: the empty state as before, and nothing to „Alle ansehen“', async () => {
     await renderHub({ friendList: [] });
     expect(screen.getByRole('heading', { name: 'Deine Freunde' })).toBeTruthy();
-    expect(screen.getByText('Hier fehlen noch deine Friends!')).toBeTruthy();
+    expect(screen.getByText('Hier fehlen noch deine Freunde!')).toBeTruthy();
     expect(screen.getByText('Ihr wart schon gemeinsam unterwegs. Zeit, euch zu vernetzen!')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Alle ansehen' })).toBeNull();
   });
@@ -669,7 +727,7 @@ describe('Friends page — „Deine Freunde“', () => {
   // Treffen oder Event teil“ would contradict itself.
   it('without friends AND without a shared meetup: the empty state drops its second line', async () => {
     await renderHub({ friendList: [], people: { people: [], has_shared: false } });
-    expect(screen.getByText('Hier fehlen noch deine Friends!')).toBeTruthy();
+    expect(screen.getByText('Hier fehlen noch deine Freunde!')).toBeTruthy();
     expect(screen.queryByText('Ihr wart schon gemeinsam unterwegs. Zeit, euch zu vernetzen!')).toBeNull();
     expect(screen.getByText('Nimm bei deinem ersten Treffen oder Event teil, um Vorschläge zu erhalten')).toBeTruthy();
   });

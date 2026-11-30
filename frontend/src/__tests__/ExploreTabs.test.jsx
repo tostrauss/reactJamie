@@ -6,7 +6,7 @@ import { AuthContext } from '../context/AuthContext';
 // Explore (Tina, 22.10.2026): tabs Memories | Friends instead of Hall of Fame |
 // Deals, the „Warst du dabei?" banner, the meetup title on the card, and the
 // Friends tab — since 07.11.2026 (Tina) the FRIENDS themselves, an orange ⊕
-// opening „Friends hinzufügen" with suggestions „Von deinen letzten Events",
+// opening „Freunde hinzufügen" with suggestions „Von deinen letzten Events",
 // and the people search with the friendship button in the row. Real German i18n.
 // The sections of the „Neue Friends Seite“ (17.11.2026) have their own file,
 // FriendsHub.test.jsx; here they load empty.
@@ -33,6 +33,7 @@ vi.mock('../utils/api', () => ({
 const { groups, users, friends } = await import('../utils/api');
 const { resetPendingFriends, setPendingFriends } = await import('../utils/friendRequests');
 const { Explore } = await import('../pages/Explore');
+const { resetFriendsHubCache } = await import('../utils/friendsHub');
 
 const card = (over = {}) => ({
   id: 5, name: 'Wandern am Kahlenberg', category: 'Wandern', date: '2026-10-11T10:00:00',
@@ -76,6 +77,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(groups.getMyLikes).mockResolvedValue({ data: [] });
   resetPendingFriends();
+  resetFriendsHubCache();
 });
 
 describe('Explore — Memories | Friends', () => {
@@ -137,18 +139,18 @@ describe('Explore — Friends tab (Tina 07.11.2026)', () => {
   const sugg = (o = {}) => ({ id: 31, name: 'Sophie', age: 24, event_name: 'Spieleabend', friend_status: 'none', ...o });
 
   const openSheet = async () => {
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Friends hinzufügen' })); });
-    return screen.getByRole('dialog', { name: 'Friends hinzufügen' });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Freunde hinzufügen' })); });
+    return screen.getByRole('dialog', { name: 'Freunde hinzufügen' });
   };
 
   it('shows the FRIENDS (not event memories) under the heading with the orange ⊕', async () => {
     await renderAt('/explore?tab=friends', { friendList: [friendRow(), friendRow({ friend_id: 22, name: 'Laura', location: 'Graz' })] });
     expect(screen.getByRole('heading', { name: 'Friends' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Friends hinzufügen' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Freunde hinzufügen' })).toBeTruthy();
     expect(screen.getByText('Niklas')).toBeTruthy();
     expect(screen.getByText('Laura')).toBeTruthy();
     expect(groups.getHallOfFameFriends).not.toHaveBeenCalled();
-    expect(screen.queryByText('Hier fehlen noch deine Friends!')).toBeNull();
+    expect(screen.queryByText('Hier fehlen noch deine Freunde!')).toBeNull();
     fireEvent.click(screen.getByText('Niklas'));
     expect(screen.getByText('PROFILE')).toBeTruthy();
   });
@@ -157,7 +159,7 @@ describe('Explore — Friends tab (Tina 07.11.2026)', () => {
   // only — on the page „Leute, die du kennen könntest“ took its place.
   it('without friends: the empty state — the suggestions from recent events are in the ⊕ sheet', async () => {
     await renderAt('/explore?tab=friends', { suggestions: [sugg(), sugg({ id: 32, name: 'Laura', event_name: 'Coffee Meetup', friend_status: 'pending_out' })] });
-    expect(screen.getByText('Hier fehlen noch deine Friends!')).toBeTruthy();
+    expect(screen.getByText('Hier fehlen noch deine Freunde!')).toBeTruthy();
     expect(screen.getByText('Ihr wart schon gemeinsam unterwegs. Zeit, euch zu vernetzen!')).toBeTruthy();
     expect(screen.queryByText('Von deinen letzten Events')).toBeNull();
     expect(screen.queryByRole('button', { name: /Weitere Personen entdecken/ })).toBeNull();
@@ -169,7 +171,7 @@ describe('Explore — Friends tab (Tina 07.11.2026)', () => {
     expect(within(sheet).getByText('Von deinen letzten Events')).toBeTruthy();
     const row = (name) => within(sheet).getByText(name).closest('.ef-friends-row');
     expect(within(row('Sophie')).getByText('Spieleabend')).toBeTruthy();
-    expect(within(row('Sophie')).getByRole('button', { name: '+ Anfragen' })).toBeTruthy();
+    expect(within(row('Sophie')).getByRole('button', { name: 'Anfrage senden' })).toBeTruthy();
     expect(within(row('Laura')).getByText('Angefragt')).toBeTruthy();
   });
 
@@ -178,11 +180,11 @@ describe('Explore — Friends tab (Tina 07.11.2026)', () => {
     await renderAt('/explore?tab=friends', { friendList: [friendRow()], suggestions: [sugg()] });
     const sheet = await openSheet();
     expect(within(sheet).getByText('Personen suchen und Freundschaftsanfragen senden.')).toBeTruthy();
-    await act(async () => { fireEvent.click(within(sheet).getByRole('button', { name: '+ Anfragen' })); });
+    await act(async () => { fireEvent.click(within(sheet).getByRole('button', { name: 'Anfrage senden' })); });
     expect(friends.sendRequest).toHaveBeenCalledWith(31);
     expect(within(sheet).getByText('Angefragt')).toBeTruthy();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Schließen' }));
-    expect(screen.queryByRole('dialog', { name: 'Friends hinzufügen' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Freunde hinzufügen' })).toBeNull();
   });
 
   it('the 6th request of the day opens „Tageslimit erreicht" and rolls the row back', async () => {
@@ -190,10 +192,10 @@ describe('Explore — Friends tab (Tina 07.11.2026)', () => {
       code: 'DAILY_FRIEND_LIMIT', limit: 5, error: 'Du hast heute schon 5 Freundschaftsanfragen geschickt.' } } });
     await renderAt('/explore?tab=friends', { suggestions: [sugg()] });
     const sheet = await openSheet();
-    await act(async () => { fireEvent.click(within(sheet).getByRole('button', { name: '+ Anfragen' })); });
+    await act(async () => { fireEvent.click(within(sheet).getByRole('button', { name: 'Anfrage senden' })); });
     expect(screen.getByRole('dialog', { name: 'Tageslimit erreicht' })).toBeTruthy();
     expect(screen.getByText(/Du hast heute schon 5 Leute angefragt/)).toBeTruthy();
-    expect(within(sheet).getByRole('button', { name: '+ Anfragen' })).toBeTruthy();
+    expect(within(sheet).getByRole('button', { name: 'Anfrage senden' })).toBeTruthy();
     expect(toast.error).not.toHaveBeenCalled();
   });
 
@@ -211,7 +213,7 @@ describe('Explore — Friends tab (Tina 07.11.2026)', () => {
     expect(screen.getByText('Laufen & Kaffee')).toBeTruthy();
     expect(screen.getByText('Graz')).toBeTruthy(); // no bio → location
     const row = (name) => screen.getByText(name).closest('.ef-friends-row');
-    expect(within(row('Lena')).getByRole('button', { name: '+ Anfragen' })).toBeTruthy();
+    expect(within(row('Lena')).getByRole('button', { name: 'Anfrage senden' })).toBeTruthy();
     expect(within(row('Leo')).getByRole('button', { name: 'Annehmen' })).toBeTruthy();
     expect(within(row('Lea')).getByText('Befreundet')).toBeTruthy();
     expect(within(row('Len')).getByText('Angefragt')).toBeTruthy();
@@ -226,15 +228,15 @@ describe('Explore — Friends tab (Tina 07.11.2026)', () => {
       .mockRejectedValueOnce({ response: { status: 429, data: { error: 'Zu viele Freundschaftsanfragen.' } } });
     await renderAt('/explore?tab=friends');
     await typeSearch('Len');
-    await waitFor(() => expect(screen.getByRole('button', { name: '+ Anfragen' })).toBeTruthy());
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '+ Anfragen' })); });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Anfrage senden' })).toBeTruthy());
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Anfrage senden' })); });
     expect(friends.sendRequest).toHaveBeenCalledWith(4);
     expect(screen.getByText('Angefragt')).toBeTruthy();
 
     await typeSearch('Lena');
-    await waitFor(() => expect(screen.getByRole('button', { name: '+ Anfragen' })).toBeTruthy());
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: '+ Anfragen' })); });
-    expect(screen.getByRole('button', { name: '+ Anfragen' })).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Anfrage senden' })).toBeTruthy());
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Anfrage senden' })); });
+    expect(screen.getByRole('button', { name: 'Anfrage senden' })).toBeTruthy();
     expect(toast.error).toHaveBeenCalledWith('Anfrage konnte nicht gesendet werden.');
   });
 

@@ -51,3 +51,39 @@ export const goingWhen = (when, { locale, today, todayLabel }) => {
 
 /** The first name on a card: „Fynn“ of „Fynn Huber“ — the line is narrow. */
 export const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || '';
+
+/**
+ * „Deine Freunde“: `n` random friends — Tina: „bei jedem Öffnen neu
+ * gemischt“ (kept, Tobi 30.11.2026). Drawn once per opening (the caller holds
+ * `previous` for as long as the page is mounted); a refresh that still
+ * contains the drawn friends keeps them, with their fresh data, so the faces
+ * do not change a moment after the page opened from its remembered state. A
+ * new draw only when one of them is gone or there are fewer of them than
+ * shown. `pick` is injectable for tests.
+ */
+export const keepOrPick = (previous, list, n, pick = pickRandom) => {
+  const byId = new Map((list || []).map((f) => [f.friend_id, f]));
+  if (Array.isArray(previous) && previous.length === Math.min(n, byId.size)
+    && previous.every((f) => byId.has(f.friend_id))) {
+    return previous.map((f) => byId.get(f.friend_id));
+  }
+  return pick(list || [], n);
+};
+
+// The Friends page as it stood at the last visit — per account, for this app
+// session, in memory only (the Memories feed does the same, pages/Explore.jsx
+// memoriesCache). Test video 30.11.2026: every return to the tab, even from a
+// form of the plus sheet, started with an empty page and a spinner.
+let hubCache = null;
+
+/** The remembered page of this account, or null. */
+export const cachedFriendsHub = (uid) => (uid != null && hubCache && hubCache.uid === uid ? hubCache : null);
+
+/** Remember what the page shows now: { friendList, sent, going, people }. */
+export const rememberFriendsHub = (uid, lists) => {
+  if (uid == null) return;
+  hubCache = { uid, ...lists };
+};
+
+/** Tests start from an empty memory. */
+export const resetFriendsHubCache = () => { hubCache = null; };
