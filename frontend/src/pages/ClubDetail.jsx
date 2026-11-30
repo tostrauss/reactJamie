@@ -10,6 +10,7 @@ import EventDealRow from '../components/EventDealRow';
 import ClubEventJoinButton from '../components/ClubEventJoinButton';
 import DealForm from '../components/DealForm';
 import { PartnerInviteSheet } from '../components/PartnerInviteSheet';
+import { GroupAvatar } from '../components/ChatAvatar';
 import { nextOccurrence } from '../utils/recurrence';
 import { formatEventDate, eventDateLocale } from '../utils/eventDate';
 import { shareLink } from '../utils/share';
@@ -565,13 +566,10 @@ export const ClubDetail = () => {
 
         {/* ── Cover image ──────────────────────────────────────── */}
         <div className="cd-cover">
-          {club.image_url ? (
-            <img src={club.image_url} alt={club.name || ''} loading="eager" decoding="async" />
-          ) : (
-            <div className="cd-cover-placeholder">
-              <span>{(club.name || club.category || 'C')[0]?.toUpperCase()}</span>
-            </div>
-          )}
+          {/* The original picture, else — also when it does not load — the
+              club symbol of the chat list (UI-Paket 30.11.2026), no coral
+              letter any more. */}
+          <GroupAvatar size="fill" variant="original" priority name={club.name || ''} type="club" image={club.image_url} />
           <div className="cd-cover-gradient" />
           <div className="cd-cover-meta">
             <span className="cd-cover-pill cd-cover-pill--members">

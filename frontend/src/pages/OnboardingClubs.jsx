@@ -5,7 +5,7 @@ import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { clubs as clubsApi, auth as authApi } from '../utils/api';
 import { serverErrorMessage } from '../utils/apiError';
-import { coverCardUrl } from '../utils/images';
+import { GroupAvatar } from '../components/ChatAvatar';
 import { ImageUpload } from '../components/ImageUpload';
 import { FlowHeader } from '../components/FlowHeader';
 import { StepTitle } from '../components/StepTitle';
@@ -70,20 +70,12 @@ const CheckIcon = () => (
   </svg>
 );
 
-// Cover with the same fallback as GroupCard: a broken or missing picture
-// shows the first letter instead of the browser's broken-image glyph.
-const ClubCover = ({ club }) => {
-  const [broken, setBroken] = useState(false);
-  const src = coverCardUrl(club.image_url);
-  if (!src || broken) {
-    return (
-      <span className="obc-cover-fallback" aria-hidden="true">
-        {String(club.name || club.category || '?').slice(0, 1).toUpperCase()}
-      </span>
-    );
-  }
-  return <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />;
-};
+// Cover with the club cards' fallback (UI-Paket 30.11.2026, components/
+// ChatAvatar.jsx): a broken or missing picture shows the club symbol, never
+// the browser's broken-image glyph and no letter any more.
+const ClubCover = ({ club }) => (
+  <GroupAvatar size="fill" variant="cover" label="" name={club.name} type="club" image={club.image_url} />
+);
 
 export const OnboardingClubs = () => {
   const navigate = useNavigate();

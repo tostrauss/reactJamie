@@ -87,11 +87,20 @@ describe('ProfileClubBubbles — the row', () => {
     expect(screen.getByRole('button', { name: /^Mein Lauftreff/ }).textContent).toContain('Von dir erstellt');
   });
 
-  it('round thumbnail of the picture, the initial without one', async () => {
+  // UI-Paket 30.11.2026: no letter any more — the club symbol of the chat
+  // list (components/ChatAvatar.jsx), the same club looks the same everywhere.
+  it('round thumbnail of the picture, the club symbol without one or when it fails', async () => {
     await renderBubbles();
-    expect(item('Südtiroler in Wien').querySelector('img').getAttribute('src')).toBe('/media/uploads/sued.jpg?size=thumb');
+    const pic = item('Südtiroler in Wien').querySelector('img');
+    expect(pic.getAttribute('src')).toBe('/media/uploads/sued.jpg?size=thumb');
+    expect(pic.getAttribute('draggable')).toBe('false');
     expect(item('Alter Club').querySelector('img')).toBeNull();
-    expect(item('Alter Club').querySelector('.profile-club-bubble').textContent).toBe('A');
+    const bubble = item('Alter Club').querySelector('.profile-club-bubble');
+    expect(bubble.textContent).toBe('');
+    expect(bubble.querySelector('.ga').dataset.stage).toBe('symbol');
+    expect(bubble.querySelector('[data-glyph="club"]')).toBeTruthy();
+    fireEvent.error(pic);
+    expect(item('Südtiroler in Wien').querySelector('.profile-club-bubble .ga').dataset.stage).toBe('symbol');
   });
 
   // Tina's clarification, 17.11.2026 (Tobi decided): „Stern hat jeder Club

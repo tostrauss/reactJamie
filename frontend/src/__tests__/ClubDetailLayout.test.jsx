@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +9,7 @@ import { AuthContext } from '../context/AuthContext';
 // der ganze Abschnitt über ‚zum Chat‘ und ‚Club teilen‘ sein.“ The events
 // section stands directly under the description, the actions follow it — for
 // every viewer. Real German i18n.
-const world = { member: true, eventsStatus: 200 };
+const world = { member: true, eventsStatus: 200, image: null };
 vi.mock('../utils/platform', () => ({ proUpsellAllowed: () => true }));
 vi.mock('../utils/paymentsConfig', () => ({ usePaymentsConfig: () => {} }));
 vi.mock('../context/ToastContext', () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), info: vi.fn() }) }));
@@ -18,6 +18,7 @@ vi.mock('../utils/api', () => ({
     getById: vi.fn(() => Promise.resolve({ data: {
       id: 7, name: 'Laufclub Prater', owner_id: 99, type: 'club', is_member: world.member,
       members_count: 12, description: 'Wir laufen.', category: 'Sport', is_private: false,
+      image_url: world.image,
     } })),
     getMembers: vi.fn(() => Promise.resolve({ data: { members: [], total_count: 12, gated: false } })),
     getFavorites: vi.fn(() => Promise.resolve({ data: [] })),
@@ -83,5 +84,33 @@ describe('ClubDetail — „Events“ stands above „Zum Chat“ and „Club te
     const css = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/club-detail.css'), 'utf8');
     const rule = css.match(/\n\.cd-events\s*\{[^}]*\}/)[0];
     expect(rule).toMatch(/margin-top:\s*0;/);
+  });
+});
+
+// The cover (UI-Paket 30.11.2026): the club's picture as it was, else the club
+// symbol of the chat list (components/ChatAvatar.jsx) instead of a coral letter.
+describe('ClubDetail — the cover', () => {
+  beforeEach(() => { world.member = true; world.eventsStatus = 200; world.image = null; });
+
+  it('without a picture: the club symbol, no letter', async () => {
+    await renderClub();
+    await screen.findByRole('button', { name: /Zum Chat/ });
+    const cover = document.querySelector('.cd-cover .ga');
+    expect(cover.dataset.stage).toBe('symbol');
+    expect(cover.querySelector('[data-glyph="club"]')).toBeTruthy();
+    expect(cover.textContent).toBe('');
+    expect(document.querySelector('.cd-cover-placeholder')).toBeNull();
+  });
+
+  it('with a picture: the original file, loaded at once; a dead link falls back to the symbol', async () => {
+    world.image = '/media/uploads/prater.webp';
+    await renderClub();
+    await screen.findByRole('button', { name: /Zum Chat/ });
+    const img = document.querySelector('.cd-cover img');
+    expect(img.getAttribute('src')).toBe('/media/uploads/prater.webp');
+    expect(img.getAttribute('loading')).toBe('eager');
+    expect(img.getAttribute('alt')).toBe('Laufclub Prater');
+    fireEvent.error(img);
+    expect(document.querySelector('.cd-cover .ga').dataset.stage).toBe('symbol');
   });
 });

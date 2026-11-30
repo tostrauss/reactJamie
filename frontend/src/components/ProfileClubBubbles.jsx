@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../context/ToastContext';
 import { clubs as clubsApi, users as usersApi } from '../utils/api';
-import { thumbUrl } from '../utils/images';
 import { movePhoto as moveItem } from '../utils/photoOrder';
 import { profileClubRows, withClubOrder } from '../utils/profileClubs';
 import { isPartnerClub } from '../utils/paidPartner';
 import useBubbleDrag from '../hooks/useBubbleDrag';
 import StarIcon from './StarIcon';
+import { GroupAvatar } from './ChatAvatar';
 
 const sameIds = (a, b) => a.length === b.length && a.every((id, i) => id === b[i]);
 
@@ -188,9 +188,10 @@ export default function ProfileClubBubbles({ sorting = false, onSortingChange })
         >
           <span className="profile-club-avatar">
             <span className="profile-club-bubble">
-              {club.image_url
-                ? <img src={thumbUrl(club.image_url)} alt="" loading="lazy" decoding="async" draggable={false} />
-                : <span aria-hidden="true">{(club.name || '?')[0].toUpperCase()}</span>}
+              {/* The club's picture as everywhere (UI-Paket 30.11.2026,
+                  components/ChatAvatar.jsx): the round thumbnail, else the
+                  club symbol — no letter. Decorative: the name is below. */}
+              <GroupAvatar size="fill" label="" name={club.name} type="club" image={club.image_url} />
             </span>
             {isPartner && (
               <span className="profile-club-star">

@@ -86,8 +86,12 @@ describe('OnboardingClubs — the list', () => {
     // Public → Beitreten, private → Anfragen.
     expect(cardButton('JAMIE Groups Official').textContent).toBe('Beitreten');
     expect(cardButton('Spiele‑Stammtisch').textContent).toBe('Anfragen');
-    // No cover → the first letter instead of a broken picture.
-    expect(within(card('Laufclub Prater')).getByText('L')).toBeTruthy();
+    // No cover → the club symbol of the club cards (UI-Paket 30.11.2026)
+    // instead of a broken picture — no letter any more.
+    expect(card('Laufclub Prater').querySelector('.obc-cover .ga').dataset.stage).toBe('symbol');
+    expect(within(card('Laufclub Prater')).queryByText('L')).toBeNull();
+    // (utils/images is mocked to pass URLs through in this file.)
+    expect(card('JAMIE Groups Official').querySelector('.obc-cover img').getAttribute('src')).toBe('/media/uploads/c1.webp');
     // Not a numbered step: no back button, no counter, profile line all green.
     expect(screen.queryByRole('button', { name: 'Zurück' })).toBeNull();
     expect(document.querySelector('.flow-header-count').textContent).toBe('');
