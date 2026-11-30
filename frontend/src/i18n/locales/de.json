@@ -855,7 +855,9 @@
       },
       "reset": "Zurücksetzen",
       "apply": "Anwenden",
-      "close": "Schließen"
+      "close": "Schließen",
+      "activeCount_one": "{{count}} aktiv",
+      "activeCount_other": "{{count}} aktiv"
     },
     "toast": {
       "serverDown": "Server nicht erreichbar",

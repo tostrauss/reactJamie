@@ -855,7 +855,9 @@
       },
       "reset": "Restablecer",
       "apply": "Aplicar",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "activeCount_one": "{{count}} activo",
+      "activeCount_other": "{{count}} activos"
     },
     "toast": {
       "serverDown": "Servidor no disponible",

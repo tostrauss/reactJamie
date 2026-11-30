@@ -375,6 +375,30 @@ describe('Filter sheet — categories without emoji', () => {
   });
 });
 
+// Test video 30.11.2026: the filter row looked like a text field but opened a
+// sheet, and whether a filter was on could not be seen.
+describe('Filter row — a button with the number of active filters', () => {
+  it('a real button; „1 aktiv“ appears once a filter applies, and goes with „Zurücksetzen“', async () => {
+    const { findByRole, container, queryByTestId, getByTestId } = renderHome('?tab=gruppen');
+    const btn = await findByRole('button', { name: 'home.search.filterAria' });
+    expect(btn.tagName).toBe('BUTTON');
+    expect(btn).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(queryByTestId('filter-active-count')).toBeNull();
+
+    fireEvent.click(btn);
+    fireEvent.click([...container.querySelectorAll('.filter-pill')].find((p) => p.textContent === CATEGORY_HIERARCHY[0].label));
+    fireEvent.click(container.querySelector('.filter-apply-btn'));
+    expect(getByTestId('filter-active-count').textContent).toBe('home.filter.activeCount(1)');
+    const active = container.querySelector('.home-filter-btn');
+    expect(active).toHaveClass('has-active');
+    expect(active).toHaveAttribute('aria-label', 'home.search.filterAria – home.filter.activeCount(1)');
+
+    fireEvent.click(active);
+    fireEvent.click(container.querySelector('.filter-reset-btn'));
+    expect(queryByTestId('filter-active-count')).toBeNull();
+  });
+});
+
 // jsdom loads no stylesheet, so the spacing is pinned on the file (pattern of
 // ClubCard.test.jsx).
 describe('home.css — Community tab', () => {

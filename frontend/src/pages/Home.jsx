@@ -734,29 +734,34 @@ export const Home = () => {
         {activeTab === 'gruppen' && (
           <div className="home-search-area">
             <div className="search-container">
-              <div
-                className="search-input-wrapper"
-                role="button"
-                tabIndex={0}
-                aria-label={t('home.search.filterAria')}
+              {/* A button, and it looks like one (test video 30.11.2026: the
+                  row passed for a text field and opened a sheet; whether a
+                  filter was on could not be seen). The icon and „Filter“ on
+                  the left, „2 aktiv“ on the right while filters apply. A
+                  <button> never focuses a keyboard on iOS, like the div before. */}
+              <button
+                type="button"
+                className={`home-filter-btn${activeFilterCount > 0 ? ' has-active' : ''}`}
+                aria-haspopup="dialog"
+                aria-label={activeFilterCount > 0
+                  ? `${t('home.search.filterAria')} – ${t('home.filter.activeCount', { count: activeFilterCount })}`
+                  : t('home.search.filterAria')}
                 onClick={openFilters}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFilters(); } }}
-                style={{ cursor: 'pointer' }}
               >
-                <div className="search-input">{t('home.filter.title')}</div>
-                <span className={`search-filter-btn${activeFilterCount > 0 ? ' has-active' : ''}`} aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                    <line x1="4" y1="6" x2="20" y2="6"/>
-                    <line x1="8" y1="12" x2="16" y2="12"/>
-                    <line x1="12" y1="18" x2="12" y2="18" strokeWidth="3"/>
-                    <circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/>
-                    <circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/>
-                  </svg>
-                  {activeFilterCount > 0 && (
-                    <span className="filter-active-badge">{activeFilterCount}</span>
-                  )}
-                </span>
-              </div>
+                <svg className="home-filter-btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <line x1="4" y1="6" x2="20" y2="6"/>
+                  <line x1="8" y1="12" x2="16" y2="12"/>
+                  <line x1="12" y1="18" x2="12" y2="18" strokeWidth="3"/>
+                  <circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/>
+                  <circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/>
+                </svg>
+                <span className="home-filter-btn-label">{t('home.filter.title')}</span>
+                {activeFilterCount > 0 && (
+                  <span className="home-filter-btn-count" data-testid="filter-active-count">
+                    {t('home.filter.activeCount', { count: activeFilterCount })}
+                  </span>
+                )}
+              </button>
             </div>
           </div>
         )}

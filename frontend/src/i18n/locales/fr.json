@@ -855,7 +855,9 @@
       },
       "reset": "Réinitialiser",
       "apply": "Appliquer",
-      "close": "Fermer"
+      "close": "Fermer",
+      "activeCount_one": "{{count}} actif",
+      "activeCount_other": "{{count}} actifs"
     },
     "toast": {
       "serverDown": "Serveur injoignable",

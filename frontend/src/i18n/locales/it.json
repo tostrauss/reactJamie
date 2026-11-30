@@ -855,7 +855,9 @@
       },
       "reset": "Reimposta",
       "apply": "Applica",
-      "close": "Chiudi"
+      "close": "Chiudi",
+      "activeCount_one": "{{count}} attivo",
+      "activeCount_other": "{{count}} attivi"
     },
     "toast": {
       "serverDown": "Server non raggiungibile",

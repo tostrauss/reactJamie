@@ -227,86 +227,56 @@
   padding: 10px 20px 6px;
 }
 
-.search-input-wrapper {
-  position: relative;
+/* The Gruppen tab's filter row — a button that looks like one (test video
+   30.11.2026: it passed for a text field and opened a sheet, and whether a
+   filter was on could not be seen). Same place and height as the field it
+   replaces: icon and „Filter" on the left, „2 aktiv" on the right while
+   filters apply. */
+.home-filter-btn {
   display: flex;
   align-items: center;
-}
-
-.search-filter-btn {
-  position: absolute;
-  right: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: none;
-  color: var(--accent-coral);
-  cursor: pointer;
-  border-radius: 50%;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition: background var(--transition-fast);
-  flex-shrink: 0;
-}
-
-.search-filter-btn:hover {
-  background: rgba(253, 118, 102, 0.12);
-}
-
-.search-filter-btn.has-active {
-  background: rgba(253, 118, 102, 0.18);
-}
-
-.filter-active-badge {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 16px;
-  height: 16px;
-  background: var(--accent-coral);
-  color: white;
-  font-size: 10px;
-  font-weight: 700;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.search-input {
+  gap: 10px;
   width: 100%;
-  /* Reset iOS/WebKit native search styling so custom padding/icon are honored */
-  -webkit-appearance: none;
-  appearance: none;
-  padding: 14px 48px 14px 20px;
-  font-size: 16px;
-  color: var(--text-muted);
-  background: transparent;
+  min-height: 50px;
+  padding: 0 16px 0 18px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-full);
-  outline: none;
-  transition: all var(--transition-fast);
-  box-sizing: border-box;
-}
-.search-input::-webkit-search-decoration,
-.search-input::-webkit-search-cancel-button,
-.search-input::-webkit-search-results-button,
-.search-input::-webkit-search-results-decoration {
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.search-input::placeholder {
-  color: var(--text-muted);
-}
-
-.search-input:focus {
-  border-color: var(--accent-coral);
+  background: var(--bg-card);
   color: var(--text-white);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.home-filter-btn:active { background: var(--bg-hover); }
+.home-filter-btn:focus-visible {
+  outline: 2px solid var(--accent-coral);
+  outline-offset: 2px;
+}
+.home-filter-btn-icon {
+  flex-shrink: 0;
+  color: var(--accent-coral);
+}
+.home-filter-btn-label {
+  flex: 1;
+  min-width: 0;
+}
+.home-filter-btn.has-active {
+  border-color: var(--accent-coral);
+}
+.home-filter-btn-count {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--accent-coral);
+  color: var(--text-white);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* ========================================

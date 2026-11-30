@@ -855,7 +855,9 @@
       },
       "reset": "Reset",
       "apply": "Apply",
-      "close": "Close"
+      "close": "Close",
+      "activeCount_one": "{{count}} active",
+      "activeCount_other": "{{count}} active"
     },
     "toast": {
       "serverDown": "Server unreachable",
