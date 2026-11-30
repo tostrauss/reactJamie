@@ -93,7 +93,6 @@ export const BoostModal = ({ targetType, targetId, targetName, onClose }) => {
           padding: '18px 20px calc(60px + var(--nav-safe-bottom) + 16px)',
           maxHeight: 'calc(100dvh - env(safe-area-inset-top, 0px) - 12px)',
           overflowY: 'auto',
-          WebkitOverflowScrolling: 'touch',
           overscrollBehavior: 'contain',
         }}
       >

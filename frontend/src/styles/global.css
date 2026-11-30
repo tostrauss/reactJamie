@@ -38,7 +38,9 @@
 
 /* ── Photo lightbox (PhotoLightbox.jsx) ──────────────────────────────────
    Full-screen tap-to-enlarge viewer. Global because it's reused across
-   profile pages. Above everything (z 11000 > modals at 10000). */
+   profile pages. Above everything (z 11000 > modals at 10000) — and since
+   01.12.2026 rendered into <body> by a portal, so that z-index also counts
+   against the nav capsule in #root, whichever scroller opens it. */
 .lightbox-backdrop {
   position: fixed;
   inset: 0;
@@ -642,7 +644,14 @@ select:focus-visible {
      so each of those carries the same guard itself (.gd-scroll and friends,
      pinned in __tests__/pageScrollGuard.test.js — Tina 15.11.2026). */
   overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
+  /* No -webkit-overflow-scrolling: touch here or on any other scroller
+     (removed 01.12.2026, pinned in __tests__/overlayOverNav.test.jsx). Since
+     iOS 13 every scroller has momentum without it (the app needs iOS 15);
+     all it still did was make WebKit treat the scroller as a stacking context
+     at z 0. Every overlay a page renders — photo viewer, sheets, modals —
+     was trapped in it UNDER the nav capsule (z 1000), whatever its own
+     z-index: the capsule lay over the photo viewer in the test video of
+     01.12.2026. Chrome never had that context, so it only showed on iPhones. */
   overscroll-behavior-y: contain;
   /* The nav capsule lies over the lower end of this region. Pages reserve
      the room themselves (--nav-overlay-space on their padding-bottom); this
@@ -1313,7 +1322,6 @@ select:focus {
   overflow-y: auto;
   /* Own page scroller → own sideways guard (see .app-viewport). */
   overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   /* The last rows end above the nav capsule. */
   padding-bottom: var(--nav-overlay-space);
@@ -2024,7 +2032,6 @@ select:focus {
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;   /* swiping the gallery never pulls the page */
   scrollbar-width: none;            /* Firefox */
 }

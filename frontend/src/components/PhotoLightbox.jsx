@@ -1,4 +1,5 @@
 import { useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -16,6 +17,16 @@ import { useTranslation } from 'react-i18next';
  *   • tap backdrop / ✕ to close
  *   • on-screen ‹ › arrows + ← → keys when there's more than one photo
  *   • Esc to close
+ *
+ * Rendered into <body> through a portal, NOT where the page puts it (test
+ * video 01.12.2026: the nav capsule stayed on top of the photo and hid its
+ * lower edge). The pages render this inside .app-viewport, the capsule is its
+ * sibling in #root — and WebKit turns a scroller with
+ * `-webkit-overflow-scrolling: touch` into a stacking context of its own, at
+ * z 0, so nothing inside it could rise above the capsule (z 1000), whatever
+ * its own z-index. Chrome has no such context, which is why it only showed on
+ * the iPhone. From <body> the viewer's z 11000 counts against the whole app,
+ * whichever scroller a page opens it from.
  */
 export function PhotoLightbox({ photos, index, onIndex, onClose, renderCaption }) {
   const { t } = useTranslation();
@@ -48,7 +59,7 @@ export function PhotoLightbox({ photos, index, onIndex, onClose, renderCaption }
   if (!open) return null;
   const caption = renderCaption ? renderCaption(index) : null;
 
-  return (
+  return createPortal(
     <div className="lightbox-backdrop" onClick={onClose} role="dialog" aria-modal="true">
       <button className="lightbox-close" onClick={onClose} aria-label={t('lightbox.close')}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
@@ -97,7 +108,8 @@ export function PhotoLightbox({ photos, index, onIndex, onClose, renderCaption }
       {count > 1 && (
         <div className="lightbox-counter">{index + 1} / {count}</div>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 

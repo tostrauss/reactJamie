@@ -292,7 +292,6 @@
   gap: 10px;
   overflow-x: auto;
   padding: 2px 20px 8px; /* side padding keeps first/last pill off the edge */
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -937,7 +936,6 @@
   padding-bottom: 8px;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  -webkit-overflow-scrolling: touch;
 }
 
 .my-clubs-scroll::-webkit-scrollbar {
@@ -1754,7 +1752,6 @@ input:checked + .slider:before {
   padding: 0 32px 0 14px;
   overflow-x: auto;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
   /* Soft run-out at the edges: „Alle Katego…" was cut off hard with no hint
      that the row scrolls (test video 30.11.2026). The end padding is as wide
      as the fade, so the last pill scrolled fully in is clear. Only the
@@ -2324,7 +2321,6 @@ input:checked + .slider:before {
      ("Filter anwenden ist abgeschnitten"). */
   min-height: 0;
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   /* No top padding — .filter-sheet-header (now a fixed sibling, not this
      container's first child) already provides that gap via its own
@@ -2759,7 +2755,6 @@ input:checked + .slider:before {
   overflow-x: auto;
   padding: 2px 20px 10px;
   scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 .events-foryou-scroll::-webkit-scrollbar { display: none; }
@@ -2909,7 +2904,6 @@ input:checked + .slider:before {
 .events-filter-row--scroll {
   flex-wrap: nowrap;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 .events-filter-row--scroll::-webkit-scrollbar { display: none; }

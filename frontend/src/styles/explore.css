@@ -28,7 +28,6 @@
   /* Own page scroller → own sideways guard (see .app-viewport, global.css).
      Carousels inside are their own overflow-x:auto scrollers and keep working. */
   overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   /* Own gap + the room under the nav capsule (see --nav-overlay-space in
      global.css) — the same end-of-feed gap as Home. */
@@ -174,7 +173,6 @@
   padding: 2px 20px 4px;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  -webkit-overflow-scrolling: touch;
 }
 
 .explore-cats-scroll::-webkit-scrollbar { display: none; }
@@ -338,7 +336,6 @@
   padding: 4px 20px 8px;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  -webkit-overflow-scrolling: touch;
 }
 
 .explore-stories-row::-webkit-scrollbar { display: none; }
@@ -413,7 +410,6 @@
   padding: 0 20px 4px;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  -webkit-overflow-scrolling: touch;
 }
 
 .explore-fy-row::-webkit-scrollbar { display: none; }
@@ -895,7 +891,6 @@
   overflow-x: auto;
   padding: 4px 20px 8px;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
 }
 .deals-row::-webkit-scrollbar { display: none; }
 
@@ -1543,7 +1538,6 @@
 }
 .ef-deals-modal-scroll {
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
   padding: 30px 2px 6px; /* top gap clears the X */
   /* A max-height-capped flex COLUMN needs min-height:0 on its scroll box:
      without it this box refuses to shrink below its content, grows past the

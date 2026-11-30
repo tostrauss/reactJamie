@@ -601,7 +601,6 @@
   /* contain: a scroll that reaches the modal body's end must NOT chain to the
      page behind it (Tobi 2026-07-31 — chat list scrolled instead of the modal). */
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -1181,7 +1180,6 @@
   flex-direction: column;
   gap: 12px;
   overscroll-behavior-y: contain; /* prevent pull-to-refresh gesture in chat */
-  -webkit-overflow-scrolling: touch; /* smooth momentum scroll on iOS */
 }
 
 .message {
@@ -1568,7 +1566,6 @@
   padding: 12px 32px 12px 20px;
   overflow-x: auto;
   scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
   /* A soft run-out at the edges: the last chip („Ungelesen") was cut off
      hard and nothing said the row moves (test video 30.11.2026). The end
      padding is as wide as the fade, so a chip scrolled fully in is clear.

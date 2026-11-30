@@ -87,7 +87,6 @@
      too wide (the bottom pill row) let iOS drag the whole event page sideways
      (Tina 15.11.2026, „Spieleabend“). Same guard as .up-scroll-body. */
   overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   /* Own gap + the room under the nav capsule, so the last content / CTA
      ends above it (see --nav-overlay-space in global.css). */
