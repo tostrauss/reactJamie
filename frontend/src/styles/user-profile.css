@@ -348,13 +348,15 @@
   flex-shrink: 0;
   /* Last flex child of the page, so it would sit behind the nav capsule:
      its links end above it (own 16px + --nav-overlay-space, global.css). */
-  padding: 14px 20px calc(16px + var(--nav-overlay-space));
+  /* The links below the button are 44px boxes with their own air since
+     30.11.2026 — less padding here keeps the footer as tall as before. */
+  padding: 14px 20px calc(4px + var(--nav-overlay-space));
   background: var(--bg-primary);
   border-top: 1px solid rgba(255,255,255,0.06);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
 }
 
 .up-cta-row {
@@ -434,22 +436,32 @@
   color: var(--text-muted);
 }
 
+/* „Nutzer melden" / „Blockieren": quiet buttons with a full 44px target and
+   room between them — they were tiny underlined links side by side, one
+   slip from the other (test video 30.11.2026). */
 .up-report-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
   background: none;
   border: none;
+  border-radius: var(--radius-full);
   color: var(--text-muted);
   font-size: 13px;
+  font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  padding: 4px 6px;
+  text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  touch-action: manipulation;
 }
+.up-report-link:active { background: var(--bg-hover); }
 
 .up-footer-links {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 16px;
 }

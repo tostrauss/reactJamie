@@ -942,23 +942,29 @@
   color: #f87171;
 }
 
-/* Report */
+/* Report — a quiet button with a full 44px target, no tiny underlined link
+   any more (test video 30.11.2026). Same look as the user profile's and the
+   club page's „… melden". */
 .gd-report-btn {
-  display: block;
-  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
+  margin: 4px auto 0;
+  padding: 0 18px;
   background: none;
   border: none;
+  border-radius: var(--radius-full);
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  text-decoration: underline;
-  padding: 8px 0;
-  text-align: center;
+  text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-.gd-report-btn:active { color: #f87171; }
+.gd-report-btn:active { background: var(--bg-hover); color: var(--status-busy); }
 
 /* Platform-admin takedown on the group/club page. Sits under "melden" and is
    deliberately loud: it removes something that is not yours, for everyone, and
