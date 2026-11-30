@@ -184,6 +184,7 @@ suite('write endpoints against real Postgres', () => {
       sendFriendRequest: f.sendFriendRequest, respondFriendRequest: f.respondFriendRequest,
       getPendingRequests: f.getPendingRequests,
       removeFriend: f.removeFriend, blockUser: f.blockUser, unblockUser: f.unblockUser,
+      getBlockedUsers: f.getBlockedUsers,
       sendDM: dm.sendDM, submitReview: rv.submitReview, getPendingReviews: rv.getPendingReviews,
       createDeal: dl.createDeal, redeemDeal: dl.redeemDeal, applyBoost: bo.applyBoost,
       startNewRound: dl.startNewRound, getDeals: dl.getDeals, getDealsForAdmin: dl.getDealsForAdmin,
@@ -335,9 +336,23 @@ suite('write endpoints against real Postgres', () => {
   it('respondFriendRequest B accepts', async () => {
     ok(await call(C.respondFriendRequest, { userId: B, params: { requestId: String(friendReqId) }, body: { action: 'accept' } }));
   });
-  it('blockUser then unblockUser (A ↔ D)', async () => {
-    noServerError(await call(C.blockUser, { userId: A, body: { userId: D } }));
-    noServerError(await call(C.unblockUser, { userId: A, body: { userId: D } }));
+  // unblockUser takes the id from the route (DELETE /friends/block/:userId).
+  // Until 30.11.2026 this case handed it over as body — a 400 that
+  // noServerError let through, so the DELETE never ran here at all.
+  it('blockUser, getBlockedUsers, unblockUser (A ↔ D)', async () => {
+    ok(await call(C.blockUser, { userId: A, body: { userId: D } }));
+    const mine = await call(C.getBlockedUsers, { userId: A });
+    ok(mine);
+    expect(mine.body).toHaveLength(1);
+    expect(mine.body[0]).toMatchObject({ id: D, name: 'Dee', avatar_url: avatar });
+    expect(Number.isNaN(new Date(mine.body[0].blocked_at).getTime())).toBe(false);
+    // The blocked side never sees the block as one of its own.
+    expect((await call(C.getBlockedUsers, { userId: D })).body).toEqual([]);
+
+    ok(await call(C.unblockUser, { userId: A, params: { userId: String(D) } }));
+    expect((await call(C.getBlockedUsers, { userId: A })).body).toEqual([]);
+    // Lifted already (another device): 404, which the page counts as done.
+    expect((await call(C.unblockUser, { userId: A, params: { userId: String(D) } })).statusCode).toBe(404);
   });
 
   // ── direct messages (A and B are now friends) ────────────────────────────
@@ -1543,6 +1558,42 @@ suite('write endpoints against real Postgres', () => {
       expect(byId[nope]).toBeUndefined();
       expect(byId[blocked]).toBeUndefined();
       expect(byId[me]).toBeUndefined();
+    });
+
+    // Einstellungen → Blockierte Nutzer (rebuild 30.11.2026): only my own
+    // blocks, newest first, each with the moment of the block — never a block
+    // somebody else placed, never a frozen account.
+    it('getBlockedUsers: own blocks newest first with blocked_at — no foreign block, no frozen account', async () => {
+      const me = await mk('blocker');
+      const older = await mk('older');
+      const newer = await mk('newer');
+      const frozen = await mk('frozen');
+      const other = await mk('other');   // blocked ME
+      const third = await mk('third');   // blocked by `other`, not by me
+      await db.query(`INSERT INTO friendships (requester_id, addressee_id, status, updated_at) VALUES
+        ($1, $2, 'blocked', NOW() - INTERVAL '3 days'),
+        ($1, $3, 'blocked', NOW() - INTERVAL '1 day'),
+        ($1, $4, 'blocked', NOW() - INTERVAL '2 days'),
+        ($5, $1, 'blocked', NOW()),
+        ($5, $6, 'blocked', NOW())`,
+        [me, older, newer, frozen, other, third]);
+      await db.query('UPDATE users SET is_active = FALSE WHERE id = $1', [frozen]);
+
+      const res = await call(fr.getBlockedUsers, { userId: me });
+      ok(res);
+      expect(res.body.map(r => r.id)).toEqual([newer, older]);
+      expect(Object.keys(res.body[0]).sort())
+        .toEqual(['age', 'avatar_url', 'blocked_at', 'friendship_id', 'id', 'name']);
+      expect(res.body[0]).toMatchObject({ name: 'Fr newer', avatar_url: avatar, age: expect.any(Number) });
+      // updated_at, not created_at (which is NOW for every row above). Loose
+      // bounds: the column has no time zone, the test machine may have one.
+      const ago = Date.now() - new Date(res.body[0].blocked_at).getTime();
+      expect(ago).toBeGreaterThan(20 * 3600e3);
+      expect(ago).toBeLessThan(28 * 3600e3);
+
+      // Unfrozen → listed again: the block itself never went away.
+      await db.query('UPDATE users SET is_active = TRUE WHERE id = $1', [frozen]);
+      expect((await call(fr.getBlockedUsers, { userId: me })).body.map(r => r.id)).toEqual([newer, frozen, older]);
     });
   });
 

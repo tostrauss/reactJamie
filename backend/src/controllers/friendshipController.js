@@ -479,18 +479,28 @@ export const unblockUser = async (req, res) => {
 };
 
 // ==========================================
-// GET BLOCKED USERS (for settings screen)
+// GET BLOCKED USERS (Einstellungen → Blockierte Nutzer)
 // ==========================================
+// Only the caller's OWN blocks (requester_id = blocker, see blockUser), never
+// a block somebody else placed on them. blocked_at is the row's updated_at:
+// blockUser stamps it when it takes an existing row over, an INSERT gets the
+// column default — either way the moment of this block (page rebuild
+// 30.11.2026: „Blockiert am 30.11.“). Frozen accounts (is_active = FALSE) are
+// left out as in every other people list; the block itself stays and the
+// person is listed again once the account is unfrozen. Newest block first,
+// the row id breaks ties so the order never wobbles between two loads.
 export const getBlockedUsers = async (req, res) => {
   try {
     const result = await db.query(
       `SELECT f.id as friendship_id,
               u.id, u.name, u.avatar_url,
-              EXTRACT(YEAR FROM AGE(u.date_of_birth))::int AS age
+              EXTRACT(YEAR FROM AGE(u.date_of_birth))::int AS age,
+              f.updated_at AS blocked_at
        FROM friendships f
        JOIN users u ON u.id = f.addressee_id
        WHERE f.status = 'blocked' AND f.requester_id = $1
-       ORDER BY f.updated_at DESC
+         AND u.is_active IS DISTINCT FROM FALSE
+       ORDER BY f.updated_at DESC, f.id DESC
        LIMIT 200`,
       [req.userId]
     );
