@@ -218,7 +218,11 @@ const Navigation = () => {
   const hideOnChat = location.pathname.startsWith('/chat/')
     || location.pathname.startsWith('/dm/')
     || /^\/deal\/[^/]+\/redeem$/.test(location.pathname);
-  const shown = !!user && !hideNavPaths.includes(location.pathname) && !hideOnChat;
+  // The create forms own the screen as well: one slip onto a tab left the
+  // form and everything typed into it was gone (test video 30.11.2026). Their
+  // own back arrow and the system back still lead out.
+  const hideOnForm = location.pathname === '/create-group' || location.pathname === '/create-club';
+  const shown = !!user && !hideNavPaths.includes(location.pathname) && !hideOnChat && !hideOnForm;
 
   // The bar lies OVER the page, so pages keep --nav-overlay-space free at the
   // end of their scroll region. The variable is only non-zero while the bar

@@ -186,6 +186,12 @@
   border-top: 1px solid rgba(255,255,255,0.06);
   background: var(--bg-primary);
 }
+/* Without the bar (the create forms hide it since the test video of
+   30.11.2026) the button sits at the screen's edge: keep it above the home
+   indicator with the same band the bar would have stood on. */
+:root:not([data-nav="on"]) .create-footer {
+  padding-bottom: var(--nav-safe-bottom);
+}
 
 /* Form Row (side-by-side) */
 .form-row {

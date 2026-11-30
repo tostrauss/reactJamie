@@ -95,6 +95,20 @@ describe('Navigation — tabs and their names', () => {
     const { container } = setup('/home', { user: null });
     expect(container.querySelector('.bottom-nav')).toBeNull();
   });
+
+  // Test video 30.11.2026: a slip onto a tab left the create form and what
+  // was typed was gone. The forms keep their own back arrow.
+  it('is not rendered in the create forms — and frees their bottom band', () => {
+    for (const path of ['/create-group', '/create-club?type=community', '/create-club?type=official']) {
+      const { container, unmount } = setup(path);
+      expect(container.querySelector('.bottom-nav')).toBeNull();
+      expect(document.documentElement.getAttribute('data-nav')).toBeNull();
+      unmount();
+    }
+    // The group's own pages keep it.
+    const { container } = setup('/group/5/edit');
+    expect(container.querySelector('.bottom-nav')).toBeTruthy();
+  });
 });
 
 describe('Navigation — active tab per route', () => {
@@ -121,14 +135,16 @@ describe('Navigation — active tab per route', () => {
     expect(tabs()[name].className).toContain('active');
   });
 
+  // (The create forms were the example here; they hide the bar since the
+  // test video of 30.11.2026 — see „is not rendered in the create forms“.)
   it('lights up nothing on a route no tab owns, and hides the pill', () => {
-    const { container } = setup('/create-group');
+    const { container } = setup('/help');
     expect(activeNames()).toEqual([]);
     expect(container.querySelector('.nav-pill').className).toContain('is-off');
   });
 
   it('never marks the "+" as the current page', () => {
-    setup('/create-club');
+    setup('/help');
     expect(screen.getByRole('button', { name: 'Erstellen' }).getAttribute('aria-current')).toBeNull();
   });
 

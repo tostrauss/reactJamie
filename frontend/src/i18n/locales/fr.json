@@ -1949,7 +1949,7 @@
     "proBadge": "Pro"
   },
   "createGroup": {
-    "title": "Créer un groupe",
+    "title": "Créer une sortie",
     "stepFmt": "{{current}}/3",
     "stepsTitles": [
       "Détails",
