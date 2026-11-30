@@ -164,6 +164,88 @@ describe('Navigation — active tab per route', () => {
   });
 });
 
+// Test video 01.12.2026: a profile opened from an event lit up the camera
+// (tab 2), because /user/ was hard-wired to that tab. A profile has no tab of
+// its own; it keeps the one it was opened from. Entered directly (link,
+// reload) it falls back to tab 2, as before.
+describe('Navigation — a profile keeps the tab it was opened from', () => {
+  // Several steps through the app in one router: a button per path, plus back.
+  function Steps({ paths }) {
+    const navigate = useNavigate();
+    return (
+      <>
+        {paths.map((p) => <button key={p} type="button" onClick={() => navigate(p)}>{`to ${p}`}</button>)}
+        <button type="button" onClick={() => navigate(-1)}>back</button>
+      </>
+    );
+  }
+  const walk = (start, paths) => render(
+    <AuthContext.Provider value={{ user: USER }}>
+      <SocketContext.Provider value={{ socket: null, isConnected: false }}>
+        <MemoryRouter initialEntries={[start]}>
+          <Navigation />
+          <Where />
+          <Steps paths={paths} />
+        </MemoryRouter>
+      </SocketContext.Provider>
+    </AuthContext.Provider>,
+  );
+  const go = (p) => fireEvent.click(screen.getByText(`to ${p}`));
+  const back = () => fireEvent.click(screen.getByText('back'));
+
+  it('from an event (Home) the profile keeps Home lit', () => {
+    walk('/home', ['/group/12', '/user/33']);
+    go('/group/12');
+    go('/user/33');
+    expect(where()).toBe('/user/33');
+    expect(activeNames()).toEqual(['home']);
+  });
+
+  it('from a group chat (bar hidden) the profile lights up Chats', () => {
+    walk('/chats', ['/chat/5', '/user/33']);
+    go('/chat/5');
+    go('/user/33');
+    expect(activeNames()).toEqual(['chats']);
+  });
+
+  it('from Memories/Friends it stays the second tab', () => {
+    walk('/explore', ['/user/33']);
+    go('/user/33');
+    expect(activeNames()).toEqual(['explore']);
+  });
+
+  it('from one profile to the next the origin travels along', () => {
+    walk('/profile', ['/user/33', '/user/34']);
+    go('/user/33');
+    go('/user/34');
+    expect(activeNames()).toEqual(['profile']);
+  });
+
+  it('„Zurück“ to a profile restores its own origin, even after another tab in between', () => {
+    walk('/chats', ['/user/33', '/group/12']);
+    go('/user/33');
+    expect(activeNames()).toEqual(['chats']);
+    go('/group/12');
+    expect(activeNames()).toEqual(['home']);
+    back();
+    expect(where()).toBe('/user/33');
+    expect(activeNames()).toEqual(['chats']);
+  });
+
+  it('entered directly (link, reload) it falls back to the second tab', () => {
+    setup('/user/33');
+    expect(activeNames()).toEqual(['explore']);
+  });
+
+  it('after a page no tab owns, it still takes the last tab that had the light', () => {
+    walk('/home', ['/help', '/user/33']);
+    go('/help');
+    expect(activeNames()).toEqual([]);
+    go('/user/33');
+    expect(activeNames()).toEqual(['home']);
+  });
+});
+
 describe('Navigation — unread chats', () => {
   it('shows no dot while nothing is unread', async () => {
     setup('/home');

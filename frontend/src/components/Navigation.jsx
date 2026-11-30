@@ -145,6 +145,38 @@ export function activeTabSlot(pathname) {
   return hit ? hit.slot : -1;
 }
 
+// A person's profile opens from everywhere — an event's member grid, a group
+// chat, a friends list — so it has no tab of its own. It keeps the tab it was
+// opened from lit (test video 01.12.2026: from an event the light jumped to
+// the camera). Only when nothing came before it (a link, a reload) does it
+// fall back to its TAB_ROUTES slot, the second tab, as before.
+const inheritsTab = (pathname) => pathname.startsWith('/user/');
+
+// The tab a route lights up, given where the app was before. `origins`
+// remembers the answer per history entry (location.key): going back to a
+// profile restores the tab it was opened from, even after visiting pages of
+// other tabs in between. Kept in memory on purpose — after a reload the
+// profile counts as entered directly.
+function useActiveSlot(location) {
+  const lastTabRef = useRef(-1);
+  const originsRef = useRef(new Map());
+  const base = activeTabSlot(location.pathname);
+  let slot = base;
+  if (inheritsTab(location.pathname)) {
+    const known = originsRef.current.get(location.key);
+    if (known != null) slot = known;
+    else if (lastTabRef.current >= 0) slot = lastTabRef.current;
+  }
+  useEffect(() => {
+    if (inheritsTab(location.pathname)) {
+      originsRef.current.set(location.key, slot);
+    } else if (base >= 0) {
+      lastTabRef.current = base;
+    }
+  }, [location.key, location.pathname, slot, base]);
+  return slot;
+}
+
 // A text field has the focus → the keyboard is (about to be) open. Only on
 // touch devices: with a mouse there is no keyboard to make room for.
 const TEXTLESS_INPUTS = /^(checkbox|radio|button|submit|reset|file|range|color|image|hidden)$/i;
@@ -325,6 +357,9 @@ const Navigation = () => {
   // of refreshUnread above, so the chats' counter is as fast as before.
   // Answering a request updates the same store from the page that did it.
   const friendRequestCount = usePendingFriendCount();
+  // Above the early return: it must follow every route, also the ones that
+  // hide the bar (a profile opened from a group chat lights up Chats).
+  const activeSlot = useActiveSlot(location);
   const canHaveFriends = !!user && !user.isGuest;
   useEffect(() => {
     if (canHaveFriends) refreshPendingFriends();
@@ -338,7 +373,6 @@ const Navigation = () => {
 
   if (!shown) return null;
 
-  const activeSlot = activeTabSlot(location.pathname);
   const hasUnread = unreadCount > 0;
   const hasFriendRequests = friendRequestCount > 0;
 
