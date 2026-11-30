@@ -1952,6 +1952,8 @@
   "createGroup": {
     "title": "Crea un incontro",
     "stepFmt": "{{current}}/3",
+    "missingFill": "Da compilare",
+    "missingPick": "Da scegliere",
     "stepsTitles": [
       "Dettagli",
       "Quando e dove",
@@ -2041,6 +2043,11 @@
       "reviewHint": "Controlliamo i club: il tuo sarà online entro 24 ore."
     },
     "stepFmt": "{{current}}/3",
+    "stepsTitles": [
+      "Dettagli",
+      "Impostazioni",
+      "Anteprima"
+    ],
     "next": "Avanti",
     "submit": "Fonda il club",
     "submitting": "Creazione...",

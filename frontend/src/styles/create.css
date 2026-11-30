@@ -186,6 +186,28 @@
   border-top: 1px solid rgba(255,255,255,0.06);
   background: var(--bg-primary);
 }
+/* „Weiter" on an incomplete step: it looks unfinished, like the disabled
+   button it was, but answers a tap by marking what is missing (test video
+   30.11.2026). */
+.btn-primary.is-incomplete { opacity: 0.45; box-shadow: none; }
+
+/* A required field still empty after that tap. */
+.input.is-missing,
+.input.is-missing:focus {
+  border-color: var(--status-busy);
+}
+.form-section.is-missing .main-category-grid {
+  border-radius: 16px;
+  box-shadow: 0 0 0 1.5px var(--status-busy);
+}
+.form-missing {
+  margin: 6px 2px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--status-busy);
+}
+.form-missing--top { margin: -4px 2px 8px; }
+
 /* Without the bar (the create forms hide it since the test video of
    30.11.2026) the button sits at the screen's edge: keep it above the home
    indicator with the same band the bar would have stood on. */

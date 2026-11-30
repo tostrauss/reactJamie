@@ -1952,6 +1952,8 @@
   "createGroup": {
     "title": "Create a meetup",
     "stepFmt": "{{current}}/3",
+    "missingFill": "Please fill in",
+    "missingPick": "Please choose",
     "stepsTitles": [
       "Details",
       "When & Where",
@@ -2041,6 +2043,11 @@
       "reviewHint": "We review clubs — yours will be live within 24 hours."
     },
     "stepFmt": "{{current}}/3",
+    "stepsTitles": [
+      "Details",
+      "Settings",
+      "Preview"
+    ],
     "next": "Next",
     "submit": "Found club",
     "submitting": "Creating...",

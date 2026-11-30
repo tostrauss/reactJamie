@@ -7,6 +7,7 @@ import { CATEGORY_HIERARCHY } from '../utils/categories';
 import { loadGoogleMaps, onGoogleMapsReady, createPlacesAutocomplete } from '../utils/googleMaps';
 import { ALLOWED_COUNTRIES } from '../utils/regions';
 import { ImageCropModal } from '../components/ImageCropModal';
+import { CreateStepsHeader } from '../components/CreateStepsHeader';
 import '../styles/create.css';
 
 export const CreateClub = () => {
@@ -245,26 +246,41 @@ export const CreateClub = () => {
     }
   };
 
+  // „Weiter“ on an incomplete step marks what is missing instead of doing
+  // nothing behind a grey button (test video 30.11.2026) — as in „Treffen
+  // erstellen“. The marks belong to their step and go once a field is filled.
+  const [missingStep, setMissingStep] = useState(0);
+  const missingOf = (s) => (s === 1
+    ? { title: !formData.title.trim(), categories: formData.categories.length === 0 }
+    : s === 2 ? { location: !formData.location.trim() } : {});
+  const missing = missingStep === step ? missingOf(step) : {};
+  const handleWeiter = () => {
+    if (!canProceed()) {
+      // A picture still uploading is no missing field: the button waits.
+      if (uploading) return;
+      setMissingStep(step);
+      requestAnimationFrame(() => {
+        document.querySelector('.create-content .is-missing')?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      });
+      return;
+    }
+    handleNext();
+  };
+
   return (
     // NOT className="page" — see CreateGroup: .page + .create-header would
     // double-count the safe-area inset and leave a dead band above the header.
     <div className="create-page">
-      {/* Header */}
-      <div className="create-header">
-        {/* create-back-btn (create.css) — "back-btn" exists in no stylesheet
-            this page loads; CreateGroup uses the styled circle button. */}
-        <button className="create-back-btn" onClick={() => step > 1 ? setStep(step - 1) : navigate(-1)}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M19 12H5M12 19l-7-7 7-7"/>
-          </svg>
-        </button>
-        <h1 className="create-title">{tt('title')}</h1>
-        <div className="step-indicator">{t('createClub.stepFmt', { current: step })}</div>
-      </div>
-
-      <div className="progress-bar">
-        <div className="progress-fill" style={{ width: `${(step / 3) * 100}%` }} />
-      </div>
+      {/* Header with the step row — the same component as „Treffen
+          erstellen“; before, community and club had only „1/3“ beside the
+          title and a bar (test video 30.11.2026). */}
+      <CreateStepsHeader
+        title={tt('title')}
+        steps={t('createClub.stepsTitles', { returnObjects: true })}
+        step={step}
+        badge={t('createClub.stepFmt', { current: step })}
+        onBack={() => (step > 1 ? setStep(step - 1) : navigate(-1))}
+      />
 
       {error && <div className="error-message">⚠️ {error}</div>}
 
@@ -285,13 +301,16 @@ export const CreateClub = () => {
               value={formData.title}
               onChange={handleInputChange}
               placeholder={t('createClub.step1.namePlaceholder')}
-              className="input"
+              className={`input${missing.title ? ' is-missing' : ''}`}
+              aria-invalid={missing.title || undefined}
               maxLength={100}
             />
+            {missing.title && <p className="form-missing">{t('createGroup.missingFill')}</p>}
           </div>
 
-          <div className="form-section">
+          <div className={`form-section${missing.categories ? ' is-missing' : ''}`}>
             <label className="form-label">{t('createClub.step1.categoryLabel')}</label>
+            {missing.categories && <p className="form-missing form-missing--top">{t('createGroup.missingPick')}</p>}
             <div className="main-category-grid">
               {CATEGORY_HIERARCHY.map(cat => (
                 <button
@@ -389,9 +408,11 @@ export const CreateClub = () => {
               value={formData.location}
               onChange={handleInputChange}
               placeholder={t('createClub.step2.locationPlaceholder')}
-              className="input"
+              className={`input${missing.location ? ' is-missing' : ''}`}
+              aria-invalid={missing.location || undefined}
               autoComplete="off"
             />
+            {missing.location && <p className="form-missing">{t('createGroup.missingFill')}</p>}
             {locationError
               ? <p className="error-message" style={{ marginTop: 8 }}>{locationError}</p>
               : <p className="form-hint">{t('createClub.step2.locationOnlyATHint')}</p>}
@@ -521,7 +542,14 @@ export const CreateClub = () => {
       {/* Footer */}
       <div className="create-footer">
         {step < 3 ? (
-          <button className="btn btn-primary btn-block" onClick={handleNext} disabled={!canProceed() || locationChecking}>
+          // Looks unfinished while the step is incomplete, but answers a tap
+          // (handleWeiter); only the location check in flight disables it.
+          <button
+            className={`btn btn-primary btn-block${canProceed() ? '' : ' is-incomplete'}`}
+            onClick={handleWeiter}
+            aria-disabled={!canProceed() || undefined}
+            disabled={locationChecking}
+          >
             {locationChecking ? t('createClub.step2.locationChecking') : t('createClub.next')}
           </button>
         ) : (

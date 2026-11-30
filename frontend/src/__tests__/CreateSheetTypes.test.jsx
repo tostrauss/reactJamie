@@ -14,7 +14,9 @@ vi.mock('react-router-dom', async (orig) => ({
 }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key, opts) => (opts && 'count' in opts ? `${key}(${opts.count})` : key),
+    // returnObjects: the step names of the shared head (createClub.stepsTitles).
+    t: (key, opts) => (opts && opts.returnObjects ? [1, 2, 3].map((n) => `${key}.${n}`)
+      : opts && 'count' in opts ? `${key}(${opts.count})` : key),
     i18n: { language: 'de', resolvedLanguage: 'de' },
   }),
 }));
@@ -151,5 +153,36 @@ describe('CreateClub — what reaches the server', () => {
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/club/44', { replace: true }));
     expect(toast.success).not.toHaveBeenCalledWith('createClub.community.liveToast');
+  });
+});
+
+// Test video 30.11.2026: „Gruppe erstellen“ had a row of named steps,
+// community and club only „1/3“ (Befund 23); a grey „Weiter“ said nothing
+// about what was missing (Befund 24).
+describe('CreateClub — the step row and the missing fields', () => {
+  it('the same head as „Treffen erstellen“: three steps, the first active, the badge', () => {
+    const { container, getByText } = renderWizard('?type=community');
+    expect(container.querySelectorAll('.create-steps .create-step')).toHaveLength(3);
+    expect(container.querySelector('.create-step.active .create-step-dot').textContent).toBe('1');
+    expect(getByText('createClub.stepFmt')).toHaveClass('create-step-badge');
+    expect(container.querySelector('.progress-bar')).toBeNull();
+  });
+
+  it('„Weiter“ on an empty step marks the name and the category instead of doing nothing', () => {
+    const { container, getByText, getAllByText } = renderWizard('?type=community');
+    const next = getByText('createClub.next').closest('button');
+    expect(next).not.toBeDisabled();
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).toHaveClass('is-incomplete');
+    fireEvent.click(next);
+    expect(container.querySelector('input[name="title"]')).toHaveClass('is-missing');
+    expect(container.querySelector('.form-section.is-missing .main-category-grid')).toBeTruthy();
+    expect(getByText('createGroup.missingFill')).toBeTruthy();
+    expect(getAllByText('createGroup.missingPick')).toHaveLength(1);
+    // Still on step 1.
+    expect(container.querySelector('.create-step.active .create-step-dot').textContent).toBe('1');
+    // Typing the name takes its mark away at once.
+    fireEvent.change(container.querySelector('input[name="title"]'), { target: { value: 'Laufclub' } });
+    expect(container.querySelector('input[name="title"]')).not.toHaveClass('is-missing');
   });
 });

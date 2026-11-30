@@ -1952,6 +1952,8 @@
   "createGroup": {
     "title": "Crear un plan",
     "stepFmt": "{{current}}/3",
+    "missingFill": "Rellena este campo",
+    "missingPick": "Elige una opción",
     "stepsTitles": [
       "Detalles",
       "Cuándo y dónde",
@@ -2041,6 +2043,11 @@
       "reviewHint": "Revisamos los clubes: el tuyo estará activo en 24 horas."
     },
     "stepFmt": "{{current}}/3",
+    "stepsTitles": [
+      "Detalles",
+      "Ajustes",
+      "Vista previa"
+    ],
     "next": "Continuar",
     "submit": "Fundar club",
     "submitting": "Creando...",

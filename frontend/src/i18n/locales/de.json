@@ -1952,6 +1952,8 @@
   "createGroup": {
     "title": "Treffen erstellen",
     "stepFmt": "{{current}}/3",
+    "missingFill": "Bitte ausfüllen",
+    "missingPick": "Bitte auswählen",
     "stepsTitles": [
       "Details",
       "Wann & Wo",
@@ -2041,6 +2043,11 @@
       "reviewHint": "Clubs werden von uns geprüft und sind innerhalb von 24 Stunden live."
     },
     "stepFmt": "{{current}}/3",
+    "stepsTitles": [
+      "Details",
+      "Einstellungen",
+      "Vorschau"
+    ],
     "next": "Weiter",
     "submit": "Club gründen",
     "submitting": "Erstelle...",

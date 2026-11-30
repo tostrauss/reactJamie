@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { groups, map as mapApi, api as axiosInstance } from '../utils/api';
@@ -8,6 +8,7 @@ import { CATEGORY_HIERARCHY } from '../utils/categories';
 import { loadGoogleMaps, onGoogleMapsReady, createPlacesAutocomplete } from '../utils/googleMaps';
 import { ALLOWED_COUNTRIES } from '../utils/regions';
 import { ImageCropModal } from '../components/ImageCropModal';
+import { CreateStepsHeader } from '../components/CreateStepsHeader';
 import '../styles/create.css';
 
 const LEVELS = [
@@ -293,6 +294,26 @@ export const CreateGroup = () => {
     }
   };
 
+  // „Weiter“ on an incomplete step marks what is missing instead of doing
+  // nothing behind a grey button (test video 30.11.2026). The marks belong to
+  // the step they were asked on and go as soon as a field is filled.
+  const [missingStep, setMissingStep] = useState(0);
+  const missingOf = (s) => (s === 1
+    ? { name: !formData.name.trim(), categories: formData.categories.length === 0 }
+    : s === 2 ? { date: !formData.date, location: !formData.location.trim() } : {});
+  const missing = missingStep === step ? missingOf(step) : {};
+  const handleWeiter = () => {
+    if (!canProceed()) {
+      setMissingStep(step);
+      // The first marked field into view — on a phone it may be off screen.
+      requestAnimationFrame(() => {
+        document.querySelector('.create-content .is-missing')?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      });
+      return;
+    }
+    handleNext();
+  };
+
   const dateError = step === 2 && formData.date && !isValidCalendarDate()
     ? t('createGroup.step2.dateInvalid')
     : step === 2 && formData.date && !isDateInFuture()
@@ -313,42 +334,15 @@ export const CreateGroup = () => {
         <DailyLimitModal variant="create" onClose={() => setShowDailyLimit(false)} />
       )}
 
-      {/* Header */}
-      <div className="create-header">
-        <button className="create-back-btn" onClick={() => step > 1 ? setStep(step - 1) : navigate(-1)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M19 12H5M12 19l-7-7 7-7"/>
-          </svg>
-        </button>
-        <div className="create-header-center">
-          <h1 className="create-title">{t('createGroup.title')}</h1>
-          <p className="create-subtitle">{stepLabels[step - 1]}</p>
-        </div>
-        <div className="create-step-badge">{t('createGroup.stepFmt', { current: step })}</div>
-      </div>
-
-      {/* Progress Steps */}
-      <div className="create-steps">
-        {stepLabels.map((label, i) => (
-          <React.Fragment key={i}>
-            <div className={`create-step ${i + 1 < step ? 'done' : ''} ${i + 1 === step ? 'active' : ''}`}>
-              <div className="create-step-dot">
-                {i + 1 < step ? (
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
-                ) : (
-                  <span>{i + 1}</span>
-                )}
-              </div>
-              <span className="create-step-label">{label}</span>
-            </div>
-            {i < stepLabels.length - 1 && (
-              <div className={`create-step-line ${i + 1 < step ? 'done' : ''}`} />
-            )}
-          </React.Fragment>
-        ))}
-      </div>
+      {/* Header with the step row — the same component as „Community/Club
+          gründen“ (test video 30.11.2026). */}
+      <CreateStepsHeader
+        title={t('createGroup.title')}
+        steps={stepLabels}
+        step={step}
+        badge={t('createGroup.stepFmt', { current: step })}
+        onBack={() => (step > 1 ? setStep(step - 1) : navigate(-1))}
+      />
 
       {error && <div className="error-message">{error}</div>}
 
@@ -368,15 +362,18 @@ export const CreateGroup = () => {
               value={formData.name}
               onChange={handleInputChange}
               placeholder={t('createGroup.step1.titlePlaceholder')}
-              className="input"
+              className={`input${missing.name ? ' is-missing' : ''}`}
+              aria-invalid={missing.name || undefined}
               maxLength={15}
             />
+            {missing.name && <p className="form-missing">{t('createGroup.missingFill')}</p>}
           </div>
 
-          <div className="form-section">
+          <div className={`form-section${missing.categories ? ' is-missing' : ''}`}>
             <label className="form-label">
               <span className="form-label-icon">🏷️</span> {t('createGroup.step1.categoryLabel')}
             </label>
+            {missing.categories && <p className="form-missing form-missing--top">{t('createGroup.missingPick')}</p>}
             <div className="main-category-grid">
               {CATEGORY_HIERARCHY.map(cat => (
                 <button
@@ -507,12 +504,14 @@ export const CreateGroup = () => {
                 from the map), `max` caps it at +2 years. */}
             <input
               type="date"
-              className="input create-date-input"
+              className={`input create-date-input${missing.date ? ' is-missing' : ''}`}
+              aria-invalid={missing.date || undefined}
               value={formData.date}
               min={todayStr}
               max={maxDateStr}
               onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
             />
+            {missing.date && <p className="form-missing">{t('createGroup.missingPick')}</p>}
           </div>
 
           {/* Time picker removed (2026-06-09): exact times are coordinated in
@@ -531,9 +530,11 @@ export const CreateGroup = () => {
               value={formData.location}
               onChange={handleInputChange}
               placeholder={t('createGroup.step2.locationPlaceholder')}
-              className="input"
+              className={`input${missing.location ? ' is-missing' : ''}`}
+              aria-invalid={missing.location || undefined}
               autoComplete="off"
             />
+            {missing.location && <p className="form-missing">{t('createGroup.missingFill')}</p>}
             {locationError
               ? <p className="error-message" style={{ marginTop: 8 }}>{locationError}</p>
               : <p className="form-hint">{t('createGroup.step2.locationOnlyATHint')}</p>}
@@ -678,10 +679,14 @@ export const CreateGroup = () => {
       {/* Footer */}
       <div className="create-footer">
         {step < 3 ? (
+          // Looks unfinished while the step is incomplete, but answers a tap:
+          // it marks what is missing (handleWeiter). Only the location check
+          // in flight really disables it.
           <button
-            className="btn btn-primary btn-block"
-            onClick={handleNext}
-            disabled={!canProceed() || locationChecking}
+            className={`btn btn-primary btn-block${canProceed() ? '' : ' is-incomplete'}`}
+            onClick={handleWeiter}
+            aria-disabled={!canProceed() || undefined}
+            disabled={locationChecking}
           >
             {locationChecking ? t('createGroup.step2.locationChecking') : t('createGroup.next')}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">

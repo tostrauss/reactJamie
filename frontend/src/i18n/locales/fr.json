@@ -1952,6 +1952,8 @@
   "createGroup": {
     "title": "Créer une sortie",
     "stepFmt": "{{current}}/3",
+    "missingFill": "À remplir",
+    "missingPick": "À choisir",
     "stepsTitles": [
       "Détails",
       "Quand & où",
@@ -2041,6 +2043,11 @@
       "reviewHint": "Nous vérifions les clubs : le tien sera en ligne sous 24 heures."
     },
     "stepFmt": "{{current}}/3",
+    "stepsTitles": [
+      "Détails",
+      "Paramètres",
+      "Aperçu"
+    ],
     "next": "Continuer",
     "submit": "Fonder le club",
     "submitting": "Création...",
