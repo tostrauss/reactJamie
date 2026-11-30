@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { UserName } from './UserName';
 import { DailyLimitModal } from './DailyLimitModal';
 import { thumbUrl } from '../utils/images';
+import { refreshPendingFriends } from '../utils/friendRequests';
 
 // People search of Explore's Friends tab (Tina, 22.10.2026): a name gives
 // avatar, name, a line of bio and the friendship button right in the row —
@@ -25,8 +26,10 @@ import { thumbUrl } from '../utils/images';
  * is the caller's (id, status) updater for whichever list the row lives in.
  * A DAILY_FRIEND_LIMIT refusal (5 per day, free) opens the „Tageslimit
  * erreicht" sheet first — never the Pro sheet directly.
+ * `onRequested` runs once a request really went out (the Friends page keeps
+ * its „Gesendet“ list by it).
  */
-export function useFriendActions({ onAccepted } = {}) {
+export function useFriendActions({ onAccepted, onRequested } = {}) {
   const { t } = useTranslation();
   const toast = useToast();
   const [busyId, setBusyId] = useState(null);
@@ -39,6 +42,7 @@ export function useFriendActions({ onAccepted } = {}) {
     setStatus(u.id, 'pending_out');
     try {
       await friendsApi.sendRequest(u.id);
+      onRequested?.();
     } catch (err) {
       const data = err?.response?.data;
       if (data?.code === 'DAILY_FRIEND_LIMIT') {
@@ -52,7 +56,7 @@ export function useFriendActions({ onAccepted } = {}) {
     } finally {
       setBusyId(null);
     }
-  }, [t, toast]);
+  }, [t, toast, onRequested]);
 
   const accept = useCallback(async (u, setStatus) => {
     setBusyId(u.id);
@@ -60,6 +64,9 @@ export function useFriendActions({ onAccepted } = {}) {
       await friendsApi.respondRequest(u.friendship_id, 'accept');
       setStatus(u.id, 'accepted');
       toast.success(t('explore.friends.accepted'));
+      // One request fewer is open — the footer bar's dot and the „Anfragen“
+      // block read the same list (utils/friendRequests.js).
+      refreshPendingFriends();
       onAccepted?.();
     } catch {
       toast.error(t('explore.friends.acceptError'));
@@ -136,10 +143,10 @@ export function PersonRow({ person, sub, action }) {
 export const statusSetter = (setList) => (id, friend_status) =>
   setList(prev => prev.map(u => (u.id === id ? { ...u, friend_status } : u)));
 
-export const FriendSearch = ({ onAccepted, children, autoFocus = false }) => {
+export const FriendSearch = ({ onAccepted, onRequested, children, autoFocus = false }) => {
   const { t } = useTranslation();
   const { user: currentUser } = useContext(AuthContext) || {};
-  const { statusButton, limitModal } = useFriendActions({ onAccepted });
+  const { statusButton, limitModal } = useFriendActions({ onAccepted, onRequested });
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -148,7 +155,7 @@ export const FriendSearch = ({ onAccepted, children, autoFocus = false }) => {
   const debounceRef = useRef(null);
   const abortRef = useRef(null);
 
-  // Debounced search — the pattern of pages/Friends.jsx: 300ms, the stale
+  // Debounced search: 300ms, the stale
   // request is aborted, and only the still-current request may clear the
   // spinner. The spinner starts with the keystroke, so the debounce never
   // flashes "Keine Treffer".

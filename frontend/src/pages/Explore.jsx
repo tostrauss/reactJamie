@@ -9,6 +9,7 @@ import { JamieWordmark } from '../components/JamieWordmark';
 import { PhotoLightbox } from '../components/PhotoLightbox';
 import { FriendsTab } from '../components/FriendsTab';
 import useOnPullRefresh from '../hooks/useOnPullRefresh';
+import { usePendingFriendCount } from '../utils/friendRequests';
 import {
   getCategoryIcon, MAX_MEMORY_BYTES, withAddedPhoto, withoutPhoto, photoErrorText,
 } from '../utils/memories';
@@ -265,6 +266,7 @@ export const Explore = () => {
     // „Alle ansehen“ of the Friends tab (?view=all) is that tab's own view —
     // a tap on a tab always starts at the tab's first page.
     sp.delete('view');
+    sp.delete('show');
     if (next === TABS.memories) sp.delete('tab');
     else sp.set('tab', next);
     return sp;
@@ -272,6 +274,10 @@ export const Explore = () => {
 
   // The moment cron's push opens /explore?share=1 — its target is „Warst du
   // dabei..“. Old bundles read only ?tab and keep their own upload card.
+  // Open friend requests: the footer bar's dot leads to this page, the dot
+  // on „Friends“ says which of the two tabs it means (UI-Paket 30.11.2026).
+  const friendRequestCount = usePendingFriendCount();
+
   const toShare = searchParams.get('share') === '1';
   useEffect(() => {
     if (toShare) navigate('/explore/share', { replace: true });
@@ -478,6 +484,9 @@ export const Explore = () => {
               onClick={() => setTab(TABS.friends)}
             >
               {t('explore.tabs.friends')}
+              {friendRequestCount > 0 && (
+                <span className="ef-tab-dot" data-testid="friends-tab-dot" role="img" aria-label={t('explore.friends.requestsTitle')} />
+              )}
             </button>
           </div>
         </div>

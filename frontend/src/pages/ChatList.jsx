@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext';
 import { RequestCard } from '../components/RequestCard';
 import { ChatAvatar } from '../components/ChatAvatar';
 import { ensureGroupFaces, needsGroupFaces, useGroupFaces } from '../utils/groupPreviews';
+import { setPendingFriends, removePendingFriend } from '../utils/friendRequests';
 import useOnPullRefresh from '../hooks/useOnPullRefresh';
 import { proUpsellAllowed } from '../utils/platform';
 import { usePaymentsConfig } from '../utils/paymentsConfig';
@@ -232,6 +233,9 @@ export const ChatList = () => {
     try {
       const res = await friendsApi.getPending();
       setFriendRequests(res.data || []);
+      // The same list feeds the footer bar's dot and the „Anfragen“ block of
+      // the Friends page (utils/friendRequests.js) — one state for all three.
+      setPendingFriends(res.data || []);
     } catch {
       // Same as above — the deck keeps what it has.
     }
@@ -421,6 +425,7 @@ export const ChatList = () => {
     try {
       await respond(r, 'accept');
       markProcessed(reqKey(r));
+      if (isFriend(r)) removePendingFriend(r.id);
       if (!isFriend(r)) decrementChatChip(r.group_id);
       resetDrag();
       // A join toast names the group or event (Ziel 4, 16.11.2026) — with
@@ -464,6 +469,7 @@ export const ChatList = () => {
     try {
       const res = await respond(r, 'reject');
       markProcessed(reqKey(r));
+      if (isFriend(r)) removePendingFriend(r.id);
       if (!isFriend(r)) decrementChatChip(r.group_id);
       resetDrag();
       // attempts_left 0: that was the asker's second rejection, so they can
@@ -636,7 +642,7 @@ export const ChatList = () => {
     }
     if (filter === 'gruppen')   return { icon: '💬', text: t('chat.list.empty.noGroupChats'), cta: t('chat.list.empty.joinGroupHint'), to: '/home' };
     if (filter === 'clubs')     return { icon: '🏆', text: t('chat.list.empty.noClubChats'), cta: t('chat.list.empty.discoverClubsHint'), to: '/home' };
-    if (filter === 'freunde')   return { icon: '💬', text: t('chat.list.empty.noChats'), cta: t('chat.list.empty.toFriends'), to: '/friends' };
+    if (filter === 'freunde')   return { icon: '💬', text: t('chat.list.empty.noChats'), cta: t('chat.list.empty.toFriends'), to: '/explore?tab=friends' };
     if (filter === 'ungelesen') return { icon: '🎉', text: t('chat.list.empty.noUnread'), cta: null };
     return { icon: '💬', text: t('chat.list.empty.noChatsAll'), cta: t('chat.list.empty.joinGroupHint'), to: '/home' };
   };

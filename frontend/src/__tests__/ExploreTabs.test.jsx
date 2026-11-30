@@ -26,11 +26,12 @@ vi.mock('../utils/api', () => ({
   users: { search: vi.fn() },
   friends: {
     getAll: vi.fn(), getSuggestions: vi.fn(), sendRequest: vi.fn(), respondRequest: vi.fn(),
-    getPending: vi.fn(), getGoing: vi.fn(), getPeople: vi.fn(),
+    getPending: vi.fn(), getSent: vi.fn(async () => ({ data: [] })), getGoing: vi.fn(), getPeople: vi.fn(),
   },
   upload: { image: vi.fn() },
 }));
 const { groups, users, friends } = await import('../utils/api');
+const { resetPendingFriends, setPendingFriends } = await import('../utils/friendRequests');
 const { Explore } = await import('../pages/Explore');
 
 const card = (over = {}) => ({
@@ -74,6 +75,7 @@ const typeSearch = async (value) => {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(groups.getMyLikes).mockResolvedValue({ data: [] });
+  resetPendingFriends();
 });
 
 describe('Explore — Memories | Friends', () => {
@@ -86,6 +88,21 @@ describe('Explore — Memories | Friends', () => {
     expect(screen.getByText('Wandern am Kahlenberg').className).toBe('ef-event-title');
     // Lazy: nobody pays for the friends lists until they open the tab.
     expect(friends.getAll).not.toHaveBeenCalled();
+  });
+
+  // UI-Paket 30.11.2026: the footer bar's dot leads to this page — the dot on
+  // „Friends“ says which tab it means. It reads the app-wide list and loads
+  // nothing itself.
+  it('open friend requests put a dot on the Friends tab — none without', async () => {
+    await renderAt('/explore');
+    expect(screen.queryByTestId('friends-tab-dot')).toBeNull();
+    act(() => setPendingFriends([{ id: 1 }]));
+    const dot = screen.getByTestId('friends-tab-dot');
+    expect(screen.getByRole('tab', { name: /^Friends/ }).contains(dot)).toBe(true);
+    expect(dot.getAttribute('aria-label')).toBe('Anfragen');
+    expect(friends.getPending).not.toHaveBeenCalled();
+    act(() => setPendingFriends([]));
+    expect(screen.queryByTestId('friends-tab-dot')).toBeNull();
   });
 
   it('an old ?tab=deals link falls back to Memories', async () => {

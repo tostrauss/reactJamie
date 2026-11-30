@@ -14,6 +14,7 @@ import { PhotoLightbox } from '../components/PhotoLightbox';
 import { ProfilePhotoCarousel } from '../components/ProfilePhotoCarousel';
 import { PinnwandMasonry } from '../components/PinnwandMasonry';
 import { HallOfFameGrid } from '../components/HallOfFameGrid';
+import { removePendingFriend } from '../utils/friendRequests';
 import '../styles/home.css'; // .home-spinner (Hall-of-Fame loading state)
 import '../styles/user-profile.css';
 
@@ -154,7 +155,7 @@ export const UserProfile = () => {
   const handleAcceptRequest = async () => {
     if (!friendshipId) return;
     setActionLoading(true);
-    try { await friends.respondRequest(friendshipId, 'accept'); setFriendshipStatus('accepted'); }
+    try { await friends.respondRequest(friendshipId, 'accept'); removePendingFriend(friendshipId); setFriendshipStatus('accepted'); }
     catch { toast.error(t('userProfile.toast.acceptError')); }
     finally { setActionLoading(false); }
   };
@@ -162,7 +163,7 @@ export const UserProfile = () => {
   const handleRejectRequest = async () => {
     if (!friendshipId) return;
     setActionLoading(true);
-    try { await friends.respondRequest(friendshipId, 'reject'); setFriendshipStatus('none'); setFriendshipId(null); }
+    try { await friends.respondRequest(friendshipId, 'reject'); removePendingFriend(friendshipId); setFriendshipStatus('none'); setFriendshipId(null); }
     catch { toast.error(t('userProfile.toast.rejectError')); }
     finally { setActionLoading(false); }
   };

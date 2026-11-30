@@ -5,6 +5,7 @@ import { AuthContext } from '../context/AuthContext';
 import { SocketContext } from '../context/SocketContext';
 import StatusBarScrim from './StatusBarScrim';
 import AvatarGateModal from './AvatarGateModal';
+import { refreshPendingFriends, usePendingFriendCount } from '../utils/friendRequests';
 
 // The bottom bar: a floating glass capsule over the page (UI-Paket
 // 30.11.2026). Geometry and the clearance model live in global.css
@@ -115,7 +116,7 @@ const CreateModal = ({ isOpen, onClose }) => {
 
               {/* „Freunde finden" left this sheet 07.11.2026 (Tina: „Beim +
                   nur 3 Spalten"): finding people lives in Explore → Friends
-                  now; /friends stays routed for deep links. */}
+                  now; /friends stays routed as a redirect there. */}
             </div>
 
             <button className="modal-close-btn" onClick={onClose}>
@@ -314,10 +315,28 @@ const Navigation = () => {
     };
   }, [socket, location.pathname]);
 
+  // Open incoming friend requests → a coral dot on tab 2 (UI-Paket
+  // 30.11.2026). Their own small request (utils/friendRequests.js), asked at
+  // the start and on the server's ping — never per tab change, and never part
+  // of refreshUnread above, so the chats' counter is as fast as before.
+  // Answering a request updates the same store from the page that did it.
+  const friendRequestCount = usePendingFriendCount();
+  const canHaveFriends = !!user && !user.isGuest;
+  useEffect(() => {
+    if (canHaveFriends) refreshPendingFriends();
+  }, [canHaveFriends, user?.id]);
+  useEffect(() => {
+    if (!socket || !canHaveFriends) return undefined;
+    const onFriendRequests = () => refreshPendingFriends();
+    socket.on('friend_request_update', onFriendRequests);
+    return () => socket.off('friend_request_update', onFriendRequests);
+  }, [socket, canHaveFriends]);
+
   if (!shown) return null;
 
   const activeSlot = activeTabSlot(location.pathname);
   const hasUnread = unreadCount > 0;
+  const hasFriendRequests = friendRequestCount > 0;
 
   // Props shared by the four tab links. On the tab's own root page a tap
   // scrolls to the top; from a detail page it navigates back to the root.
@@ -351,8 +370,11 @@ const Navigation = () => {
             <span className="nav-icon"><HomeIcon /></span>
           </Link>
 
-          <Link {...tab(1, '/explore', t('app.nav.explore'))}>
-            <span className="nav-icon"><ExploreIcon /></span>
+          <Link {...tab(1, '/explore', hasFriendRequests ? t('app.nav.exploreRequests') : t('app.nav.explore'))}>
+            <span className="nav-icon">
+              <ExploreIcon />
+              {hasFriendRequests && <span className="nav-dot" data-testid="nav-requests-dot" aria-hidden="true" />}
+            </span>
           </Link>
 
           <button

@@ -13,9 +13,11 @@ import { SocketContext } from '../context/SocketContext';
 vi.mock('../utils/api', () => ({
   directMessages: { getConversations: vi.fn() },
   groups: { getJoined: vi.fn() },
+  friends: { getPending: vi.fn() },
 }));
 
-const { directMessages, groups } = await import('../utils/api');
+const { directMessages, groups, friends } = await import('../utils/api');
+const { resetPendingFriends, removePendingFriend } = await import('../utils/friendRequests');
 const { default: Navigation, activeTabSlot } = await import('../components/Navigation');
 
 const USER = { id: 7, name: 'Mia', avatar_url: null };
@@ -40,7 +42,7 @@ function setup(path = '/home', { user = USER, socket = null, goTo } = {}) {
 
 const tabs = () => ({
   home: screen.getByRole('link', { name: 'Home' }),
-  explore: screen.getByRole('link', { name: 'Entdecken' }),
+  explore: screen.getByRole('link', { name: /^Entdecken/ }),
   chats: screen.getByRole('link', { name: /^Chats/ }),
   profile: screen.getByRole('link', { name: 'Profil' }),
 });
@@ -51,6 +53,8 @@ const activeNames = () => Object.entries(tabs())
 beforeEach(() => {
   vi.mocked(directMessages.getConversations).mockReset().mockResolvedValue({ data: [] });
   vi.mocked(groups.getJoined).mockReset().mockResolvedValue({ data: [] });
+  vi.mocked(friends.getPending).mockReset().mockResolvedValue({ data: [] });
+  resetPendingFriends();
 });
 afterEach(() => {
   document.documentElement.removeAttribute('data-nav');
@@ -173,6 +177,79 @@ describe('Navigation — unread chats', () => {
     vi.mocked(directMessages.getConversations).mockResolvedValue({ data: [{ unread_count: 1 }] });
     act(() => { window.dispatchEvent(new Event('jamie:unread-resync')); });
     expect(await screen.findByTestId('nav-unread-dot')).toBeTruthy();
+  });
+});
+
+// UI-Paket 30.11.2026: a coral dot on tab 2 while incoming friend requests
+// are open. Its own request — the chats' counter path is not touched.
+describe('Navigation — open friend requests', () => {
+  it('shows no dot on tab 2 while nothing is open', async () => {
+    setup('/home');
+    await waitFor(() => expect(friends.getPending).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+    expect(screen.queryByTestId('nav-requests-dot')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Entdecken' })).toBeTruthy();
+  });
+
+  it('shows the dot inside the icon of tab 2 and says so in the tab name', async () => {
+    vi.mocked(friends.getPending).mockResolvedValue({ data: [{ id: 4 }, { id: 5 }] });
+    setup('/home');
+    const dot = await screen.findByTestId('nav-requests-dot');
+    expect(dot.className).toBe('nav-dot');
+    expect(dot.parentElement.className).toBe('nav-icon');
+    expect(dot.textContent).toBe('');
+    const tab = screen.getByRole('link', { name: 'Entdecken, offene Freundschaftsanfragen' });
+    expect(tab.contains(dot)).toBe(true);
+    expect(tab.getAttribute('href')).toBe('/explore');
+    // The chats' dot is its own.
+    expect(screen.queryByTestId('nav-unread-dot')).toBeNull();
+  });
+
+  it('asks once at the start — not per tab change, and not inside the chats counter', async () => {
+    setup('/home', { goTo: '/profile' });
+    await waitFor(() => expect(friends.getPending).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByText('go'));
+    await act(async () => {});
+    expect(friends.getPending).toHaveBeenCalledTimes(1);
+    // The unread counter still makes exactly its two calls.
+    expect(directMessages.getConversations).toHaveBeenCalledTimes(1);
+    expect(groups.getJoined).toHaveBeenCalledTimes(1);
+  });
+
+  it('the server\'s friend_request_update refreshes it', async () => {
+    const handlers = {};
+    const socket = { on: (e, fn) => { handlers[e] = fn; }, off: vi.fn() };
+    setup('/home', { socket });
+    await waitFor(() => expect(friends.getPending).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId('nav-requests-dot')).toBeNull();
+    vi.mocked(friends.getPending).mockResolvedValue({ data: [{ id: 4 }] });
+    act(() => handlers.friend_request_update({ action: 'received' }));
+    expect(await screen.findByTestId('nav-requests-dot')).toBeTruthy();
+    expect(friends.getPending).toHaveBeenCalledTimes(2);
+  });
+
+  it('goes out as soon as the last request is answered — without another request', async () => {
+    vi.mocked(friends.getPending).mockResolvedValue({ data: [{ id: 4 }] });
+    setup('/home');
+    await screen.findByTestId('nav-requests-dot');
+    act(() => removePendingFriend(4));
+    expect(screen.queryByTestId('nav-requests-dot')).toBeNull();
+    expect(friends.getPending).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failing request leaves the bar as it is, and a guest is not asked at all', async () => {
+    vi.mocked(friends.getPending).mockRejectedValue(new Error('down'));
+    const first = setup('/home');
+    await waitFor(() => expect(friends.getPending).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+    expect(screen.queryByTestId('nav-requests-dot')).toBeNull();
+    expect(tabs().chats).toBeTruthy();
+    first.unmount();
+
+    vi.mocked(friends.getPending).mockClear();
+    setup('/home', { user: { id: 0, name: 'Guest', isGuest: true } });
+    await act(async () => {});
+    expect(friends.getPending).not.toHaveBeenCalled();
   });
 });
 

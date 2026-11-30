@@ -9,21 +9,26 @@ import { viennaTodayUTC } from '../utils/recurrence';
 import { resetGroupFaces } from '../utils/groupPreviews';
 
 // Tina's „JAMIE: Neue Friends Seite“ (17.11.2026) — the Friends tab of
-// Explore, top to bottom: the ⊕ with a person-plus icon, the bar „👋 3 neue
-// Freundschaftsanfragen“, „Wo gehen deine Freunde hin? 🎉“ with „Mitkommen“,
-// „Deine Freunde“ (three random ones, „Alle ansehen“), „Leute, die du kennen
-// könntest“. Real German i18n — her wording is pinned letter by letter.
-const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn(), info: vi.fn() }));
+// Explore, top to bottom: the ⊕ with a person-plus icon, „Anfragen“ (UI-Paket
+// 30.11.2026 — the incoming requests, answered right there, and „Gesendet“;
+// before, a bar that only counted them), „Wo gehen deine Freunde hin? 🎉“
+// with „Mitkommen“, „Deine Freunde“ (three random ones, „Alle ansehen“),
+// „Leute, die du kennen könntest“. Real German i18n — her wording is pinned
+// letter by letter.
+const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn(), info: vi.fn(), showUndo: vi.fn() }));
 vi.mock('../context/ToastContext', () => ({ useToast: () => toast }));
 vi.mock('../utils/api', () => ({
   groups: { join: vi.fn(), getJoinedPreviews: vi.fn(async () => ({ data: {} })) },
   users: { search: vi.fn() },
   friends: {
     getAll: vi.fn(), getSuggestions: vi.fn(), sendRequest: vi.fn(), respondRequest: vi.fn(),
-    getPending: vi.fn(), getGoing: vi.fn(), getPeople: vi.fn(),
+    getPending: vi.fn(), getSent: vi.fn(), getGoing: vi.fn(), getPeople: vi.fn(), remove: vi.fn(),
   },
 }));
 const { groups, users, friends } = await import('../utils/api');
+const { SocketContext } = await import('../context/SocketContext');
+const { resetPendingFriends } = await import('../utils/friendRequests');
+const { REQUESTS_SHOWN } = await import('../components/FriendRequests');
 const { FriendsTab, FRIENDS_SHOWN } = await import('../components/FriendsTab');
 const { SHOW_FRIEND_AVATARS } = await import('../components/FriendsGoing');
 
@@ -47,6 +52,17 @@ const goingCard = (o = {}) => ({
   my_status: 'none', ...o,
 });
 const person = (o = {}) => ({ id: 31, name: 'Mara', age: 22, avatar_url: null, event_name: 'Kochabend', ...o });
+// GET /friends/requests/pending and …/sent rows.
+const req = (id, name, o = {}) => ({
+  id, requester_id: 100 + id, addressee_id: 9, status: 'pending', requester_name: name, requester_age: 24,
+  requester_avatar: null, requester_bio: null, requester_location: 'Wien',
+  created_at: '2026-11-20T08:00:00Z', updated_at: '2026-11-20T08:00:00Z', ...o,
+});
+const sentReq = (id, name, o = {}) => ({
+  id, requester_id: 9, addressee_id: 200 + id, status: 'pending', addressee_name: name, addressee_age: 26,
+  addressee_avatar: null, ...o,
+});
+const requestRow = (name) => within(document.getElementById('fh-requests')).getByText(name).closest('li');
 
 const Harness = () => {
   const loc = useLocation();
@@ -63,11 +79,14 @@ const where = () => screen.getByTestId('where').textContent;
 
 const renderHub = async ({
   path: at_ = '/explore?tab=friends', user = { id: 9, name: 'Ich', avatar_url: '/media/me.webp' },
-  friendList = FIVE, pending = [], going = [], people = { people: [], has_shared: true },
+  friendList = FIVE, pending = [], sent = [], going = [], people = { people: [], has_shared: true },
+  socket = null,
 } = {}) => {
   vi.mocked(friends.getAll).mockResolvedValue({ data: friendList });
   if (pending instanceof Error) vi.mocked(friends.getPending).mockRejectedValue(pending);
   else vi.mocked(friends.getPending).mockResolvedValue({ data: pending });
+  if (sent instanceof Error) vi.mocked(friends.getSent).mockRejectedValue(sent);
+  else vi.mocked(friends.getSent).mockResolvedValue({ data: sent });
   if (going instanceof Error) vi.mocked(friends.getGoing).mockRejectedValue(going);
   else vi.mocked(friends.getGoing).mockResolvedValue({ data: going });
   if (people instanceof Error) vi.mocked(friends.getPeople).mockRejectedValue(people);
@@ -75,15 +94,18 @@ const renderHub = async ({
   vi.mocked(friends.getSuggestions).mockResolvedValue({ data: [] });
   const view = render(
     <AuthContext.Provider value={{ user }}>
-      <MemoryRouter initialEntries={[at_]}>
-        <Routes>
-          <Route path="/explore" element={<><FriendsTab /><Harness /></>} />
-          <Route path="/group/:id" element={<><p>GROUP PAGE</p><Harness /></>} />
-          <Route path="/user/:id" element={<><p>PROFILE</p><Harness /></>} />
-          <Route path="/chats" element={<><p>CHATS</p><Harness /></>} />
-          <Route path="/chat/:id" element={<><p>CHAT</p><Harness /></>} />
-        </Routes>
-      </MemoryRouter>
+      <SocketContext.Provider value={{ socket, isConnected: !!socket }}>
+        <MemoryRouter initialEntries={[at_]}>
+          <Routes>
+            <Route path="/explore" element={<><FriendsTab /><Harness /></>} />
+            <Route path="/group/:id" element={<><p>GROUP PAGE</p><Harness /></>} />
+            <Route path="/user/:id" element={<><p>PROFILE</p><Harness /></>} />
+            <Route path="/chats" element={<><p>CHATS</p><Harness /></>} />
+            <Route path="/chat/:id" element={<><p>CHAT</p><Harness /></>} />
+            <Route path="/dm/:id" element={<><p>DM</p><Harness /></>} />
+          </Routes>
+        </MemoryRouter>
+      </SocketContext.Provider>
     </AuthContext.Provider>,
   );
   await act(async () => {});
@@ -95,12 +117,14 @@ const click = async (el) => { await act(async () => { fireEvent.click(el); }); }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // The incoming requests are one app-wide list (utils/friendRequests.js).
+  resetPendingFriends();
 });
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Friends page — heading and the requests bar', () => {
+describe('Friends page — heading', () => {
   it('the ⊕ button shows a person with a plus — no bare plus any more — and still opens „Friends hinzufügen“', async () => {
     await renderHub();
     const button = screen.getByRole('button', { name: 'Friends hinzufügen' });
@@ -113,25 +137,249 @@ describe('Friends page — heading and the requests bar', () => {
     expect(screen.getByRole('dialog', { name: 'Friends hinzufügen' })).toBeTruthy();
   });
 
-  it('the bar is there only with incoming requests, counts them, and leads to Chat → Anfragen → Freunde', async () => {
-    const first = await renderHub({ pending: [] });
-    expect(screen.queryByText(/Freundschaftsanfrage/)).toBeNull();
-    first.unmount();
+});
 
-    const one = await renderHub({ pending: [{ id: 1 }] });
-    expect(screen.getByRole('button', { name: '👋 1 neue Freundschaftsanfrage' })).toBeTruthy();
-    one.unmount();
-
-    await renderHub({ pending: [{ id: 1 }, { id: 2 }, { id: 3 }] });
-    await click(screen.getByRole('button', { name: '👋 3 neue Freundschaftsanfragen' }));
-    expect(screen.getByText('CHATS')).toBeTruthy();
-    expect(where()).toBe('/chats?tab=anfragen&kind=freunde');
+// UI-Paket 30.11.2026: the requests are answered on the Friends page itself.
+describe('Friends page — „Anfragen“', () => {
+  it('without incoming and without sent requests there is no block', async () => {
+    await renderHub({ pending: [], sent: [] });
+    expect(document.getElementById('fh-requests')).toBeNull();
+    expect(screen.queryByText('Anfragen')).toBeNull();
+    expect(screen.queryByText('Gesendet')).toBeNull();
   });
 
-  it('a failing requests call shows no bar and breaks nothing', async () => {
-    await renderHub({ pending: new Error('down') });
-    expect(screen.queryByText(/Freundschaftsanfrage/)).toBeNull();
+  it('a row: picture, name with the age, one line, „Annehmen“ and a decline button — and the old bar is gone', async () => {
+    await renderHub({ pending: [
+      req(1, 'Lena', { requester_bio: 'Kaffee und Berge', requester_avatar: '/media/lena.webp' }),
+      req(2, 'Jonas', { requester_age: 31 }),
+    ] });
+    const block = document.getElementById('fh-requests');
+    expect(within(block).getByRole('heading', { name: 'Anfragen' })).toBeTruthy();
+    expect(block.querySelector('.fh-req-count').textContent).toBe('2');
+    // Right under the search: the first thing of the page.
+    expect(document.querySelector('.fh').firstElementChild).toBe(block);
+
+    const lena = requestRow('Lena');
+    expect(lena.querySelector('.ef-friends-name sup').textContent).toBe('24');
+    expect(lena.querySelector('.ef-friends-av img').getAttribute('src')).toContain('lena.webp');
+    expect(lena.querySelector('.ef-friends-bio').textContent).toBe('Kaffee und Berge');
+    expect(within(lena).getByRole('button', { name: 'Annehmen' })).toBeTruthy();
+    expect(within(lena).getByRole('button', { name: 'Anfrage von Lena ablehnen' })).toBeTruthy();
+    // Without a bio the place stands there; without a picture the initial.
+    const jonas = requestRow('Jonas');
+    expect(jonas.querySelector('.ef-friends-bio').textContent).toBe('Wien');
+    expect(jonas.querySelector('.ef-friends-av').textContent).toBe('J');
+    expect(jonas.querySelector('.ef-friends-name sup').textContent).toBe('31');
+
+    expect(screen.queryByText(/neue Freundschaftsanfrage/)).toBeNull();
+    expect(document.querySelector('.fh-requests')).toBeNull();
+  });
+
+  it('a tap on the person opens the profile', async () => {
+    await renderHub({ pending: [req(1, 'Lena')] });
+    await click(screen.getByText('Lena'));
+    expect(where()).toBe('/user/101');
+    expect(friends.respondRequest).not.toHaveBeenCalled();
+  });
+
+  it('at most three rows — „Alle anzeigen“ opens the rest, „Weniger anzeigen“ folds them again', async () => {
+    expect(REQUESTS_SHOWN).toBe(3);
+    const five = ['Anna', 'Ben', 'Cleo', 'Dani', 'Emil'].map((n, i) => req(i + 1, n));
+    const few = await renderHub({ pending: five.slice(0, 3) });
+    expect(document.querySelectorAll('#fh-requests .ef-friends-row')).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: 'Alle anzeigen' })).toBeNull();
+    few.unmount();
+
+    await renderHub({ pending: five });
+    const names = () => [...document.querySelectorAll('#fh-requests .ef-friends-name')].map((n) => n.firstChild.textContent);
+    expect(names()).toEqual(['Anna', 'Ben', 'Cleo']);
+    // The number counts all of them.
+    expect(document.querySelector('.fh-req-count').textContent).toBe('5');
+    await click(screen.getByRole('button', { name: 'Alle anzeigen' }));
+    expect(names()).toEqual(['Anna', 'Ben', 'Cleo', 'Dani', 'Emil']);
+    await click(screen.getByRole('button', { name: 'Weniger anzeigen' }));
+    expect(names()).toEqual(['Anna', 'Ben', 'Cleo']);
+    expect(where()).toBe('/explore?tab=friends');
+  });
+
+  it('„Annehmen“: the friendship API, the row leaves, the friends list is read again', async () => {
+    vi.mocked(friends.respondRequest).mockResolvedValueOnce({ data: { status: 'accepted' } });
+    await renderHub({ pending: [req(1, 'Lena'), req(2, 'Jonas')] });
+    expect(friends.getAll).toHaveBeenCalledTimes(1);
+    vi.mocked(friends.getPending).mockResolvedValue({ data: [req(2, 'Jonas')] });
+    await click(within(requestRow('Lena')).getByRole('button', { name: 'Annehmen' }));
+
+    expect(friends.respondRequest).toHaveBeenCalledTimes(1);
+    expect(friends.respondRequest).toHaveBeenCalledWith(1, 'accept');
+    expect(within(document.getElementById('fh-requests')).queryByText('Lena')).toBeNull();
+    expect(requestRow('Jonas')).toBeTruthy();
+    expect(document.querySelector('.fh-req-count').textContent).toBe('1');
+    expect(toast.success).toHaveBeenCalledWith('Du und Lena seid jetzt befreundet!');
+    expect(friends.getAll).toHaveBeenCalledTimes(2);
+    expect(friends.getPeople).toHaveBeenCalledTimes(2);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('the last request answered: the block is gone', async () => {
+    vi.mocked(friends.respondRequest).mockResolvedValueOnce({ data: { status: 'accepted' } });
+    await renderHub({ pending: [req(1, 'Lena')] });
+    vi.mocked(friends.getPending).mockResolvedValue({ data: [] });
+    await click(screen.getByRole('button', { name: 'Annehmen' }));
+    expect(document.getElementById('fh-requests')).toBeNull();
+  });
+
+  it('declining can be taken back: reject, „Rückgängig“ → undo, and the row is there again', async () => {
+    vi.mocked(friends.respondRequest).mockResolvedValue({ data: {} });
+    await renderHub({ pending: [req(1, 'Lena')] });
+    await click(screen.getByRole('button', { name: 'Anfrage von Lena ablehnen' }));
+    expect(friends.respondRequest).toHaveBeenCalledWith(1, 'reject');
+    expect(document.getElementById('fh-requests')).toBeNull();
+    expect(toast.showUndo).toHaveBeenCalledWith('Freundschaftsanfrage von Lena abgelehnt', expect.any(Function), 'Rückgängig');
+    // Declining makes no friend: nothing else is loaded again.
+    expect(friends.getAll).toHaveBeenCalledTimes(1);
+
+    // The server restores the row with a fresh updated_at.
+    vi.mocked(friends.getPending).mockResolvedValue({ data: [req(1, 'Lena', { updated_at: '2026-11-30T09:00:00Z' })] });
+    await act(async () => { await toast.showUndo.mock.calls[0][1](); });
+    expect(friends.respondRequest).toHaveBeenLastCalledWith(1, 'undo');
+    await waitFor(() => expect(requestRow('Lena')).toBeTruthy());
+    expect(toast.success).toHaveBeenCalledWith('Wiederhergestellt');
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('an undo that fails says so and brings no row back', async () => {
+    vi.mocked(friends.respondRequest)
+      .mockResolvedValueOnce({ data: {} })
+      .mockRejectedValueOnce({ response: { status: 404, data: { error: 'Friend request not found' } } });
+    await renderHub({ pending: [req(1, 'Lena')] });
+    await click(screen.getByRole('button', { name: 'Anfrage von Lena ablehnen' }));
+    await act(async () => { await toast.showUndo.mock.calls[0][1](); });
+    expect(toast.error).toHaveBeenCalledWith('Fehler beim Ablehnen');
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(document.getElementById('fh-requests')).toBeNull();
+  });
+
+  it('404 — the request is no longer open: the row leaves quietly, no error, the list is read again', async () => {
+    for (const name of ['Annehmen', 'Anfrage von Lena ablehnen']) {
+      vi.clearAllMocks();
+      resetPendingFriends();
+      vi.mocked(friends.respondRequest).mockRejectedValueOnce({ response: { status: 404, data: { error: 'Friend request not found' } } });
+      const view = await renderHub({ pending: [req(1, 'Lena'), req(2, 'Jonas')] });
+      vi.mocked(friends.getPending).mockResolvedValue({ data: [req(2, 'Jonas')] });
+      await click(within(requestRow('Lena')).getByRole('button', { name }));
+      expect(within(document.getElementById('fh-requests')).queryByText('Lena')).toBeNull();
+      expect(requestRow('Jonas')).toBeTruthy();
+      expect(toast.error).not.toHaveBeenCalled();
+      expect(toast.success).not.toHaveBeenCalled();
+      expect(toast.showUndo).not.toHaveBeenCalled();
+      expect(friends.getPending).toHaveBeenCalledTimes(2);
+      view.unmount();
+    }
+  });
+
+  it('any other failure keeps the row and says what failed — never the English server text', async () => {
+    vi.mocked(friends.respondRequest)
+      .mockRejectedValueOnce({ response: { status: 500, data: { error: 'Internal' } } })
+      .mockRejectedValueOnce({ response: { status: 500, data: { error: 'Internal' } } });
+    await renderHub({ pending: [req(1, 'Lena')] });
+    await click(screen.getByRole('button', { name: 'Annehmen' }));
+    expect(toast.error).toHaveBeenLastCalledWith('Fehler beim Annehmen');
+    await click(screen.getByRole('button', { name: 'Anfrage von Lena ablehnen' }));
+    expect(toast.error).toHaveBeenLastCalledWith('Fehler beim Ablehnen');
+    expect(requestRow('Lena')).toBeTruthy();
+    expect(within(requestRow('Lena')).getByRole('button', { name: 'Annehmen' }).disabled).toBe(false);
+  });
+
+  it('a failing requests call shows no block and breaks nothing', async () => {
+    await renderHub({ pending: new Error('down'), sent: new Error('down') });
+    expect(document.getElementById('fh-requests')).toBeNull();
     expect(screen.getByText('Deine Freunde')).toBeTruthy();
+  });
+
+  it('live: the server\'s friend_request_update reads the requests and the friends again', async () => {
+    const handlers = {};
+    const socket = { on: vi.fn((e, fn) => { handlers[e] = fn; }), off: vi.fn() };
+    const view = await renderHub({ pending: [], socket });
+    expect(document.getElementById('fh-requests')).toBeNull();
+    vi.mocked(friends.getPending).mockResolvedValue({ data: [req(7, 'Mia')] });
+    await act(async () => { handlers.friend_request_update({ action: 'received' }); });
+    expect(requestRow('Mia')).toBeTruthy();
+    expect(friends.getPending).toHaveBeenCalledTimes(2);
+    expect(friends.getAll).toHaveBeenCalledTimes(2);
+    view.unmount();
+    expect(socket.off).toHaveBeenCalledWith('friend_request_update', handlers.friend_request_update);
+  });
+
+  it('?show=requests (from /friends?tab=pending) brings the block into view once and leaves the URL', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      await renderHub({ path: '/explore?tab=friends&show=requests', pending: [req(1, 'Lena')] });
+      expect(scroll).toHaveBeenCalledTimes(1);
+      expect(scroll.mock.instances[0]).toBe(document.getElementById('fh-requests'));
+      expect(where()).toBe('/explore?tab=friends');
+    } finally {
+      delete Element.prototype.scrollIntoView;
+    }
+  });
+
+  it('?show=requests without any request: nothing to scroll to, the URL is cleaned all the same', async () => {
+    await renderHub({ path: '/explore?tab=friends&show=requests' });
+    expect(where()).toBe('/explore?tab=friends');
+    expect(screen.getByText('Deine Freunde')).toBeTruthy();
+  });
+});
+
+describe('Friends page — „Gesendet“', () => {
+  const toggle = () => screen.getByRole('button', { name: /^Gesendet/ });
+
+  it('a folded row at the end of the block, with the number — the own open requests unfold, each „Ausstehend“', async () => {
+    await renderHub({ pending: [req(1, 'Lena')], sent: [sentReq(1, 'Oskar'), sentReq(2, 'Pia', { addressee_avatar: '/media/pia.webp' })] });
+    const block = document.getElementById('fh-requests');
+    expect(block.lastElementChild).toBe(toggle());
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(toggle().querySelector('.fh-sent-count').textContent).toBe('2');
+    expect(screen.queryByText('Oskar')).toBeNull();
+
+    await click(toggle());
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    const list = document.getElementById('fh-sent-list');
+    expect(toggle().getAttribute('aria-controls')).toBe('fh-sent-list');
+    expect(list.querySelectorAll('.ef-friends-row')).toHaveLength(2);
+    expect(within(list).getAllByText('Ausstehend')).toHaveLength(2);
+    expect(within(list).getByText('Oskar').closest('li').querySelector('sup').textContent).toBe('26');
+    expect(within(list).getByText('Pia').closest('li').querySelector('img').getAttribute('src')).toContain('pia.webp');
+    // Nothing to answer there.
+    expect(within(list).queryByRole('button', { name: 'Annehmen' })).toBeNull();
+
+    await click(within(list).getByText('Oskar'));
+    expect(where()).toBe('/user/201');
+  });
+
+  it('is there without anything incoming, too — then without the heading „Anfragen“', async () => {
+    await renderHub({ pending: [], sent: [sentReq(1, 'Oskar')] });
+    expect(toggle()).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Anfragen' })).toBeNull();
+    expect(document.querySelector('.fh-req-count')).toBeNull();
+    await click(toggle());
+    expect(screen.getByText('Oskar')).toBeTruthy();
+    await click(toggle());
+    expect(screen.queryByText('Oskar')).toBeNull();
+  });
+
+  it('nothing sent: no row', async () => {
+    await renderHub({ pending: [req(1, 'Lena')], sent: [] });
+    expect(screen.queryByRole('button', { name: /^Gesendet/ })).toBeNull();
+  });
+
+  it('a request sent from the page shows up there', async () => {
+    vi.mocked(friends.sendRequest).mockResolvedValueOnce({ data: { message: 'Friend request sent' } });
+    await renderHub({ people: { people: [person()], has_shared: true } });
+    expect(screen.queryByRole('button', { name: /^Gesendet/ })).toBeNull();
+    vi.mocked(friends.getSent).mockResolvedValue({ data: [sentReq(5, 'Mara')] });
+    await click(screen.getByRole('button', { name: 'Anfrage senden' }));
+    expect(friends.getSent).toHaveBeenCalledTimes(2);
+    expect(toggle().querySelector('.fh-sent-count').textContent).toBe('1');
   });
 });
 
@@ -357,7 +605,7 @@ describe('Friends page — „Deine Freunde“', () => {
 
   it('„Alle ansehen“ opens the whole list — the page as it was — and the arrow leads back', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    await renderHub({ going: [goingCard()], pending: [{ id: 1 }] });
+    await renderHub({ going: [goingCard()], pending: [req(1, 'Lena')], sent: [sentReq(1, 'Oskar')] });
     await click(screen.getByRole('button', { name: 'Alle ansehen' }));
     expect(where()).toBe('/explore?tab=friends&view=all');
     // Everybody, with the place under the name; none of the new sections.
@@ -366,7 +614,8 @@ describe('Friends page — „Deine Freunde“', () => {
     expect(screen.getAllByText('Wien')).toHaveLength(5);
     expect(screen.queryByText('Deine Freunde')).toBeNull();
     expect(screen.queryByText('Wo gehen deine Freunde hin? 🎉')).toBeNull();
-    expect(screen.queryByText(/neue Freundschaftsanfrage/)).toBeNull();
+    expect(document.getElementById('fh-requests')).toBeNull();
+    expect(screen.queryByText('Lena')).toBeNull();
     // Heading, ⊕ and search are the same.
     expect(screen.getByRole('heading', { name: 'Friends' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Friends hinzufügen' })).toBeTruthy();
@@ -427,6 +676,88 @@ describe('Friends page — „Deine Freunde“', () => {
     await renderHub({ friendList: FIVE.slice(0, 2) });
     expect(shownNames().sort()).toEqual(['Laura', 'Tim']);
     expect(screen.getByRole('button', { name: 'Alle ansehen' })).toBeTruthy();
+  });
+});
+
+// UI-Paket 30.11.2026: the old /friends page was the only place to remove a
+// friend from the list — every row of „Alle ansehen“ has a menu for it now.
+describe('Friends page — the menu of a row in „Alle ansehen“', () => {
+  const openMenu = async (name) => {
+    await renderHub({ path: '/explore?tab=friends&view=all' });
+    await click(screen.getByRole('button', { name: `Optionen für ${name}` }));
+    return screen.getByRole('dialog', { name });
+  };
+
+  it('every row has one; it offers „Nachricht senden“ and „Freund entfernen“', async () => {
+    const sheet = await openMenu('Nora');
+    expect(screen.getAllByRole('button', { name: /^Optionen für / })).toHaveLength(5);
+    expect(within(sheet).getByRole('button', { name: 'Nachricht senden' })).toBeTruthy();
+    expect(within(sheet).getByRole('button', { name: 'Freund entfernen' })).toBeTruthy();
+    // Opening the menu is not opening the profile.
+    expect(where()).toBe('/explore?tab=friends&view=all');
+    await click(within(sheet).getByRole('button', { name: 'Schließen' }));
+    expect(screen.queryByRole('dialog', { name: 'Nora' })).toBeNull();
+  });
+
+  it('the three random friends of the page itself have no menu', async () => {
+    await renderHub();
+    expect(screen.queryByRole('button', { name: /^Optionen für / })).toBeNull();
+  });
+
+  it('„Nachricht senden“ opens the chat with that friend', async () => {
+    const sheet = await openMenu('Nora');
+    await click(within(sheet).getByRole('button', { name: 'Nachricht senden' }));
+    expect(screen.getByText('DM')).toBeTruthy();
+    expect(where()).toBe('/dm/24');
+    expect(friends.remove).not.toHaveBeenCalled();
+  });
+
+  it('„Freund entfernen“ asks first — „Abbrechen“ removes nobody', async () => {
+    const sheet = await openMenu('Nora');
+    await click(within(sheet).getByRole('button', { name: 'Freund entfernen' }));
+    expect(within(sheet).getByText('Nora wirklich aus deinen Freunden entfernen?')).toBeTruthy();
+    expect(friends.remove).not.toHaveBeenCalled();
+    await click(within(sheet).getByRole('button', { name: 'Abbrechen' }));
+    expect(within(sheet).getByRole('button', { name: 'Freund entfernen' })).toBeTruthy();
+    expect(friends.remove).not.toHaveBeenCalled();
+    expect(document.querySelectorAll('.ef-friends-row')).toHaveLength(5);
+  });
+
+  it('confirmed: the friendship API, the row leaves the list, the sheet closes', async () => {
+    vi.mocked(friends.remove).mockResolvedValueOnce({ data: { message: 'Friend removed' } });
+    const sheet = await openMenu('Nora');
+    await click(within(sheet).getByRole('button', { name: 'Freund entfernen' }));
+    await click(within(sheet).getByRole('button', { name: 'Entfernen' }));
+    expect(friends.remove).toHaveBeenCalledTimes(1);
+    expect(friends.remove).toHaveBeenCalledWith(24);
+    expect(screen.queryByRole('dialog', { name: 'Nora' })).toBeNull();
+    expect(screen.queryByText('Nora')).toBeNull();
+    expect(document.querySelectorAll('.ef-friends-row')).toHaveLength(4);
+    expect(toast.success).toHaveBeenCalledWith('Freund entfernt');
+    // That person may be suggested again.
+    expect(friends.getPeople).toHaveBeenCalledTimes(2);
+    expect(where()).toBe('/explore?tab=friends&view=all');
+  });
+
+  it('already gone on the server (404): the row leaves all the same', async () => {
+    vi.mocked(friends.remove).mockRejectedValueOnce({ response: { status: 404, data: { error: 'Friendship not found' } } });
+    const sheet = await openMenu('Nora');
+    await click(within(sheet).getByRole('button', { name: 'Freund entfernen' }));
+    await click(within(sheet).getByRole('button', { name: 'Entfernen' }));
+    expect(document.querySelectorAll('.ef-friends-row')).toHaveLength(4);
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('a failure keeps the friend and the sheet, and says so', async () => {
+    vi.mocked(friends.remove).mockRejectedValueOnce({ response: { status: 500, data: { error: 'Interner Serverfehler' } } });
+    const sheet = await openMenu('Nora');
+    await click(within(sheet).getByRole('button', { name: 'Freund entfernen' }));
+    await click(within(sheet).getByRole('button', { name: 'Entfernen' }));
+    expect(toast.error).toHaveBeenCalledWith('Entfernen hat nicht geklappt. Bitte versuch es noch einmal.');
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Nora' })).toBeTruthy();
+    expect(within(sheet).getByRole('button', { name: 'Entfernen' }).disabled).toBe(false);
+    expect(document.querySelectorAll('.ef-friends-row')).toHaveLength(5);
   });
 });
 
@@ -507,25 +838,25 @@ describe('Friends page — „Leute, die du kennen könntest“', () => {
 });
 
 describe('Friends page — the sections and the search', () => {
-  it('the order on the page: bar, where friends go, your friends, people you may know', async () => {
+  it('the order on the page: requests, where friends go, your friends, people you may know', async () => {
     await renderHub({
-      pending: [{ id: 1 }], going: [goingCard()],
+      pending: [req(1, 'Lena')], sent: [sentReq(1, 'Oskar')], going: [goingCard()],
       people: { people: [person()], has_shared: true },
     });
     const hub = document.querySelector('.fh');
-    const order = [...hub.children].map((el) => (el.classList.contains('fh-requests')
-      ? 'bar' : el.querySelector('h3')?.textContent));
-    expect(order).toEqual(['bar', 'Wo gehen deine Freunde hin? 🎉', 'Deine Freunde', 'Leute, die du kennen könntest']);
+    const order = [...hub.children].map((el) => el.querySelector('h3')?.textContent);
+    expect(order).toEqual(['Anfragen', 'Wo gehen deine Freunde hin? 🎉', 'Deine Freunde', 'Leute, die du kennen könntest']);
     expect(friends.getGoing).toHaveBeenCalledTimes(1);
     expect(friends.getPeople).toHaveBeenCalledTimes(1);
     expect(friends.getPending).toHaveBeenCalledTimes(1);
+    expect(friends.getSent).toHaveBeenCalledTimes(1);
     // The ⊕ sheet's own list is not loaded for the page.
     expect(friends.getSuggestions).not.toHaveBeenCalled();
   });
 
   it('a search replaces the sections while it is open', async () => {
     vi.mocked(users.search).mockResolvedValue({ data: [{ id: 4, name: 'Lena', friend_status: 'none' }] });
-    await renderHub({ pending: [{ id: 1 }], going: [goingCard()] });
+    await renderHub({ pending: [req(1, 'Lena')], going: [goingCard()] });
     fireEvent.change(screen.getByPlaceholderText('Nach Namen suchen…'), { target: { value: 'Len' } });
     expect(document.querySelector('.fh')).toBeNull();
     fireEvent.change(screen.getByPlaceholderText('Nach Namen suchen…'), { target: { value: '' } });

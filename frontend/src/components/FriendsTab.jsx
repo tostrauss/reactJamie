@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useContext } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { friends as friendsApi } from '../utils/api';
@@ -8,15 +8,20 @@ import { FriendSearch, PersonRow, useFriendActions, statusSetter } from './Frien
 import { FriendsGoing } from './FriendsGoing';
 import { PeopleYouMayKnow } from './PeopleYouMayKnow';
 import { UserName } from './UserName';
+import { FriendRequests } from './FriendRequests';
+import { FriendMenuSheet } from './FriendMenuSheet';
+import { SocketContext } from '../context/SocketContext';
+import { loadPendingFriends, usePendingFriends } from '../utils/friendRequests';
 import '../styles/friends-hub.css';
 
 // Explore → Friends. Tina's „Neue Friends Seite“ (17.11.2026), top to bottom:
 //   1. heading „Friends“ with the coral button — now a person with a plus, so
 //      nobody takes it for the big plus of the bottom bar — and the name
 //      search, both as before;
-//   2. the bar „👋 3 neue Freundschaftsanfragen“, only while there are
-//      incoming requests; it leads to where they are answered (Chat →
-//      Anfragen → Freunde);
+//   2. „Anfragen“ (UI-Paket 30.11.2026, components/FriendRequests.jsx): the
+//      incoming requests, answered right here, and „Gesendet“ to unfold. In
+//      its place stood a bar that only counted them and led to Chat →
+//      Anfragen; they stay there as well, on the same list;
 //   3. „Wo gehen deine Freunde hin? 🎉“ (FriendsGoing);
 //   4. „Deine Freunde“: three random friends, drawn anew every time the page
 //      opens, and „Alle ansehen“;
@@ -25,7 +30,11 @@ import '../styles/friends-hub.css';
 // „Alle ansehen“ opens the whole friends list — the page as it was since
 // 07.11.2026. It is a real history entry (?view=all), so Android's back key
 // and the swipe back lead to the new page again; an arrow before the heading
-// does the same.
+// does the same. Each row has a menu there: „Nachricht senden“ and „Freund
+// entfernen“ (the old /friends page was the only place for the latter).
+//
+// ?show=requests (the redirect of /friends?tab=pending) scrolls „Anfragen“
+// into view once, then leaves the URL.
 //
 // The ⊕ sheet „Friends hinzufügen“ with „Von deinen letzten Events“ stays as
 // it was; its suggestions now load when it opens. The memories feed of
@@ -51,9 +60,9 @@ function SuggestionList({ people, setPeople, actions }) {
   );
 }
 
-function AddFriendsSheet({ suggestions, setSuggestions, onAccepted, onClose }) {
+function AddFriendsSheet({ suggestions, setSuggestions, onAccepted, onRequested, onClose }) {
   const { t } = useTranslation();
-  const actions = useFriendActions({ onAccepted });
+  const actions = useFriendActions({ onAccepted, onRequested });
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -68,7 +77,7 @@ function AddFriendsSheet({ suggestions, setSuggestions, onAccepted, onClose }) {
           <h2 className="afs-title">{t('explore.friends.addTitle')}</h2>
           <button type="button" className="afs-close" onClick={onClose} aria-label={t('explore.friends.close')}>✕</button>
         </div>
-        <FriendSearch onAccepted={onAccepted}>
+        <FriendSearch onAccepted={onAccepted} onRequested={onRequested}>
           <p className="afs-hint">{t('explore.friends.addHint')}</p>
           <div className="afs-divider" />
           {suggestions === null
@@ -118,8 +127,13 @@ export function FriendsTab({ reloadKey = 0 }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const showAll = searchParams.get('view') === 'all';
 
+  const { socket } = useContext(SocketContext) || {};
   const [friendList, setFriendList] = useState(null);
-  const [pendingCount, setPendingCount] = useState(0);
+  // Incoming requests: the app-wide list (utils/friendRequests.js) — the
+  // footer bar's dot and the chats' deck read the same one. null = unknown.
+  const pending = usePendingFriends();
+  const [sent, setSent] = useState([]);
+  const [menuFriend, setMenuFriend] = useState(null);
   const [going, setGoing] = useState(null);
   const [people, setPeople] = useState(null);         // { people, has_shared }
   const [suggestions, setSuggestions] = useState(null); // the ⊕ sheet's own list
@@ -129,11 +143,14 @@ export function FriendsTab({ reloadKey = 0 }) {
     const res = await friendsApi.getAll().catch(() => ({ data: [] }));
     setFriendList(Array.isArray(res.data) ? res.data : []);
   }, []);
-  // The number in the bar is the Anfragen deck's own list — one source, so the
-  // bar never announces a request the deck does not show.
-  const loadPending = useCallback(async () => {
-    const res = await friendsApi.getPending().catch(() => ({ data: [] }));
-    setPendingCount(Array.isArray(res.data) ? res.data.length : 0);
+  // A failed load keeps what was known — never a block that lies.
+  const loadPending = useCallback(() => loadPendingFriends().catch(() => {}), []);
+  // The own open requests, for „Gesendet“.
+  const loadSent = useCallback(async () => {
+    try {
+      const res = await friendsApi.getSent();
+      setSent(Array.isArray(res?.data) ? res.data : []);
+    } catch { /* keeps what it has */ }
   }, []);
   const loadGoing = useCallback(async () => {
     const res = await friendsApi.getGoing().catch(() => ({ data: [] }));
@@ -157,9 +174,20 @@ export function FriendsTab({ reloadKey = 0 }) {
   useEffect(() => {
     loadFriends();
     loadPending();
+    loadSent();
     loadGoing();
     loadPeople();
-  }, [loadFriends, loadPending, loadGoing, loadPeople, reloadKey]);
+  }, [loadFriends, loadPending, loadSent, loadGoing, loadPeople, reloadKey]);
+
+  // Live, like the chats' deck: the server pings once a request to us is
+  // stored and after one of ours was answered (here or on another device).
+  // The payload names no one — the lists are the truth.
+  useEffect(() => {
+    if (!socket) return undefined;
+    const onUpdate = () => { loadPending(); loadFriends(); };
+    socket.on('friend_request_update', onUpdate);
+    return () => socket.off('friend_request_update', onUpdate);
+  }, [socket, loadPending, loadFriends]);
 
   // The sheet's suggestions are its own; nobody pays for them before it opens.
   useEffect(() => {
@@ -175,7 +203,7 @@ export function FriendsTab({ reloadKey = 0 }) {
     loadPeople();
     if (sheetOpen) loadSuggestions();
   }, [loadFriends, loadPending, loadPeople, loadSuggestions, sheetOpen]);
-  const actions = useFriendActions({ onAccepted });
+  const actions = useFriendActions({ onAccepted, onRequested: loadSent });
   const openSheet = useCallback(() => setSheetOpen(true), []);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
 
@@ -201,6 +229,27 @@ export function FriendsTab({ reloadKey = 0 }) {
     }, { replace: true });
   };
 
+  // „Freund entfernen“: the row leaves, and that person may be suggested again.
+  const onRemoved = useCallback((friendId) => {
+    setFriendList((prev) => (prev || []).filter((f) => f.friend_id !== friendId));
+    loadPeople();
+  }, [loadPeople]);
+  const closeMenu = useCallback(() => setMenuFriend(null), []);
+
+  // /friends?tab=pending lands here with ?show=requests: bring „Anfragen“
+  // into view once the page stands, then drop the parameter.
+  const focusRequests = searchParams.get('show') === 'requests';
+  const ready = friendList !== null && pending !== null;
+  useEffect(() => {
+    if (!focusRequests || !ready) return;
+    document.getElementById('fh-requests')?.scrollIntoView?.({ block: 'start' });
+    setSearchParams((prev) => {
+      const sp = new URLSearchParams(prev);
+      sp.delete('show');
+      return sp;
+    }, { replace: true });
+  }, [focusRequests, ready, setSearchParams]);
+
   let body;
   if (friendList === null) {
     body = <div className="explore-loading"><div className="explore-spinner" /></div>;
@@ -213,6 +262,19 @@ export function FriendsTab({ reloadKey = 0 }) {
             key={f.friend_id}
             person={{ id: f.friend_id, name: f.name, age: f.age, avatar_url: f.avatar_url }}
             sub={f.location}
+            action={(
+              <button
+                type="button"
+                className="fh-row-menu"
+                onClick={() => setMenuFriend(f)}
+                aria-haspopup="dialog"
+                aria-label={t('explore.friends.rowMenu', { name: f.name })}
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" />
+                </svg>
+              </button>
+            )}
           />
         ))}
       </ul>
@@ -220,12 +282,7 @@ export function FriendsTab({ reloadKey = 0 }) {
   } else {
     body = (
       <div className="fh">
-        {pendingCount > 0 && (
-          <button type="button" className="fh-requests" onClick={() => navigate('/chats?tab=anfragen&kind=freunde')}>
-            <span className="fh-requests-text">{t('explore.friends.requestsBar', { count: pendingCount })}</span>
-            <Chevron />
-          </button>
-        )}
+        <FriendRequests pending={pending || []} sent={sent} onAccepted={onAccepted} />
 
         <FriendsGoing cards={going} setCards={setGoing} />
 
@@ -287,13 +344,15 @@ export function FriendsTab({ reloadKey = 0 }) {
           </svg>
         </button>
       </div>
-      <FriendSearch onAccepted={onAccepted}>{body}</FriendSearch>
+      <FriendSearch onAccepted={onAccepted} onRequested={loadSent}>{body}</FriendSearch>
       {actions.limitModal}
+      {menuFriend && <FriendMenuSheet friend={menuFriend} onClose={closeMenu} onRemoved={onRemoved} />}
       {sheetOpen && (
         <AddFriendsSheet
           suggestions={suggestions}
           setSuggestions={setSuggestions}
           onAccepted={onAccepted}
+          onRequested={loadSent}
           onClose={closeSheet}
         />
       )}

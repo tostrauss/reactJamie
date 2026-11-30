@@ -1,6 +1,7 @@
 import { createContext, useState, useCallback, useEffect, useRef } from 'react';
 import { auth, restoreSession, setMemToken, clearMemToken, clearApiCache, subscription as subscriptionApi } from '../utils/api';
 import { resetGroupFaces } from '../utils/groupPreviews';
+import { resetPendingFriends } from '../utils/friendRequests';
 // safeStorage, not raw localStorage: in storage-denied WebViews even reading
 // window.localStorage throws, and the unguarded setItem below broke LOGIN
 // for those users (Sentry JAMIE-REACT-J). Auth truth is the httpOnly cookie;
@@ -46,6 +47,8 @@ export const AuthProvider = ({ children }) => {
     clearApiCache();
     // …and the members' faces of its chats (utils/groupPreviews.js).
     resetGroupFaces();
+    // …and its open friend requests (utils/friendRequests.js).
+    resetPendingFriends();
   };
 
   const clearAuth = () => {
@@ -60,6 +63,7 @@ export const AuthProvider = ({ children }) => {
     // Logout → purge cached /api responses so the next account can't read them.
     clearApiCache();
     resetGroupFaces();
+    resetPendingFriends();
   };
 
   const login = useCallback(async (email, password) => {

@@ -1,6 +1,6 @@
 /* ── Explore → Friends: Tina's „Neue Friends Seite“ (17.11.2026) ─────────
    The sections under the heading and the search of components/FriendsTab:
-   the requests bar, „Wo gehen deine Freunde hin? 🎉“, „Deine Freunde“ and
+   „Anfragen“, „Wo gehen deine Freunde hin? 🎉“, „Deine Freunde“ and
    „Leute, die du kennen könntest“. Heading, search and the full list keep
    their rules in explore.css (.ef-friends-*).
 
@@ -36,38 +36,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 .fh-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
-/* „👋 3 neue Freundschaftsanfragen“ — the search field's own pill. */
-.fh-requests {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: calc(100% - 32px);
-  min-height: 38px;
-  margin: 8px 16px 0;
-  padding: 5px 12px 5px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-white);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-.fh-requests:active { background: rgba(255, 255, 255, 0.1); }
-.fh-requests-text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.fh-requests svg {
-  flex-shrink: 0;
-  color: rgba(255, 255, 255, 0.7);
-}
 
 /* A section: title (and „Alle ansehen“), then its content. */
 .fh-section {
@@ -402,3 +370,173 @@
   line-height: 1.45;
   color: var(--fh-lilac);
 }
+
+/* ── „Anfragen“ (UI-Paket 30.11.2026, components/FriendRequests.jsx) ──
+   Incoming friend requests right under the search, „Gesendet“ to unfold at
+   the end. The rows are the search's own (.ef-friends-row in explore.css). */
+.fh-req {
+  margin-top: 14px;
+  /* Reached by a link (/friends?tab=pending): clear of the sticky tab strip. */
+  scroll-margin-top: 64px;
+}
+.fh-req-head {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+}
+.fh-req-count {
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--accent-coral);
+  color: var(--text-white);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.fh-req-list { margin-top: 2px; }
+.fh-req-actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fh-req-decline,
+.fh-row-menu {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg-input);
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.fh-row-menu {
+  background: none;
+  color: var(--text-muted);
+}
+.fh-req-decline:active,
+.fh-row-menu:active { background: var(--bg-hover); }
+.fh-req-decline:disabled { opacity: 0.6; cursor: default; }
+.fh-req-decline:focus-visible,
+.fh-row-menu:focus-visible,
+.fh-sent-toggle:focus-visible,
+.fh-menu-item:focus-visible,
+.fh-menu-btn:focus-visible { outline: 2px solid var(--text-white); outline-offset: 2px; }
+.fh-req-more {
+  display: block;
+  margin: 2px 16px 0;
+}
+
+/* „Gesendet“ — one row that unfolds the own open requests. */
+.fh-sent-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 32px);
+  min-height: 40px;
+  margin: 8px 16px 0;
+  padding: 0 12px 0 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  background: var(--bg-card);
+  color: var(--text-white);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.fh-sent-toggle:active { background: var(--bg-hover); }
+.fh-sent-count {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.fh-sent-chevron {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+.fh-sent-toggle.is-open .fh-sent-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .fh-sent-chevron { transition: none; }
+}
+
+/* ── The menu of a row in the whole friends list (FriendMenuSheet) ── */
+.fh-menu-title {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fh-menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px;
+}
+.fh-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 4px;
+  border: none;
+  border-bottom: 1px solid var(--border-default);
+  background: none;
+  color: var(--text-white);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.fh-menu-list li:last-child .fh-menu-item { border-bottom: none; }
+.fh-menu-item svg { flex-shrink: 0; color: var(--text-muted); }
+.fh-menu-item--danger,
+.fh-menu-item--danger svg { color: var(--accent-coral); }
+.fh-menu-ask {
+  margin: 4px 16px 16px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-light);
+  overflow-wrap: anywhere;
+}
+.fh-menu-actions {
+  display: flex;
+  gap: 10px;
+  margin: 0 16px;
+}
+.fh-menu-btn {
+  flex: 1;
+  min-height: 46px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--bg-input);
+  color: var(--text-white);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.fh-menu-btn--danger { background: var(--accent-coral); }
+.fh-menu-btn:disabled { opacity: 0.6; cursor: default; }

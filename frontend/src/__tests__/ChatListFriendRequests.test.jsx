@@ -36,6 +36,11 @@ vi.mock('../utils/api', () => ({
 const { groups, clubs, friends } = await import('../utils/api');
 const { AuthContext } = await import('../context/AuthContext');
 const { ChatList } = await import('../pages/ChatList');
+const { usePendingFriendCount, resetPendingFriends } = await import('../utils/friendRequests');
+
+// What the footer bar's dot and the Friends page read (utils/friendRequests.js).
+const SharedCount = () => <output data-testid="shared-count">{usePendingFriendCount()}</output>;
+const sharedCount = () => screen.getByTestId('shared-count').textContent;
 
 // Who looks at the deck. „Überspringen“ is a Pro feature since 17.11.2026, so
 // the plain case is a free account; app admins skip like Pro.
@@ -86,6 +91,7 @@ const renderList = async ({ friendRows = [], joinRows = [], socket = null, url =
         <MemoryRouter initialEntries={[url]}>
           <Routes><Route path="/chats" element={<ChatList />} /></Routes>
           <LocationProbe />
+          <SharedCount />
         </MemoryRouter>
       </SocketContext.Provider>
     </AuthContext.Provider>,
@@ -104,6 +110,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   friends.respondRequest.mockResolvedValue({ data: {} });
   platform.upsell = true;
+  resetPendingFriends();
 });
 
 describe('ChatList — friend requests in the Anfragen deck', () => {
@@ -166,6 +173,25 @@ describe('ChatList — friend requests in the Anfragen deck', () => {
     expect(friends.respondRequest).toHaveBeenCalledWith(31, 'undo');
     await waitFor(() => expect(screen.getByText('Lea, 27')).toBeTruthy());
     expect(groups.handleRequest).not.toHaveBeenCalled();
+  });
+
+  // UI-Paket 30.11.2026: the requests are also answered on the Friends page,
+  // and the footer bar shows a dot for them — all three on one list.
+  it('keeps the shared list in step: loaded, answered here, restored', async () => {
+    await renderList({ friendRows: [friendReq(), friendReq({ id: 32, requester_id: 6, requester_name: 'Tom' })] });
+    expect(sharedCount()).toBe('2');
+
+    fireEvent.click(screen.getByRole('button', { name: ACCEPT_LEA }));
+    await waitFor(() => expect(sharedCount()).toBe('1'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Freundschaftsanfrage von Tom ablehnen' }));
+    await waitFor(() => expect(sharedCount()).toBe('0'));
+    // No refetch for either answer.
+    expect(friends.getPending).toHaveBeenCalledTimes(1);
+
+    friends.getPending.mockResolvedValue({ data: [friendReq({ id: 32, requester_id: 6, requester_name: 'Tom', updated_at: '2026-10-18T09:00:00Z' })] });
+    await act(async () => { await toast.showUndo.mock.calls[0][1](); });
+    await waitFor(() => expect(sharedCount()).toBe('1'));
   });
 
   it('a request that is no longer open leaves the deck with a clear message — never the English server text', async () => {

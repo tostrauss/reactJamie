@@ -1118,6 +1118,18 @@
   background: transparent;
 }
 
+/* Open friend requests (UI-Paket 30.11.2026): the same coral dot as on the
+   footer bar's tab, beside the word „Friends“. */
+.ef-tab-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--accent-coral);
+  vertical-align: 2px;
+}
+
 .ef-tab.is-active::after {
   content: '';
   position: absolute;
@@ -1872,7 +1884,7 @@
   letter-spacing: -0.3px;
   color: var(--text-white);
 }
-/* Same pill as the /friends search (friends.css .fr-search-wrap). */
+/* The search pill of the Friends tab. */
 .ef-friends-search {
   display: flex;
   align-items: center;
@@ -2187,7 +2199,7 @@
 
 /* ── „Warst du dabei.." page (pages/ShareMoments.jsx) ─────────────────
    Reuses .explore-container/.explore-content and the feed cards; the header
-   stays above the scroller and clears the iOS status bar like .fr-header. */
+   stays above the scroller and clears the iOS status bar. */
 .sm-header {
   flex-shrink: 0;
   display: flex;
