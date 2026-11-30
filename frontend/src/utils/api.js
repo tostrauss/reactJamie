@@ -712,6 +712,10 @@ export const messages = {
     axiosInstance.put(`/messages/${messageId}/poll/vote`, { choices }),
   closePoll: (messageId) =>
     axiosInstance.post(`/messages/${messageId}/poll/close`),
+  // Who voted how — only for the poll's creator (Tobi 30.11.2026):
+  //   { options: [{ pos, voters: [{ id, name, avatar_url, age }] }], others }
+  pollVoters: (groupId, messageId) =>
+    axiosInstance.get(`/messages/${groupId}/polls/${messageId}/voters`),
 };
 
 // ==========================================
