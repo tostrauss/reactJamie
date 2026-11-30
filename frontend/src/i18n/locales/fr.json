@@ -1875,8 +1875,8 @@
   "map": {
     "loadError": "La carte n'a pas pu être chargée.",
     "dateAll": "Tous",
-    "today": "📅 Aujourd'hui",
-    "tomorrow": "📅 Demain",
+    "today": "Aujourd'hui",
+    "tomorrow": "Demain",
     "categoryAll": "Toutes les catégories",
     "locateTitle": "Afficher ma position",
     "locateError": "La position n'a pas pu être déterminée",

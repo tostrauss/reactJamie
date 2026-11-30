@@ -1875,8 +1875,8 @@
   "map": {
     "loadError": "El mapa no se pudo cargar.",
     "dateAll": "Todos",
-    "today": "📅 Hoy",
-    "tomorrow": "📅 Mañana",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
     "categoryAll": "Todas las categorías",
     "locateTitle": "Mostrar mi ubicación",
     "locateError": "La ubicación no se pudo determinar",

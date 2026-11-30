@@ -1875,8 +1875,8 @@
   "map": {
     "loadError": "Map could not be loaded.",
     "dateAll": "All",
-    "today": "📅 Today",
-    "tomorrow": "📅 Tomorrow",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
     "categoryAll": "All categories",
     "locateTitle": "Show my location",
     "locateError": "Could not determine your location",
