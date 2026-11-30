@@ -1529,7 +1529,11 @@
     "unblock": "Unblock",
     "loadError": "Couldn't load list",
     "unblocked": "Unblocked",
-    "unblockError": "Action failed"
+    "unblockError": "Action failed",
+    "emptyText": "People you block show up here. You can unblock them at any time.",
+    "retry": "Try again",
+    "blockedOn": "Blocked on {{date}}",
+    "unblockAria": "Unblock {{name}}"
   },
   "help": {
     "title": "Help & Support",

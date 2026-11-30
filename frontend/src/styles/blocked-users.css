@@ -1,0 +1,65 @@
+/* ================================================================
+   Einstellungen → Blockierte Nutzer (rebuild 30.11.2026)
+   Head and scroller are the settings page's (.settings-*, profile.css),
+   rows and empty state the friends list's (.ef-friends-*, explore.css),
+   the loading rows chat.css's .skeleton. Only what is new lives here —
+   compound selectors where an existing class is adjusted, so the result
+   never depends on which stylesheet the browser happened to load last.
+   Colours only through the tokens of global.css.
+   ================================================================ */
+
+.bu-intro {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* The scroller already keeps 20px to the sides, as on the settings page. */
+.bu-list .ef-friends-row {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* „Aufheben": the outlined coral pill of „Befreundet", made a real button. */
+.ef-friends-btn.bu-unblock {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+.ef-friends-btn.bu-unblock:active:not(:disabled) { transform: scale(0.95); }
+.ef-friends-btn.bu-unblock:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ef-friends-btn.bu-unblock:focus-visible,
+.ef-friends-btn.bu-retry:focus-visible {
+  outline: 2px solid var(--accent-coral);
+  outline-offset: 2px;
+}
+
+/* Loading: three rows built like the real ones, no inline widths. */
+.skeleton.skeleton-avatar.bu-skel-av {
+  width: 48px;
+  height: 48px;
+}
+.skeleton-line.bu-skel-name { width: 46%; }
+.skeleton-line.bu-skel-sub { width: 30%; }
+.bu-row:nth-child(2) .skeleton-line.bu-skel-name { width: 58%; }
+.bu-row:nth-child(3) .skeleton-line.bu-skel-name { width: 38%; }
+.skeleton.bu-skel-btn {
+  flex-shrink: 0;
+  width: 86px;
+  height: 36px;
+  border-radius: var(--radius-full);
+}
+
+/* Nobody blocked / list failed: the friends page's empty layout, a little
+   lower on a page of its own. */
+.ef-friends-empty.bu-state { padding-top: 44px; }
+.ef-friends-btn.bu-retry {
+  margin-top: 18px;
+  min-height: 40px;
+  padding: 0 20px;
+}

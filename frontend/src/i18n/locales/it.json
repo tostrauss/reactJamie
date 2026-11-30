@@ -1529,7 +1529,11 @@
     "unblock": "Sblocca",
     "loadError": "Impossibile caricare l'elenco",
     "unblocked": "Blocco rimosso",
-    "unblockError": "Azione non riuscita"
+    "unblockError": "Azione non riuscita",
+    "emptyText": "Le persone che blocchi compaiono qui. Puoi sbloccarle in qualsiasi momento.",
+    "retry": "Riprova",
+    "blockedOn": "Data del blocco: {{date}}",
+    "unblockAria": "Sblocca {{name}}"
   },
   "help": {
     "title": "Aiuto e supporto",

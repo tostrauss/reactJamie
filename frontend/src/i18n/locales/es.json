@@ -1529,7 +1529,11 @@
     "unblock": "Desbloquear",
     "loadError": "La lista no se pudo cargar",
     "unblocked": "Desbloqueado",
-    "unblockError": "La acción ha fallado"
+    "unblockError": "La acción ha fallado",
+    "emptyText": "Las personas que bloquees aparecerán aquí. Puedes desbloquearlas cuando quieras.",
+    "retry": "Reintentar",
+    "blockedOn": "Fecha de bloqueo: {{date}}",
+    "unblockAria": "Desbloquear a {{name}}"
   },
   "help": {
     "title": "Ayuda y soporte",

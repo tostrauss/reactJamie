@@ -1529,7 +1529,11 @@
     "unblock": "Aufheben",
     "loadError": "Liste konnte nicht geladen werden",
     "unblocked": "Blockierung aufgehoben",
-    "unblockError": "Aktion fehlgeschlagen"
+    "unblockError": "Aktion fehlgeschlagen",
+    "emptyText": "Personen, die du blockierst, erscheinen hier. Du kannst die Blockierung jederzeit aufheben.",
+    "retry": "Erneut versuchen",
+    "blockedOn": "Blockiert am {{date}}",
+    "unblockAria": "Blockierung von {{name}} aufheben"
   },
   "help": {
     "title": "Hilfe & Support",
