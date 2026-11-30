@@ -180,7 +180,13 @@ export const ChatList = () => {
               : g.last_message_type === 'image' ? t('chat.photo.label')
               : (g.last_message || ''),
             // ts = raw last-activity epoch for the merged sort across kinds.
-            ts: g.last_message_time ? new Date(g.last_message_time).getTime() : 0,
+            // The server's preview skips join/leave lines (Video-Befunde
+            // 30.11.2026): a chat with nothing else sorts by when one joined
+            // it (joined_at, newer servers), so a chat just joined comes first.
+            ts: Math.max(
+              g.last_message_time ? new Date(g.last_message_time).getTime() : 0,
+              g.joined_at ? new Date(g.joined_at).getTime() || 0 : 0,
+            ),
             time: g.last_message_time ? formatTime(g.last_message_time) : '',
             unread: g.unread_count || 0,
             avatar: g.image_url,
@@ -268,7 +274,16 @@ export const ChatList = () => {
     ];
   };
 
+  // „Jenny hat die Gruppe verlassen 👋“ and „… ist der Gruppe beigetreten 🎉“
+  // are no news for the list (Video-Befunde 30.11.2026, Tobi: Variante B):
+  // they neither replace the preview, nor move the chat up, nor count as
+  // unread — the server's list says the same after a reload. Every other line
+  // (JAMIE's nudges, a poll's result) is handled as before.
+  const isJoinLeaveLine = (data) => data?.message_type === 'system'
+    && (data.system_kind === 'join' || data.system_kind === 'leave');
+
   const handleNewGroupMessage = (data) => {
+    if (isJoinLeaveLine(data)) return;
     setGroupChats(prev => {
       const id = data.group_id || data.groupId;
       const row = prev.find(c => c.id === id);
@@ -285,6 +300,7 @@ export const ChatList = () => {
   };
 
   const handleGroupNotification = (data) => {
+    if (isJoinLeaveLine(data)) return;
     setGroupChats(prev => {
       const row = prev.find(c => c.id === data.group_id);
       if (!row) return prev;

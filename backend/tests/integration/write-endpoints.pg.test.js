@@ -10508,4 +10508,139 @@ suite('write endpoints against real Postgres', () => {
       expect(card).toMatchObject({ id, type: 'event', image_url: null, parent_club_image: pic('club-friends') });
     });
   });
+
+  // ── The chat list without join/leave lines (Video-Befunde 30.11.2026) ────
+  // Tobi, Variante B: „Jenny hat die Gruppe verlassen 👋“ was the preview and
+  // moved the chat up. Join/leave lines (messages.system_kind) are skipped by
+  // the preview and the order; JAMIE's nudges and every other line stay;
+  // unread_count is untouched (it never counted a system line). Old lines are
+  // marked once by the four German templates. Times are fixed offsets from
+  // the rows' own NOW() — never compared with the real clock.
+  describe('chat list: join/leave lines are no preview (Video-Befunde 30.11.2026)', () => {
+    const P = {};
+    let G, SM, M;
+    const mk = async (key) => {
+      P[key] = (await db.query(
+        `INSERT INTO users (email, name, date_of_birth, gender, onboarding_completed, auth_provider)
+         VALUES ($1, $2, '1995-03-03', 'female', TRUE, 'email') RETURNING id`,
+        [`smoke-jl-${key}@x.com`, `Jl ${key}`])).rows[0].id;
+    };
+    // Members as given; `meJoined` is how long ago P.me joined.
+    const mkChat = async (name, { meJoined = '40 days' } = {}) => {
+      const id = (await db.query(
+        `INSERT INTO groups (name, type, owner_id, category, location, max_members)
+         VALUES ($1, 'group', $2, 'Sport', 'Wien', 30) RETURNING id`, [name, P.owner])).rows[0].id;
+      // last_read_at defaults to NOW(): set it to the joining, so what the
+      // owner wrote since counts as unread for P.me.
+      await db.query(
+        `INSERT INTO group_members (group_id, user_id, role, joined_at, last_read_at)
+         VALUES ($1, $2, 'owner', NOW() - INTERVAL '50 days', NOW() - INTERVAL '50 days'),
+                ($1, $3, 'member', NOW() - $4::interval, NOW() - $4::interval)`,
+        [id, P.owner, P.me, meJoined]);
+      return id;
+    };
+    const say = (gid, text, ago) => db.query(
+      `INSERT INTO messages (group_id, user_id, content, message_type, created_at)
+       VALUES ($1, $2, $3, 'text', NOW() - $4::interval)`, [gid, P.owner, text, ago]);
+    const line = (gid, text, kind, ago) => db.query(
+      `INSERT INTO messages (group_id, user_id, content, message_type, system_kind, created_at)
+       VALUES ($1, NULL, $2, 'system', $3, NOW() - $4::interval) RETURNING id`, [gid, text, kind, ago]);
+    const list = async () => {
+      const res = await call(G.getUserGroups, { userId: P.me, query: { fresh: '1' } });
+      ok(res);
+      return res.body;
+    };
+    const rowOf = async (gid) => (await list()).find((r) => r.id === gid);
+
+    beforeAll(async () => {
+      G = await import('../../src/controllers/groupController.js');
+      SM = await import('../../src/utils/systemMessage.js');
+      M = await import('../../src/config/migrations.js');
+      for (const key of ['me', 'owner']) await mk(key);
+    }, 60000);
+
+    it('a join or leave line as the last one: the preview is the real message before it', async () => {
+      const left = await mkChat('Jl Verlassen');
+      await say(left, 'Wer bringt die Box mit?', '2 hours');
+      await SM.postSystemMessage(left, SM.SYSTEM_TEXTS.left('Jenny'), null, { kind: SM.SYSTEM_KIND.leave });
+      expect(await rowOf(left)).toMatchObject({
+        last_message: 'Wer bringt die Box mit?', last_message_type: 'text', last_message_sender: 'Jl owner',
+      });
+      const joined = await mkChat('Jl Beigetreten');
+      await say(joined, 'Bis später!', '3 hours');
+      await SM.postSystemMessage(joined, SM.SYSTEM_TEXTS.joined('Michaela'), null, { kind: SM.SYSTEM_KIND.join });
+      expect((await rowOf(joined)).last_message).toBe('Bis später!');
+      // The line itself is in the chat, marked.
+      const stored = (await db.query(
+        `SELECT system_kind FROM messages WHERE group_id = $1 AND message_type = 'system'`, [joined])).rows;
+      expect(stored).toEqual([{ system_kind: 'join' }]);
+    });
+
+    it('a JAMIE nudge as the last line stays the preview and moves nothing in unread_count', async () => {
+      const quiet = await mkChat('Jl Anstupser');
+      await say(quiet, 'Hallo zusammen', '3 hours');
+      const before = (await rowOf(quiet)).unread_count;
+      await SM.postSystemMessage(quiet, 'Hallooo? Ist hier jemand? 👀');
+      const row = await rowOf(quiet);
+      expect(row).toMatchObject({ last_message: 'Hallooo? Ist hier jemand? 👀', last_message_type: 'system' });
+      expect(row.unread_count).toBe(before);
+      expect(before).toBe(1);
+    });
+
+    it('order: a join line no longer moves a chat above one with a newer real message', async () => {
+      const a = await mkChat('Jl Reihenfolge A');
+      const b = await mkChat('Jl Reihenfolge B');
+      await say(a, 'A schrieb', '3 hours');
+      await line(a, 'Lisa ist der Gruppe beigetreten 🎉', 'join', '1 minute');
+      await say(b, 'B schrieb', '1 hour');
+      const ids = (await list()).map((r) => r.id).filter((id) => id === a || id === b);
+      expect(ids).toEqual([b, a]);
+    });
+
+    it('a chat with nothing but join lines sorts by when I joined it; joined_at comes along', async () => {
+      const fresh = await mkChat('Jl Frisch', { meJoined: '2 minutes' });
+      await line(fresh, 'Jl me ist der Gruppe beigetreten 🎉', 'join', '2 minutes');
+      const old = await mkChat('Jl Alt');
+      await say(old, 'Älter', '30 minutes');
+      const rows = await list();
+      const row = rows.find((r) => r.id === fresh);
+      expect(row.last_message).toBeNull();
+      expect(row.joined_at).toBeTruthy();
+      const ids = rows.map((r) => r.id).filter((id) => id === fresh || id === old);
+      expect(ids).toEqual([fresh, old]);
+    });
+
+    it('the old lines: the one-shot marks the four German templates — nothing else — and only once', async () => {
+      const g = await mkChat('Jl Altzeilen');
+      const ids = {};
+      for (const [key, text] of Object.entries({
+        groupJoin: 'Anna ist der Gruppe beigetreten 🎉',
+        groupLeave: 'Anna hat die Gruppe verlassen 👋',
+        clubJoin: 'Ben ist dem Club beigetreten 🎉',
+        clubLeave: 'Ben hat den Club verlassen 👋',
+        nudge: 'Hallooo? Ist hier jemand? 👀',
+        welcome: 'Willkommen bei Jl Altzeilen! Stell dich kurz vor 👋',
+      })) ids[key] = (await line(g, text, null, '5 days')).rows[0].id;
+      // A member's own words that read like a template stay a message.
+      ids.text = (await db.query(
+        `INSERT INTO messages (group_id, user_id, content, message_type) VALUES ($1, $2, 'Ich bin der Gruppe beigetreten 🎉', 'text')
+         RETURNING id`, [g, P.owner])).rows[0].id;
+
+      await db.query('DELETE FROM one_shot_migrations WHERE name = $1', [M.SYSTEM_KIND_BACKFILL]);
+      const marked = await M.backfillSystemKinds({ batch: 7 });
+      expect(marked).toBeGreaterThanOrEqual(4);
+      const kinds = Object.fromEntries((await db.query(
+        'SELECT id, system_kind FROM messages WHERE id = ANY($1::int[])', [Object.values(ids)])).rows
+        .map((r) => [r.id, r.system_kind]));
+      expect({
+        groupJoin: kinds[ids.groupJoin], groupLeave: kinds[ids.groupLeave], clubJoin: kinds[ids.clubJoin],
+        clubLeave: kinds[ids.clubLeave], nudge: kinds[ids.nudge], welcome: kinds[ids.welcome], text: kinds[ids.text],
+      }).toEqual({
+        groupJoin: 'join', groupLeave: 'leave', clubJoin: 'join', clubLeave: 'leave', nudge: null, welcome: null, text: null,
+      });
+      // Marked once: the next boot does nothing.
+      await line(g, 'Carla ist der Gruppe beigetreten 🎉', null, '1 day');
+      expect(await M.backfillSystemKinds()).toBe(0);
+    });
+  });
 });

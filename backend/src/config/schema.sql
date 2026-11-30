@@ -175,6 +175,9 @@ CREATE TABLE messages (
     user_id         INTEGER REFERENCES users(id) ON DELETE SET NULL,
     content         TEXT NOT NULL,
     message_type    VARCHAR(20) DEFAULT 'text',           
+    -- 'join' | 'leave' on the automatic join/leave lines, else NULL — the chat
+    -- list's preview skips them (Video-Befunde 30.11.2026, migrations.js).
+    system_kind     VARCHAR(10),
     is_edited       BOOLEAN DEFAULT FALSE,
     is_deleted      BOOLEAN DEFAULT FALSE,               
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

@@ -67,6 +67,60 @@ const moveLegacyDealEndsToViennaDayEnd = async (q = db) => {
   return rowCount;
 };
 
+// The automatic join/leave lines written before messages.system_kind existed
+// carry no kind (Video-Befunde 30.11.2026, Tobi: Variante B — the chat list's
+// preview skips 'join' and 'leave'). They are marked once by the four German
+// templates the server ever wrote: „… ist der Gruppe beigetreten 🎉“, „… hat
+// die Gruppe verlassen 👋“ (utils/systemMessage.js SYSTEM_TEXTS) and the club
+// variants „… ist dem Club beigetreten 🎉“ / „… hat den Club verlassen 👋“
+// (removed 21.07.2026, their lines are still there). System texts are German
+// server constants — there is no other language to know. Only rows with
+// message_type 'system' and no kind are touched; a member's own text never.
+//
+// In id ranges along the primary key, each its own short transaction with a
+// lock and a statement timeout, so a big messages table never holds the boot.
+// A failure stops here — the rows not reached keep showing in the preview as
+// before — and the next boot carries on: the marker in one_shot_migrations is
+// written only once every range is through. Run near the end of
+// runStartupMigrations; its own function so the smoke test can run it against
+// real Postgres. → the number of rows marked.
+const SYSTEM_KIND_BACKFILL = '2026-11-30_messages_system_kind';
+const backfillSystemKinds = async ({ batch = 20000 } = {}) => {
+  const done = await db.query('SELECT 1 FROM one_shot_migrations WHERE name = $1', [SYSTEM_KIND_BACKFILL]);
+  if (done.rowCount > 0) return 0;
+  const range = (await db.query('SELECT MIN(id) AS lo, MAX(id) AS hi FROM messages')).rows[0] || {};
+  let marked = 0;
+  if (range.lo != null) {
+    for (let from = Number(range.lo); from <= Number(range.hi); from += batch) {
+      const client = await db.pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query(`SET LOCAL lock_timeout = '5s'`);
+        await client.query(`SET LOCAL statement_timeout = '30s'`);
+        const r = await client.query(
+          `UPDATE messages
+              SET system_kind = CASE WHEN content LIKE '% beigetreten 🎉' THEN 'join' ELSE 'leave' END
+            WHERE id >= $1 AND id < $2
+              AND message_type = 'system'
+              AND system_kind IS NULL
+              AND (content LIKE '% ist der Gruppe beigetreten 🎉' OR content LIKE '% ist dem Club beigetreten 🎉'
+                OR content LIKE '% hat die Gruppe verlassen 👋' OR content LIKE '% hat den Club verlassen 👋')`,
+          [from, from + batch]
+        );
+        await client.query('COMMIT');
+        marked += r.rowCount;
+      } catch (err) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw err;
+      } finally {
+        client.release();
+      }
+    }
+  }
+  await db.query('INSERT INTO one_shot_migrations (name) VALUES ($1) ON CONFLICT (name) DO NOTHING', [SYSTEM_KIND_BACKFILL]);
+  return marked;
+};
+
 const runStartupMigrations = async () => {
   // Wait up to 90s for DB to be reachable before running migrations.
   // Railway Postgres can take 60-75s to accept connections on a cold start.
@@ -2374,6 +2428,35 @@ const runStartupMigrations = async () => {
     }
   });
 
+  // ── The chat list without join/leave lines (Video-Befunde 30.11.2026) ──
+  // messages.system_kind marks the automatic „… ist der Gruppe beigetreten
+  // 🎉“ / „… hat die Gruppe verlassen 👋“ lines ('join' | 'leave', written by
+  // utils/systemMessage.js since this deploy); every other message has NULL.
+  // The chat list's preview (getUserGroups) skips the two kinds; in the chat
+  // itself nothing changes. Nullable without a default: a catalog-only change
+  // on a big table. Until it exists, getUserGroups runs its old preview and
+  // postSystemMessage writes unmarked lines (both fall back on 42703).
+  await migrate('messages.system_kind (2026-11-30)', async () => {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(`SET LOCAL lock_timeout = '5s'`);
+      await client.query(`ALTER TABLE messages ADD COLUMN IF NOT EXISTS system_kind VARCHAR(10)`);
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      throw err; // the preview keeps showing join/leave lines until the next boot
+    } finally {
+      client.release();
+    }
+  });
+  // The old lines, once — in id ranges, never holding the boot (see
+  // backfillSystemKinds above). A failure leaves the rest as they were.
+  await migrate('messages.system_kind backfill (2026-11-30)', async () => {
+    const marked = await backfillSystemKinds();
+    if (marked > 0) console.log(`   [system-kind] marked ${marked} old join/leave lines`);
+  });
+
   // ── Post-migration schema assertion ────────────────────────────────────
   // The server accepts traffic BEFORE migrations finish (listen → migrate),
   // so health stays green during the boot window; only a PROVEN-broken
@@ -2413,4 +2496,4 @@ const getMigrationHealth = () => ({
   schemaAssertionError: _schemaAssertionError,
 });
 
-export { runStartupMigrations, getMigrationHealth, moveLegacyDealEndsToViennaDayEnd };
+export { runStartupMigrations, getMigrationHealth, moveLegacyDealEndsToViennaDayEnd, backfillSystemKinds, SYSTEM_KIND_BACKFILL };

@@ -7,7 +7,7 @@ import { normalizeLocale, categoryPushText, joinRequestText, pushTexts } from '.
 import { getCached, setCached, invalidatePrefix, deleteCached } from '../utils/cache.js';
 import { clubAliveSql, parentClubGateSql, partnerSql } from '../utils/clubGate.js';
 import { claimImmediate, bumpPending } from '../utils/categoryPushBudget.js';
-import { postSystemMessage, SYSTEM_TEXTS } from '../utils/systemMessage.js';
+import { postSystemMessage, SYSTEM_TEXTS, SYSTEM_KIND } from '../utils/systemMessage.js';
 import { isUserPro } from './subscriptionController.js';
 import { getDealsForEvents } from './dealController.js';
 import {
@@ -1697,7 +1697,7 @@ export const joinGroup = async (req, res) => {
     db.query('SELECT name FROM users WHERE id = $1', [req.userId])
       .then(r => {
         const name = r.rows[0]?.name || 'Jemand';
-        postSystemMessage(id, SYSTEM_TEXTS.joined(name), req.app.get('io')).catch(() => {});
+        postSystemMessage(id, SYSTEM_TEXTS.joined(name), req.app.get('io'), { kind: SYSTEM_KIND.join }).catch(() => {});
       })
       .catch(() => {});
 
@@ -1752,7 +1752,7 @@ export const leaveGroup = async (req, res) => {
     db.query('SELECT name FROM users WHERE id = $1', [req.userId])
       .then(r => {
         const name = r.rows[0]?.name || 'Jemand';
-        postSystemMessage(id, SYSTEM_TEXTS.left(name), req.app.get('io')).catch(() => {});
+        postSystemMessage(id, SYSTEM_TEXTS.left(name), req.app.get('io'), { kind: SYSTEM_KIND.leave }).catch(() => {});
       })
       .catch(() => {});
 
@@ -2044,10 +2044,21 @@ export const getUserGroups = async (req, res) => {
       if (cached) return res.json(cached);
     }
 
-    const result = await db.query(
+    // The preview skips the automatic join/leave lines (messages.system_kind,
+    // Video-Befunde 30.11.2026, Tobi: Variante B): „Jenny hat die Gruppe
+    // verlassen 👋“ was the last message shown and moved the chat up. Every
+    // other line — real messages, JAMIE's nudges, a poll's result — shows and
+    // sorts as before; unread_count is unchanged (it never counted a system
+    // line). The extra condition rides on the same (group_id, created_at)
+    // index walk and stops at the first fitting row, next to the unread COUNT
+    // the row already pays for. joined_at is new: a chat with nothing but
+    // join/leave lines sorts by when the caller joined, so a chat one just
+    // joined still comes first. Until the deploy's migration has added the
+    // column (42703) the old preview runs.
+    const userGroupsSql = (skipJoinLeave) =>
       `SELECT g.id, g.name, g.type, g.category, g.image_url, g.is_private,
               g.max_members, g.members_count, g.location, g.date, g.deleted_at,
-              g.chat_only_owner, g.parent_club_id,
+              g.chat_only_owner, g.parent_club_id, gm.joined_at,
               -- A club event without its own picture shows its club's in the
               -- chat list (UI-Paket 30.11.2026). One PK join per row and
               -- nothing more: this is the footer bar's counter path, the
@@ -2096,15 +2107,21 @@ export const getUserGroups = async (req, res) => {
            -- harassment report would otherwise remove it from the chat while
            -- it stayed the chat-list preview for all 40 members.
            AND m.is_deleted = FALSE
+           ${skipJoinLeave ? `AND (m.system_kind IS NULL OR m.system_kind NOT IN ('join', 'leave'))` : ''}
          ORDER BY m.created_at DESC
          LIMIT 1
        ) lm ON TRUE
        LEFT JOIN users lm_user ON lm.user_id = lm_user.id
        WHERE gm.user_id = $1
          AND g.deleted_at IS NULL
-       ORDER BY lm.created_at DESC NULLS LAST, gm.joined_at DESC`,
-      [req.userId]
-    );
+       ORDER BY GREATEST(lm.created_at, gm.joined_at) DESC NULLS LAST, gm.joined_at DESC`;
+    let result;
+    try {
+      result = await db.query(userGroupsSql(true), [req.userId]);
+    } catch (err) {
+      if (err.code !== '42703') throw err;
+      result = await db.query(userGroupsSql(false), [req.userId]);
+    }
     if (!fresh) setCached(cacheKey, result.rows, 15_000);
     res.json(result.rows);
   } catch (err) {
@@ -2580,7 +2597,7 @@ export const handleJoinRequest = async (req, res) => {
       db.query('SELECT name FROM users WHERE id = $1', [joinReq.user_id])
         .then(r => {
           const name = r.rows[0]?.name || 'Jemand';
-          postSystemMessage(id, SYSTEM_TEXTS.joined(name), req.app.get('io')).catch(() => {});
+          postSystemMessage(id, SYSTEM_TEXTS.joined(name), req.app.get('io'), { kind: SYSTEM_KIND.join }).catch(() => {});
         })
         .catch(() => {});
 
@@ -2771,7 +2788,7 @@ export const bulkAcceptJoinRequests = async (req, res) => {
     for (const uid of acceptedUserIds) {
       sendPushToUser(uid, pushTexts('joinAccepted', { name: gname }), null, `/group/${id}`);
       db.query('SELECT name FROM users WHERE id = $1', [uid])
-        .then(r => postSystemMessage(id, SYSTEM_TEXTS.joined(r.rows[0]?.name || 'Jemand'), io).catch(() => {}))
+        .then(r => postSystemMessage(id, SYSTEM_TEXTS.joined(r.rows[0]?.name || 'Jemand'), io, { kind: SYSTEM_KIND.join }).catch(() => {}))
         .catch(() => {});
     }
 
@@ -2813,7 +2830,7 @@ export const kickMember = async (req, res) => {
     db.query('SELECT name FROM users WHERE id = $1', [userId])
       .then(r => {
         const name = r.rows[0]?.name || 'Jemand';
-        postSystemMessage(id, SYSTEM_TEXTS.left(name), req.app.get('io')).catch(() => {});
+        postSystemMessage(id, SYSTEM_TEXTS.left(name), req.app.get('io'), { kind: SYSTEM_KIND.leave }).catch(() => {});
       })
       .catch(() => {});
 

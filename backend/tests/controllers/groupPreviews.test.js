@@ -12,7 +12,7 @@ process.env.NODE_ENV = 'test';
 // here: the statements' contract, that getUserGroups (the footer bar's
 // counter path) gains nothing per row but the one club join, the ?ids=
 // parsing, the answer's shape, and the 500.
-const scenario = { rows: [], fail: null };
+const scenario = { rows: [], fail: null, failWhen: null };
 const queries = [];
 
 vi.mock('../../src/config/database.js', () => ({
@@ -20,6 +20,9 @@ vi.mock('../../src/config/database.js', () => ({
     query: vi.fn(async (text, params) => {
       queries.push({ text, params });
       if (scenario.fail) throw scenario.fail;
+      if (scenario.failWhen && scenario.failWhen(text)) {
+        throw Object.assign(new Error('column "system_kind" does not exist'), { code: '42703' });
+      }
       return { rows: scenario.rows };
     }),
     pool: { connect: vi.fn() },
@@ -60,6 +63,7 @@ const CLUB_JOIN = /LEFT JOIN groups pc ON pc\.id = g\.parent_club_id\s+AND pc\.d
 beforeEach(() => {
   scenario.rows = [];
   scenario.fail = null;
+  scenario.failWhen = null;
   queries.length = 0;
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -82,8 +86,45 @@ describe('GET /api/groups/user/joined (getUserGroups) — the club picture', () 
     // The two counters it always had are still its only subqueries.
     expect(text.match(/\(SELECT COUNT\(\*\)::int/g)).toHaveLength(2);
     // Still no LIMIT: every joined chat is listed, the statement ends on its
-    // ORDER BY as before.
-    expect(text.trim()).toMatch(/ORDER BY lm\.created_at DESC NULLS LAST, gm\.joined_at DESC$/);
+    // ORDER BY — since 30.11.2026 the later of the last shown message and
+    // the caller's joining (see the join/leave tests below).
+    expect(text.trim()).toMatch(/ORDER BY GREATEST\(lm\.created_at, gm\.joined_at\) DESC NULLS LAST, gm\.joined_at DESC$/);
+  });
+});
+
+// Video-Befunde 30.11.2026 (Tobi: Variante B): „Jenny hat die Gruppe
+// verlassen 👋“ was the chat list's preview and moved the chat up. The
+// preview skips the join/leave lines (messages.system_kind); every other line
+// stays. unread_count is untouched — it never counted a system line.
+describe('GET /api/groups/user/joined (getUserGroups) — no join/leave lines in the preview', () => {
+  it('the last-message lookup skips system_kind join/leave and nothing else; joined_at comes along', async () => {
+    await run(getUserGroups, { userId: 7, query: { fresh: '1' } });
+    const { text } = only('FROM group_members gm');
+    const lateral = text.slice(text.indexOf('LEFT JOIN LATERAL'), text.indexOf(') lm ON TRUE'));
+    expect(lateral).toContain(`AND (m.system_kind IS NULL OR m.system_kind NOT IN ('join', 'leave'))`);
+    expect(lateral).toContain('AND m.is_deleted = FALSE');
+    expect(text).toMatch(/g\.parent_club_id, gm\.joined_at,/);
+    // The unread counter is the one it always was.
+    expect(text).toContain(`AND m2.message_type IS DISTINCT FROM 'system'`);
+    expect(text.slice(text.indexOf('AS unread_count') - 900, text.indexOf('AS unread_count'))).not.toContain('system_kind');
+  });
+
+  it('before the migration added the column (42703): the old preview, never a 500', async () => {
+    scenario.failWhen = (sql) => sql.includes('system_kind');
+    scenario.rows = [{ id: 3, last_message: 'Jenny hat die Gruppe verlassen 👋' }];
+    const res = await run(getUserGroups, { userId: 9, query: { fresh: '1' } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual(scenario.rows);
+    const tries = queries.filter((q) => q.text.includes('FROM group_members gm'));
+    expect(tries).toHaveLength(2);
+    expect(tries[0].text).toContain('system_kind');
+    expect(tries[1].text).not.toContain('system_kind');
+  });
+
+  it('any other failure is still the 500 it was', async () => {
+    scenario.fail = Object.assign(new Error('boom'), { code: '57014' });
+    const res = await run(getUserGroups, { userId: 9, query: { fresh: '1' } });
+    expect(res.statusCode).toBe(500);
   });
 });
 
