@@ -15,6 +15,13 @@ const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn(), info: vi.fn(
 vi.mock('../utils/platform', () => ({ proUpsellAllowed: () => false }));
 vi.mock('../utils/paymentsConfig', () => ({ usePaymentsConfig: () => {} }));
 vi.mock('../context/ToastContext', () => ({ useToast: () => toast }));
+// The mini map (only for a group with coordinates): records its options.
+const mapSeen = vi.hoisted(() => ({ options: null }));
+vi.mock('@react-google-maps/api', () => ({
+  useLoadScript: () => ({ isLoaded: true }),
+  GoogleMap: ({ options, children }) => { mapSeen.options = options; return <div data-testid="mini-map">{children}</div>; },
+  Marker: () => null,
+}));
 vi.mock('../utils/api', () => ({
   groups: {
     getById: vi.fn(() => Promise.resolve({ data: state.group })),
@@ -403,5 +410,33 @@ describe('GroupDetail — „Verlassen" apart from „Boosten"', () => {
     const del = screen.getByRole('button', { name: 'Gruppe löschen' });
     expect(del.className).toContain('gd-quiet-btn');
     expect(del.closest('.gd-owner-actions')).toBeNull();
+  });
+});
+
+// Test video 30.11.2026: loading the mini map flashed a white area — Google's
+// default canvas colour before the tiles. It is the dark map's own colour now.
+describe('GroupDetail — the mini map starts dark', () => {
+  it('passes the styled geometry colour as the canvas background', async () => {
+    mapSeen.options = null;
+    await renderPage(clubEvent({ owner_id: 99, is_manager: false, lat: 48.2, lng: 16.37 }));
+    expect(screen.getByTestId('mini-map')).toBeInTheDocument();
+    expect(mapSeen.options.backgroundColor).toBe(mapSeen.options.styles[0].stylers[0].color);
+    expect(mapSeen.options.backgroundColor).toMatch(/^#1a1a2e$/i);
+  });
+});
+
+// Test video 30.11.2026: the members' pictures came late, a gap in their
+// place — the grid's pictures shimmer until they have loaded.
+describe('GroupDetail — member pictures shimmer until loaded', () => {
+  it('each picture of the grid carries img-shimmer and is marked once loaded', async () => {
+    const { groups } = await import('../utils/api');
+    groups.getMembers.mockImplementationOnce(() => Promise.resolve({ data: {
+      members: [{ id: 5, name: 'Linus', age: 26, avatar_url: '/media/uploads/linus.webp' }], total_count: 1, gated: false,
+    } }));
+    await renderPage(clubEvent({ owner_id: 99, is_manager: false }));
+    const img = screen.getByAltText('Linus');
+    expect(img).toHaveClass('img-shimmer');
+    fireEvent.load(img);
+    expect(img).toHaveAttribute('data-loaded', '1');
   });
 });

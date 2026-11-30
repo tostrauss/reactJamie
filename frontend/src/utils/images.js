@@ -107,3 +107,12 @@ export async function downscaleImageFile(file, {
  * owner already framed.
  */
 export const coverCardUrl = (url) => chatImageUrl(url);
+
+/**
+ * onLoad / onError of an <img class="img-shimmer"> (global.css): the picture
+ * is there — or never will be — so the placeholder sheen stops. For plain
+ * images that keep no state of their own (test video 30.11.2026).
+ */
+export const markLoaded = (e) => {
+  if (e && e.currentTarget && e.currentTarget.dataset) e.currentTarget.dataset.loaded = '1';
+};

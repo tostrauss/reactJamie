@@ -116,6 +116,24 @@ describe('GroupAvatar', () => {
     expect(document.querySelector('.ga img')).toBeNull();
   });
 
+  // Test video 30.11.2026: covers and avatars came late, an empty frame in
+  // their place. Until the picture is there it shimmers; then it stops.
+  it('a picture shimmers until it has loaded; a faded one leaves that to its frame', () => {
+    const { unmount } = render(<GroupAvatar name="Weihnachtsfeier" type="group" image={OWN} />);
+    const img = screen.getByAltText('Weihnachtsfeier');
+    expect(img).toHaveClass('img-shimmer');
+    expect(img).not.toHaveAttribute('data-loaded');
+    fireEvent.load(img);
+    expect(img).toHaveAttribute('data-loaded', '1');
+    unmount();
+    render(<GroupAvatar name="Laufclub" type="club" image={OWN} fade />);
+    const faded = screen.getByAltText('Laufclub');
+    expect(faded).toHaveClass('card-img-fade');
+    expect(faded).not.toHaveClass('img-shimmer');
+    fireEvent.load(faded);
+    expect(faded).toHaveClass('loaded');
+  });
+
   it('a dead face is replaced by the next one while enough are left', () => {
     render(<GroupAvatar name="Laufen" type="group" members={FACES} />);
     expect(document.querySelectorAll('.ga-mosaic img')).toHaveLength(4);

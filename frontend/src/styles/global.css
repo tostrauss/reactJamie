@@ -278,6 +278,28 @@
   box-sizing: border-box;
 }
 
+/* ── A picture that is still on its way (test video 30.11.2026) ──
+   Avatars and covers came a moment late, a gap or an empty frame in their
+   place. An <img class="img-shimmer"> paints its own background until its
+   picture has arrived: the --bg-hover purple with a quiet sheen. On load (or
+   error) data-loaded is set — utils/images.js markLoaded, or the component's
+   own state — and the sheen stops, so it never shows through a transparent
+   logo. The box sizes come from the image's frame, which every user of this
+   class fixes. Browsers without color-mix() keep the plain purple. */
+.img-shimmer:not([data-loaded]) {
+  background-color: var(--bg-hover);
+  background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--text-white) 8%, transparent) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: img-shimmer 1.3s ease-in-out infinite;
+}
+@keyframes img-shimmer {
+  from { background-position: 100% 0; }
+  to   { background-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .img-shimmer:not([data-loaded]) { animation: none; }
+}
+
 /* Read by screen readers, invisible on screen (e.g. the sender of a chat
    bubble whose name is only shown once per run). */
 .sr-only {

@@ -6,7 +6,7 @@ import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { UserName } from './UserName';
 import { DailyLimitModal } from './DailyLimitModal';
-import { thumbUrl } from '../utils/images';
+import { thumbUrl, markLoaded } from '../utils/images';
 import { refreshPendingFriends } from '../utils/friendRequests';
 
 // People search of Explore's Friends tab (Tina, 22.10.2026): a name gives
@@ -126,7 +126,8 @@ export function PersonRow({ person, sub, action }) {
       <button type="button" className="ef-friends-person" onClick={() => navigate(`/user/${person.id}`)}>
         <span className="ef-friends-av">
           {person.avatar_url
-            ? <img src={thumbUrl(person.avatar_url)} alt="" loading="lazy" decoding="async" />
+            ? <img src={thumbUrl(person.avatar_url)} alt="" loading="lazy" decoding="async"
+                className="img-shimmer" onLoad={markLoaded} onError={markLoaded} />
             : <span>{(person.name || '?')[0].toUpperCase()}</span>}
         </span>
         <span className="ef-friends-info">

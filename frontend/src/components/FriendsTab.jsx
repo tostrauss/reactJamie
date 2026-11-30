@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { friends as friendsApi } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
-import { thumbUrl } from '../utils/images';
+import { thumbUrl, markLoaded } from '../utils/images';
 import { keepOrPick, cachedFriendsHub, rememberFriendsHub } from '../utils/friendsHub';
 import { FriendSearch, PersonRow, useFriendActions, statusSetter } from './FriendSearch';
 import { FriendsGoing } from './FriendsGoing';
@@ -318,7 +318,8 @@ export function FriendsTab({ reloadKey = 0 }) {
                   <button type="button" className="fh-friend" onClick={() => navigate(`/user/${f.friend_id}`)}>
                     <span className="fh-friend-av">
                       {f.avatar_url
-                        ? <img src={thumbUrl(f.avatar_url)} alt="" loading="lazy" decoding="async" />
+                        ? <img src={thumbUrl(f.avatar_url)} alt="" loading="lazy" decoding="async"
+                            className="img-shimmer" onLoad={markLoaded} onError={markLoaded} />
                         : <span>{(f.name || '?')[0].toUpperCase()}</span>}
                     </span>
                     <span className="fh-friend-main">

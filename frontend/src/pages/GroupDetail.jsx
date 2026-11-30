@@ -15,6 +15,7 @@ import StarIcon from '../components/StarIcon';
 import GroupDetailPills from '../components/GroupDetailPills';
 import EventDealRow from '../components/EventDealRow';
 import DetailSkeleton from '../components/DetailSkeleton';
+import { markLoaded } from '../utils/images';
 import { AttendanceTierBadge } from '../components/AttendanceTierBadge';
 import { EventReviewModal } from '../components/EventReviewModal';
 import AvatarGateModal from '../components/AvatarGateModal';
@@ -76,6 +77,10 @@ function GroupMiniMap({ lat, lng }) {
           zoom={14}
           options={{
             styles: GROUP_MAP_STYLES,
+            // The canvas colour before the tiles arrive — Google's default is
+            // a light grey, which flashed white on the dark page (test video
+            // 30.11.2026). The styled geometry's own colour, as MapView does.
+            backgroundColor: GROUP_MAP_STYLES[0].stylers[0].color,
             disableDefaultUI: true,
             // Static location preview — the tap layer below opens the directions
             // chooser instead of letting the user pan this tiny map.
@@ -698,7 +703,8 @@ export const GroupDetail = () => {
                   onClick={() => navigate(`/user/${member.id}`)}
                 >
                   {member.avatar_url
-                    ? <img src={member.avatar_url} alt={member.name} loading="lazy" />
+                    ? <img src={member.avatar_url} alt={member.name} loading="lazy"
+                        className="img-shimmer" onLoad={markLoaded} onError={markLoaded} />
                     : <div className="gd-photo-placeholder">{(member.name || '?')[0].toUpperCase()}</div>
                   }
                   {/* Abzeichen-Stufe in the free top-right corner — NOT in the
@@ -905,7 +911,8 @@ export const GroupDetail = () => {
               <span className="gd-members-teaser-bubbles" aria-hidden="true">
                 {bubbleMembers.map(m =>
                   m.avatar_url ? (
-                    <img key={m.id} src={m.avatar_url} alt="" className="gd-members-teaser-bubble" loading="lazy" />
+                    <img key={m.id} src={m.avatar_url} alt="" className="gd-members-teaser-bubble img-shimmer" loading="lazy"
+                      onLoad={markLoaded} onError={markLoaded} />
                   ) : (
                     <span key={m.id} className="gd-members-teaser-bubble gd-members-teaser-bubble--ph">
                       {(m.name || '?')[0]?.toUpperCase()}

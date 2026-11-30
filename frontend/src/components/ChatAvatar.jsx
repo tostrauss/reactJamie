@@ -57,6 +57,10 @@ function Glyph({ kind }) {
   );
 }
 
+// Until the picture has arrived it shimmers (test video 30.11.2026: covers
+// and avatars came a moment late, an empty frame in their place): an
+// unfaded picture as its own background (.img-shimmer, global.css), a faded
+// one — transparent until loaded — through its frame (.ga, group-avatar.css).
 function Picture({ src, alt, fade, priority, onError }) {
   const [loaded, setLoaded] = useState(false);
   return (
@@ -67,8 +71,9 @@ function Picture({ src, alt, fade, priority, onError }) {
       decoding="async"
       fetchPriority={priority ? 'high' : undefined}
       draggable={false}
-      className={fade ? `card-img-fade${loaded ? ' loaded' : ''}` : undefined}
-      onLoad={fade ? () => setLoaded(true) : undefined}
+      className={fade ? `card-img-fade${loaded ? ' loaded' : ''}` : 'img-shimmer'}
+      data-loaded={loaded ? '1' : undefined}
+      onLoad={() => setLoaded(true)}
       onError={onError}
     />
   );

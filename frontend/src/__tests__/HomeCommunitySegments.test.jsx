@@ -60,6 +60,7 @@ vi.mock('../utils/api', () => {
 
 const { clubs, deals } = await import('../utils/api');
 const { Home } = await import('../pages/Home');
+const { resetMyClubsCache } = await import('../utils/myClubsCache');
 
 const community = (id, name, extra = {}) => ({
   id, name, type: 'club', club_type: 'community', members_count: 12,
@@ -94,6 +95,7 @@ const requestedTypes = () => vi.mocked(clubs.getAll).mock.calls.map((c) => c[0]?
 
 beforeEach(() => {
   cleanup();
+  resetMyClubsCache();
   navigate.mockReset();
   vi.mocked(clubs.getAll).mockReset().mockResolvedValue({ data: [] });
   vi.mocked(clubs.getJoined).mockReset().mockResolvedValue({ data: [] });
@@ -151,6 +153,38 @@ describe('Entdecken — segments', () => {
     expect(await findByText('home.communityHero.title')).toBeTruthy();
     fireEvent.click(await findByText('home.segments.clubs'));
     expect(await findByText('home.clubsHero.title')).toBeTruthy();
+  });
+
+  // Test video 30.11.2026: back from a community, the tab first drew „Finde
+  // deine Community!“ and „Meine Communities“ then pushed it down. The rail of
+  // the last visit stands at once, above the hero, while the lists reload.
+  it('a return shows „Meine Communities“ at once — before the server has answered', async () => {
+    vi.mocked(clubs.getJoined).mockResolvedValue({ data: [community(7, 'Laufclub Prater')] });
+    const first = renderHome();
+    await first.findByText('home.sections.myCommunities');
+    first.unmount();
+
+    vi.mocked(clubs.getJoined).mockImplementation(() => new Promise(() => {}));
+    vi.mocked(clubs.getAll).mockImplementation(() => new Promise(() => {}));
+    const { container, getByText } = renderHome();
+    const rail = getByText('home.sections.myCommunities');
+    expect(container.querySelector('.my-club-card')).toBeTruthy();
+    // …above the hero, where it will stay.
+    expect(rail.compareDocumentPosition(getByText('home.communityHero.title')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('…not for another account', async () => {
+    vi.mocked(clubs.getJoined).mockResolvedValue({ data: [community(7, 'Laufclub Prater')] });
+    const first = renderHome();
+    await first.findByText('home.sections.myCommunities');
+    first.unmount();
+    vi.mocked(clubs.getJoined).mockImplementation(() => new Promise(() => {}));
+    const other = render(
+      <AuthContext.Provider value={{ user: { ...USER, id: 8 } }}>
+        <MemoryRouter initialEntries={['/home?tab=clubs']}><Home /></MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    expect(other.queryByText('home.sections.myCommunities')).toBeNull();
   });
 });
 

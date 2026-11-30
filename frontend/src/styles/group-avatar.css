@@ -27,6 +27,19 @@
   object-fit: cover;
 }
 
+/* A faded picture (the cards) is transparent until it has arrived, so its
+   frame shimmers meanwhile — the sheen of .img-shimmer (global.css) over the
+   frame's own purple (test video 30.11.2026). Without :has() the frame
+   simply stays plain. */
+.ga:has(> img.card-img-fade:not(.loaded)) {
+  background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--text-white) 8%, transparent) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: img-shimmer 1.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ga:has(> img.card-img-fade:not(.loaded)) { animation: none; }
+}
+
 /* Members' faces: two halves, one plus two, or 2×2 — hairline gaps in the
    card colour. They fade in: the list shows the symbol first, the faces
    arrive with their own request. */

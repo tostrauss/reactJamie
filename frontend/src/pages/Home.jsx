@@ -17,6 +17,10 @@ import { CATEGORY_HIERARCHY } from "../utils/categories";
 import { nextOccurrence, isHappeningSoon, viennaTodayUTC } from "../utils/recurrence";
 import { RADIUS_OPTIONS_KM, withinRadius } from "../utils/geo";
 import useOnPullRefresh from "../hooks/useOnPullRefresh";
+import { markLoaded } from "../utils/images";
+// The rail „Meine Communities“ of the last visit, shown at once on a return
+// (test video 30.11.2026: it pushed the page down after loading).
+import { cachedMyClubs, rememberMyClubs } from "../utils/myClubsCache";
 import "../styles/home.css";
 
 // Robert's spec: every 8th group on the Home/Gruppen tab is a sponsored deal.
@@ -81,6 +85,7 @@ const AgeRangeSlider = ({ value, onChange }) => {
 };
 
 export const Home = () => {
+  const { user } = useContext(AuthContext);
   const [groupList, setGroupList] = useState([]);
   // Paging for the Gruppen feed (audit 2026-09-15, finding 21). The server
   // clamps a page at 100 rows and EVERY filter below runs client-side over
@@ -93,7 +98,7 @@ export const Home = () => {
   const [groupsLoadingMore, setGroupsLoadingMore] = useState(false);
   const [clubList, setClubList] = useState([]);
   const [dealList, setDealList] = useState([]);
-  const [myClubs, setMyClubs] = useState([]);
+  const [myClubs, setMyClubs] = useState(() => cachedMyClubs(user?.id) || []);
   // Tab held in the URL (?tab=clubs) so swiping back from a club/group detail
   // restores the tab the user was on. `replace: true` keeps the back stack tidy
   // — tab switches don't add history entries, only cross-page navigations do.
@@ -139,7 +144,6 @@ export const Home = () => {
   const [stagedSicht, setStagedSicht] = useState('alle');
   const [stagedKategorie, setStagedKategorie] = useState(() => new Set());
   const [stagedUmkreis, setStagedUmkreis] = useState(null);
-  const { user } = useContext(AuthContext);
   const navigate = useNavigate();
   const toast = useToast();
   const { t } = useTranslation();
@@ -220,7 +224,10 @@ export const Home = () => {
         // the tab opens — before, the page drew „Finde deine Community!“ first
         // and the rail then pushed everything down (test round 18.11.2026).
         // Only a non-empty answer: the call above swallows its errors as [].
-        if ((joinedClubsRes.data || []).length > 0) setMyClubs(joinedClubsRes.data);
+        if ((joinedClubsRes.data || []).length > 0) {
+          setMyClubs(joinedClubsRes.data);
+          rememberMyClubs(user?.id, joinedClubsRes.data);
+        }
         setJoined(new Set([
           ...(joinedGroupsRes.data || []).map(g => g.id),
           ...(joinedClubsRes.data || []).map(c => c.id),
@@ -248,6 +255,7 @@ export const Home = () => {
         setClubList(allClubsRes.data || []);
         setDealList(dealsRes.data || []);
         setMyClubs(myClubsRes.data || []);
+        rememberMyClubs(user?.id, myClubsRes.data || []);
         setFavorites(new Set((favClubsRes.data || []).map(c => c.id)));
         setJoined(new Set([
           ...(joinedGroupsRes.data || []).map(g => g.id),
@@ -882,7 +890,8 @@ export const Home = () => {
                     <div key={club.id} className="my-club-card" onClick={() => handleCardClick(club.id, 'club')}>
                       <div className="my-club-image">
                         {club.image_url
-                          ? <img src={club.image_url} alt={club.name || club.title} loading="lazy" decoding="async" />
+                          ? <img src={club.image_url} alt={club.name || club.title} loading="lazy" decoding="async"
+                              className="img-shimmer" onLoad={markLoaded} onError={markLoaded} />
                           : <div className="my-club-placeholder"><span>{(club.name || club.title || 'C')[0]}</span></div>
                         }
                       </div>

@@ -21,6 +21,7 @@ import { loadGoogleMaps, onGoogleMapsReady, createPlacesAutocomplete } from '../
 import { ALLOWED_COUNTRIES } from '../utils/regions';
 import { proUpsellAllowed } from '../utils/platform';
 import { usePaymentsConfig } from '../utils/paymentsConfig';
+import { markLoaded } from '../utils/images';
 import '../styles/club-detail.css';
 
 const today = () => new Date().toISOString().split('T')[0];
@@ -604,7 +605,8 @@ export const ClubDetail = () => {
                   aria-label={t('clubDetail.members.openListAria')}
                 >
                   {m.avatar_url ? (
-                    <img src={m.avatar_url} alt={m.name || ''} loading="lazy" decoding="async" />
+                    <img src={m.avatar_url} alt={m.name || ''} loading="lazy" decoding="async"
+                      className="img-shimmer" onLoad={markLoaded} onError={markLoaded} />
                   ) : (
                     <div className="cd-member-placeholder">
                       {(m.name || '?')[0]?.toUpperCase()}
