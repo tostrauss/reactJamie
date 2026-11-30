@@ -178,3 +178,42 @@ describe('ClubDetail — loading skeleton instead of „Lade Club…"', () => {
     expect(screen.queryByText(/Club/)).not.toBeInTheDocument();
   });
 });
+
+// Test video 30.11.2026: the name stood twice on one screen — in the top bar
+// and big under the cover. The bar's name appears once the big one is gone.
+describe('ClubDetail — the bar\'s name only after the big title has scrolled away', () => {
+  it('hidden while the big title is in view, shown once it has gone under the bar', async () => {
+    const observers = [];
+    const Original = window.IntersectionObserver;
+    window.IntersectionObserver = class {
+      constructor(cb, opts) { this.cb = cb; this.opts = opts; observers.push(this); }
+      observe(el) { this.el = el; }
+      disconnect() {}
+    };
+    try {
+      world.member = true; world.eventsStatus = 200; world.clubType = 'official';
+      await renderClub();
+      const barTitle = await screen.findByRole('heading', { level: 1 });
+      expect(barTitle).toHaveClass('cd-top-title--hidden');
+      const io = observers.find((o) => o.el?.classList.contains('cd-title'));
+      expect(io.opts.rootMargin).toBe('-72px 0px 0px 0px');
+      await act(async () => { io.cb([{ isIntersecting: false }]); });
+      expect(barTitle).not.toHaveClass('cd-top-title--hidden');
+      await act(async () => { io.cb([{ isIntersecting: true }]); });
+      expect(barTitle).toHaveClass('cd-top-title--hidden');
+    } finally {
+      window.IntersectionObserver = Original;
+    }
+  });
+
+  it('without IntersectionObserver both stay as before', async () => {
+    const Original = window.IntersectionObserver;
+    delete window.IntersectionObserver;
+    try {
+      await renderClub();
+      expect(await screen.findByRole('heading', { level: 1 })).not.toHaveClass('cd-top-title--hidden');
+    } finally {
+      if (Original) window.IntersectionObserver = Original;
+    }
+  });
+});

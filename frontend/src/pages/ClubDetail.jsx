@@ -22,6 +22,7 @@ import { ALLOWED_COUNTRIES } from '../utils/regions';
 import { proUpsellAllowed } from '../utils/platform';
 import { usePaymentsConfig } from '../utils/paymentsConfig';
 import { markLoaded } from '../utils/images';
+import { glueTrailingEmoji } from '../utils/emoji';
 import '../styles/club-detail.css';
 
 const today = () => new Date().toISOString().split('T')[0];
@@ -90,6 +91,28 @@ export const ClubDetail = () => {
   // its own key under clubDetail.community.*.
   const isCommunity = !!club && club.club_type !== 'official';
   const typed = (clubKey, communityKey) => t(isCommunity ? `clubDetail.community.${communityKey}` : clubKey);
+
+  // The name in the top bar only once the big title has gone under it (test
+  // video 30.11.2026: the name stood twice on one screen). The bar is about
+  // 64px tall plus the notch, hence the top margin of the observed area.
+  // Without IntersectionObserver (old browsers, tests) both stay as before.
+  const bigTitleRef = useRef(null);
+  const [bigTitleVisible, setBigTitleVisible] = useState(true);
+  const hasClub = !!club;
+  useEffect(() => {
+    if (typeof IntersectionObserver !== 'function') {
+      setBigTitleVisible(false);
+      return undefined;
+    }
+    const el = bigTitleRef.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => setBigTitleVisible(entry.isIntersecting),
+      { rootMargin: '-72px 0px 0px 0px', threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasClub, loading]);
   // Tina's partner letter, open with the reason it came up for.
   const [partnerSheet, setPartnerSheet] = useState(null);
   // What the embedded deal form holds: { payload, missing, uploading }.
@@ -545,7 +568,10 @@ export const ClubDetail = () => {
               <path d="M19 12H5M12 19l-7-7 7-7"/>
             </svg>
           </button>
-          <h1 className="cd-top-title">{club.name || club.title}</h1>
+          {/* Shown once the big title below has scrolled under the bar — the
+              name stood twice on the screen (test video 30.11.2026). Hidden
+              only visually: it stays the page's heading. */}
+          <h1 className={`cd-top-title${bigTitleVisible ? ' cd-top-title--hidden' : ''}`}>{club.name || club.title}</h1>
           {/* Manage (gear) — owner OR co-manager, opens club verwalten. Share
               moved into the body so every visitor still has it (Robert 2026-06-16). */}
           {canManage && (
@@ -630,7 +656,7 @@ export const ClubDetail = () => {
         {/* ── Body ─────────────────────────────────────────────── */}
         <div className="cd-body">
           <div className="cd-title-row">
-            <h2 className="cd-title">{club.name || club.title}</h2>
+            <h2 className="cd-title" ref={bigTitleRef}>{glueTrailingEmoji(club.name || club.title)}</h2>
             {/* Multi-category: one chip per category (falls back to the single
                 primary `category`), wrapped so they sit in a row. */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>

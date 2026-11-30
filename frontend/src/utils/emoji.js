@@ -21,3 +21,18 @@ export const isEmojiOnly = (text) => {
   }
   return true;
 };
+
+/**
+ * Keeps emoji at the end of a name on the line of the word before them:
+ * „Girls Just Wanna Have Fun 🪩 🍸“ broke so that 🍸 stood alone in the
+ * second line of the club page's title (test video 30.11.2026). The spaces
+ * before the trailing emoji become non-breaking; nothing else changes.
+ */
+export const glueTrailingEmoji = (text) => {
+  if (typeof text !== 'string') return text;
+  const words = text.trim().split(/\s+/);
+  let k = words.length;
+  while (k > 1 && isEmojiOnly(words[k - 1])) k -= 1;
+  if (k === words.length) return text;
+  return [...words.slice(0, k - 1), words.slice(k - 1).join('\u00A0')].join(' ');
+};

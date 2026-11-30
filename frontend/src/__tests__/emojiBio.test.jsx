@@ -23,3 +23,16 @@ describe('isEmojiOnly', () => {
     expect(isEmojiOnly(null)).toBe(false);
   });
 });
+
+describe('glueTrailingEmoji', () => {
+  it('keeps the emoji at the end of a name with the word before them', async () => {
+    const { glueTrailingEmoji } = await import('../utils/emoji');
+    expect(glueTrailingEmoji('Girls Just Wanna Have Fun 🪩 🍸')).toBe('Girls Just Wanna Have Fun\u00A0🪩\u00A0🍸');
+    expect(glueTrailingEmoji('Bar Abend 🍹')).toBe('Bar Abend\u00A0🍹');
+    // Nothing to glue: unchanged.
+    expect(glueTrailingEmoji('Laufclub Prater')).toBe('Laufclub Prater');
+    expect(glueTrailingEmoji('🍹 Cocktails')).toBe('🍹 Cocktails');
+    expect(glueTrailingEmoji('🍹')).toBe('🍹');
+    expect(glueTrailingEmoji(null)).toBeNull();
+  });
+});

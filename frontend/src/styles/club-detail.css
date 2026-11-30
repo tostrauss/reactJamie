@@ -78,7 +78,12 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: opacity 0.2s ease;
 }
+/* The name in the bar fades in once the big title below has gone under the
+   bar (ClubDetail.jsx, IntersectionObserver) — it stood twice on one screen
+   (test video 30.11.2026). It keeps its place, so the bar never shifts. */
+.cd-top-title--hidden { opacity: 0; }
 
 /* ── Cover ────────────────────────────────────────────── */
 .cd-cover {
@@ -147,6 +152,11 @@
   gap: 8px;
   padding: 4px 14px;
   overflow-x: auto;
+  /* Soft edges instead of faces cut off hard at both sides (test video
+     30.11.2026). The 14px side padding equals the fade, so the first and the
+     last face stand clear at the ends. Only the mask's alpha counts. */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, var(--bg-primary) 14px, var(--bg-primary) calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, var(--bg-primary) 14px, var(--bg-primary) calc(100% - 14px), transparent 100%);
   overflow-y: hidden;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
@@ -218,6 +228,9 @@
 }
 .cd-title {
   margin: 0;
+  /* Even lines: a name does not leave one word (or its emoji, which
+     glueTrailingEmoji keeps with the last word) alone in line 2. */
+  text-wrap: balance;
   font-size: 26px;
   font-weight: 900;
   letter-spacing: -0.4px;
