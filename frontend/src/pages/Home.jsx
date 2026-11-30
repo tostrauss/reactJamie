@@ -26,19 +26,6 @@ const DEAL_INTERVAL_HOME = 8;
 
 const MapView = lazyWithReload(() => import("../components/MapView"));
 
-// category name (lowercase) → emoji, flattened from the shared hierarchy so the
-// Clubs-tab category bar shows the same icons as the Events page and everywhere
-// else. Mirrors the helper in Events.jsx.
-const CAT_EMOJI = (() => {
-  const m = {};
-  for (const main of CATEGORY_HIERARCHY) {
-    if (main.label) m[main.label.toLowerCase()] = main.icon;
-    for (const sub of (main.subs || [])) m[sub.name.toLowerCase()] = sub.icon;
-  }
-  return m;
-})();
-const catEmojiFor = (cat) => CAT_EMOJI[(cat || '').toLowerCase()] || '🎉';
-
 const AgeRangeSlider = ({ value, onChange }) => {
   const MIN = 18, MAX = 70;
   const [lo, hi] = value;
@@ -930,7 +917,6 @@ export const Home = () => {
                       <CommunityCard
                         key={club.id}
                         community={club}
-                        emojiFor={catEmojiFor}
                         onClick={() => handleCardClick(club.id, 'club')}
                       />
                     ))}
@@ -989,7 +975,6 @@ export const Home = () => {
                       <ClubCard
                         key={club.id}
                         club={club}
-                        emojiFor={catEmojiFor}
                         onOpen={() => handleCardClick(club.id, 'club')}
                       />
                     ))}
@@ -1095,7 +1080,7 @@ export const Home = () => {
                         onClick={() => toggleStagedKategorie(cat.id)}
                         type="button"
                       >
-                        <span style={{ marginRight: 6 }}>{cat.icon}</span>{cat.label}
+                        {cat.label}
                       </button>
                     );
                   })}

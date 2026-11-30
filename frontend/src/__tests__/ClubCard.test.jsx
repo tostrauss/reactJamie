@@ -14,8 +14,7 @@ const club = (over = {}) => ({
   image_url: 'https://app.jamie-app.com/media/uploads/krieau.webp', is_private: false, is_paid_partner: false, ...over,
 });
 const onOpen = vi.fn();
-const emojiFor = (c) => ({ Bar: '🍸', Laufen: '🏃' }[c] || '✨');
-const renderCard = (over, props = {}) => render(<ClubCard club={club(over)} emojiFor={emojiFor} onOpen={onOpen} {...props} />);
+const renderCard = (over, props = {}) => render(<ClubCard club={club(over)} onOpen={onOpen} {...props} />);
 const card = () => document.querySelector('.club-card');
 const bubble = () => document.querySelector('.community-card-category')?.textContent ?? null;
 const tick = () => document.querySelector('.club-card-verified');
@@ -36,15 +35,17 @@ describe('ClubCard — the same card as a community', () => {
     expect(card().textContent).not.toMatch(/anstehende/);
   });
 
-  it('the bubble: the club\'s own category line first, else the first category with its emoji, else the plain category', () => {
+  // Tobi 30.11.2026: no category emoji on the cards any more — the bubble is
+  // exactly the text, nothing in front of it.
+  it('the bubble: the club\'s own category line first, else the first category as plain text — no emoji', () => {
     renderCard();
     expect(bubble()).toBe('Bar-Hopping · Rooftop');
     document.body.innerHTML = '';
     renderCard({ category_label: null });
-    expect(bubble()).toBe('🍸 Bar');
+    expect(bubble()).toBe('Bar');
     document.body.innerHTML = '';
     renderCard({ category_label: '', categories: [], category: 'Laufen' });
-    expect(bubble()).toBe('🏃 Laufen');
+    expect(bubble()).toBe('Laufen');
     document.body.innerHTML = '';
     renderCard({ category_label: null, categories: null, category: null });
     expect(bubble()).toBeNull();

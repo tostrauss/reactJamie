@@ -2,22 +2,9 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { clubs as clubsApi } from '../utils/api';
-import { CATEGORY_HIERARCHY } from '../utils/categories';
 import { utcDayStart, viennaTodayUTC } from '../utils/recurrence';
 import { EventCard } from '../components/EventCard';
 import '../styles/home.css';
-
-// category name (lowercase) → emoji, flattened from the shared hierarchy so the
-// filter pills match the icons used everywhere else.
-const CAT_EMOJI = (() => {
-  const m = {};
-  for (const main of CATEGORY_HIERARCHY) {
-    if (main.label) m[main.label.toLowerCase()] = main.icon;
-    for (const sub of (main.subs || [])) m[sub.name.toLowerCase()] = sub.icon;
-  }
-  return m;
-})();
-const emojiFor = (cat) => CAT_EMOJI[(cat || '').toLowerCase()] || '🎉';
 
 // Event dates are Vienna wall-clock tagged UTC (see utils/recurrence.js), and
 // EventCard renders them with timeZone:'UTC'. These filters read them with the
@@ -162,7 +149,8 @@ export const Events = () => {
               className={`events-filter-pill${category === cat ? ' active' : ''}`}
               onClick={() => setCategory(category === cat ? null : cat)}
             >
-              {emojiFor(cat)} {cat}
+              {/* Plain text, no category emoji (Tobi 30.11.2026). */}
+              {cat}
             </button>
           ))}
         </div>

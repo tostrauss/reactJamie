@@ -24,19 +24,19 @@ import '../styles/club-card.css';
  *   „Events entdecken“ under the picture.
  *
  * The bubble shows the club's own category line („Bar-Hopping · Rooftop“,
- * category_label) where it has one, else its first category with the emoji
- * like a community, else the plain category.
+ * category_label) where it has one, else its first category — plain text,
+ * like a community. No category emoji on either card since Tobi's test video
+ * (30.11.2026); the map pins keep theirs (utils/categories.js).
  *
  * Card and button both open /club/:id — that is where this club's own events
  * are listed. The segment's hero button is the one for the global /events.
  */
-export const ClubCard = memo(({ club, emojiFor, onOpen }) => {
+export const ClubCard = memo(({ club, onOpen }) => {
   const { t } = useTranslation();
 
   const name = club.name || club.title || '';
   const first = (Array.isArray(club.categories) && club.categories[0]) || club.category || null;
-  const bubble = club.category_label
-    || (first ? `${emojiFor ? `${emojiFor(first)} ` : ''}${first}` : null);
+  const bubble = club.category_label || first;
   // The server sends member_count on some surfaces and members_count on others.
   const members = club.member_count ?? club.members_count ?? 0;
 

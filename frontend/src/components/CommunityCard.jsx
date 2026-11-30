@@ -37,7 +37,7 @@ export const CoverImage = memo(({ src, alt, fallbackChar }) => {
   );
 });
 
-export const CommunityCard = memo(({ community, emojiFor, onClick }) => {
+export const CommunityCard = memo(({ community, onClick }) => {
   const { t } = useTranslation();
 
   const name = community.name || community.title || '';
@@ -60,11 +60,8 @@ export const CommunityCard = memo(({ community, emojiFor, onClick }) => {
     >
       <div className="card-header">
         <div className="card-text-area">
-          {category && (
-            <span className="community-card-category">
-              {emojiFor ? `${emojiFor(category)} ` : ''}{category}
-            </span>
-          )}
+          {/* Plain text, no category emoji (Tobi 30.11.2026). */}
+          {category && <span className="community-card-category">{category}</span>}
           {/* Hyphens → U+2011 so a name like "Bar-Hopping" does not wrap
               (same treatment as GroupCard). */}
           <h3 className="card-title community-card-title">{name.replace(/-/g, '‑')}</h3>

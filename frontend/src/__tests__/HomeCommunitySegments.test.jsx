@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AuthContext } from '../context/AuthContext';
+import { CATEGORY_HIERARCHY } from '../utils/categories';
 
 // The Entdecken tab after the Community/Club split (Tina, 22.10.2026).
 // What this pins down: the tab keeps its URL value, each segment asks the
@@ -206,7 +207,8 @@ describe('Entdecken — cards and rows', () => {
     vi.mocked(clubs.getAll).mockResolvedValue({ data: [community(1, 'Laufclub Prater')] });
     const { findByText, container } = renderHome();
     await findByText('Laufclub Prater');
-    expect(container.querySelector('.community-card-category').textContent).toContain('Laufen');
+    // Exactly the text — no category emoji in front of it (Tobi 30.11.2026).
+    expect(container.querySelector('.community-card-category').textContent).toBe('Laufen');
     expect(await findByText('home.clubRow.members(12)')).toBeTruthy();
   });
 
@@ -314,6 +316,20 @@ describe('Entdecken — a club deal released into the Gruppen feed', () => {
     const { findByText, container } = renderHome('?tab=clubs&seg=clubs');
     await findByText('Laufclub Wien');
     expect(container.querySelector('.deal-rows')).toBeNull();
+  });
+});
+
+// Tobi's test video, 30.11.2026: no category emoji in the filters either. The
+// symbols stay in utils/categories.js — the map pins and memory placeholders
+// still use them.
+describe('Filter sheet — categories without emoji', () => {
+  it('lists the categories as plain text', async () => {
+    const { findByRole, container } = renderHome('?tab=gruppen');
+    fireEvent.click(await findByRole('button', { name: 'home.search.filterAria' }));
+    const section = [...container.querySelectorAll('.filter-section')]
+      .find((s) => s.querySelector('.filter-section-title')?.textContent === 'home.filter.categories');
+    expect([...section.querySelectorAll('.filter-pill')].map((p) => p.textContent))
+      .toEqual(CATEGORY_HIERARCHY.map((c) => c.label));
   });
 });
 
