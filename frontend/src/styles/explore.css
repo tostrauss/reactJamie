@@ -2208,23 +2208,26 @@
   padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 12px;
   background: var(--bg-primary);
 }
+/* The round back arrow of the other pages (club page, create forms) —
+   test video 30.11.2026: a small „‹ zurück" pill existed only here. */
 .sm-back {
   flex-shrink: 0;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 4px;
-  height: 36px;
-  padding: 0 14px 0 8px;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
-  background: var(--bg-card);
-  color: var(--text-white);
-  font-size: 14px;
-  font-weight: 700;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-light);
   font-family: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
+.sm-back:active { background: rgba(255, 255, 255, 0.16); }
 .sm-title {
   flex: 1;
   min-width: 0;

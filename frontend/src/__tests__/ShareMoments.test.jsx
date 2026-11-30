@@ -48,11 +48,16 @@ beforeEach(() => {
   vi.mocked(upload.image).mockResolvedValue({ data: { url: '/media/new.jpg' } });
 });
 
-describe('ShareMoments — „Warst du dabei..“', () => {
-  it('has its title and „zurück", and asks per event by name (Tina 07.11.2026)', async () => {
+describe('ShareMoments — „Warst du dabei?“', () => {
+  // Test video 30.11.2026: „Warst du dabei..“ with two dots and a small
+  // „‹ zurück“ pill that existed nowhere else — now the question mark and
+  // the round back arrow of every other page.
+  it('has its title and the round back arrow, and asks per event by name (Tina 07.11.2026)', async () => {
     await renderPage([prompt(), prompt({ id: 2, name: 'Wandern', owner_id: 2, image_url: '/media/w.jpg' })]);
-    expect(screen.getByRole('heading', { name: 'Warst du dabei..' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /zurück/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Warst du dabei?' })).toBeTruthy();
+    const back = screen.getByRole('button', { name: 'Zurück' });
+    expect(back).toHaveClass('sm-back');
+    expect(back.textContent).toBe('');
     expect(screen.queryByRole('tab')).toBeNull();
     // Same copy for owner and participant since 07.11.2026 — the prompt names
     // the event instead of explaining cover vs. gallery.
@@ -115,9 +120,9 @@ describe('ShareMoments — „Warst du dabei..“', () => {
     expect(groups.addPhoto).not.toHaveBeenCalled();
   });
 
-  it('„zurück" without in-app history lands on Explore', async () => {
+  it('the back arrow without in-app history lands on Explore', async () => {
     await renderPage([]);
-    fireEvent.click(screen.getByRole('button', { name: /zurück/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Zurück' }));
     expect(screen.getByText('EXPLORE')).toBeTruthy();
   });
 });

@@ -117,12 +117,13 @@ export const ShareMoments = () => {
   return (
     <div className="explore-container">
       <div className="sm-header">
-        <button type="button" className="sm-back" onClick={goBack}>
+        {/* The round back arrow of every other page — the small „‹ zurück“
+            pill existed only here (test video 30.11.2026). */}
+        <button type="button" className="sm-back" onClick={goBack} aria-label={t('common.back')}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" />
+               strokeWidth="2.5" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
-          {t('explore.share.back')}
         </button>
         <h1 className="sm-title">{t('explore.share.title')}</h1>
       </div>

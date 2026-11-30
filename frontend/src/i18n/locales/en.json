@@ -493,8 +493,7 @@
       "subtitle": "Share your best moments with the community."
     },
     "share": {
-      "title": "Were you there..",
-      "back": "back",
+      "title": "Were you there?",
       "photoCta": "📸 Share your photo",
       "photoHint": "It shows up in this meetup's Memories.",
       "empty": "No meetup waiting right now — after your next event you'll find it here.",
