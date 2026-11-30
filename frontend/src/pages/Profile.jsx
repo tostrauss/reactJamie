@@ -20,6 +20,7 @@ import { GroupAvatar } from '../components/ChatAvatar';
 import { needsGroupFaces, useGroupFaces } from '../utils/groupPreviews';
 import { tierEmoji, tierMinEvents } from '../utils/attendanceTiers';
 import { safeStorage } from '../utils/safeStorage';
+import { isEmojiOnly } from '../utils/emoji';
 import '../styles/home.css';
 import '../styles/profile.css';
 
@@ -478,11 +479,27 @@ export const Profile = () => {
             </div>
           )}
 
-          {/* Bio card */}
+          {/* Bio card. A bio of emoji only is drawn large — a row of small
+              symbols read like decoration (test video 30.11.2026) — and the
+              pencil says what the card is: your own text, changed in the
+              profile editor. */}
           {user?.bio && (
             <div className="profile-bio-card">
-              <p className="profile-bio-card-title">{t('profile.bioCardTitle')}</p>
-              <p className="profile-bio">{user.bio}</p>
+              <div className="profile-bio-card-head">
+                <p className="profile-bio-card-title">{t('profile.bioCardTitle')}</p>
+                <button
+                  type="button"
+                  className="profile-bio-edit"
+                  onClick={() => navigate('/profile/edit')}
+                  aria-label={t('profile.bioEditAria')}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+                  </svg>
+                </button>
+              </div>
+              <p className={`profile-bio${isEmojiOnly(user.bio) ? ' profile-bio--emoji' : ''}`}>{user.bio}</p>
             </div>
           )}
 

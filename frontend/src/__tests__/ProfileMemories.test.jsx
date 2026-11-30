@@ -386,3 +386,34 @@ describe('Profile — the favourites wear the chat list picture', () => {
     expect(tile('Lauftreff').querySelector('[data-glyph="club"]')).toBeTruthy();
   });
 });
+
+// Test video 30.11.2026: „Über Dich!“ showed a bio of emoji only as a row of
+// small symbols without any explanation. Emoji only are drawn large, and the
+// card's pencil opens the editor — it says what the card is.
+describe('Profile — „Über Dich!“', () => {
+  const renderWith = async (bio) => {
+    render(
+      <AuthContext.Provider value={{ user: { ...USER, bio }, setUser: vi.fn() }}>
+        <MemoryRouter initialEntries={['/profile']}>
+          <Routes>
+            <Route path="/profile" element={<Profile />} />
+            <Route path="*" element={<Where />} />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    await act(async () => {});
+  };
+
+  it('a bio of emoji only is drawn large; the pencil opens the profile editor', async () => {
+    await renderWith('🎾🏀⚽🛹');
+    expect(screen.getByText('🎾🏀⚽🛹')).toHaveClass('profile-bio', 'profile-bio--emoji');
+    fireEvent.click(screen.getByRole('button', { name: 'Beschreibung bearbeiten' }));
+    expect(where()).toBe('/profile/edit');
+  });
+
+  it('words keep their size', async () => {
+    await renderWith('Tennis, Laufen und gutes Essen 🎾');
+    expect(screen.getByText('Tennis, Laufen und gutes Essen 🎾')).not.toHaveClass('profile-bio--emoji');
+  });
+});

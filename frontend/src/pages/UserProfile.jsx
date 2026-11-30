@@ -15,6 +15,7 @@ import { ProfilePhotoCarousel } from '../components/ProfilePhotoCarousel';
 import { PinnwandMasonry } from '../components/PinnwandMasonry';
 import { HallOfFameGrid } from '../components/HallOfFameGrid';
 import { removePendingFriend } from '../utils/friendRequests';
+import { isEmojiOnly } from '../utils/emoji';
 import '../styles/home.css'; // .home-spinner (Hall-of-Fame loading state)
 import '../styles/user-profile.css';
 
@@ -326,7 +327,9 @@ export const UserProfile = () => {
       {profile.bio && (
         <div className="up-bio-card">
           <h3 className="up-bio-label">{t('userProfile.bioCardTitle')}</h3>
-          <p className="up-bio-text">{profile.bio}</p>
+          {/* Emoji only → drawn large, as on the own profile (test video
+              30.11.2026): a row of small symbols read like decoration. */}
+          <p className={`up-bio-text${isEmojiOnly(profile.bio) ? ' profile-bio--emoji' : ''}`}>{profile.bio}</p>
         </div>
       )}
 

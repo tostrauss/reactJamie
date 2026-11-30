@@ -198,6 +198,45 @@
   margin: 0 0 10px;
 }
 
+/* Title and the pencil on one line; the pencil opens the profile editor —
+   it says what the card is, the own text (test video 30.11.2026). Its 44px
+   target reaches into the padding so the title line keeps its height. */
+.profile-bio-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.profile-bio-edit {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -12px -12px -12px 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.profile-bio-edit:active { background: var(--bg-hover); color: var(--text-white); }
+
+/* A bio of emoji only, drawn large (utils/emoji.js isEmojiOnly) — small, they
+   read like decoration (test video 30.11.2026). Also on someone else's
+   profile (.up-bio-text). */
+.profile-bio.profile-bio--emoji,
+.up-bio-text.profile-bio--emoji {
+  font-size: 28px;
+  line-height: 1.35;
+  letter-spacing: 3px;
+  overflow-wrap: anywhere;
+}
+
 /* Song section below pinnwand */
 .profile-song-section {
   margin-top: 20px;

@@ -1158,6 +1158,7 @@
     },
     "progressFmt": "{{percent}}% profile complete",
     "bioCardTitle": "About you!",
+    "bioEditAria": "Edit your description",
     "favoritesTitle": "Favorites",
     "clubBadge": "Club",
     "stats": {

@@ -1158,6 +1158,7 @@
     },
     "progressFmt": "{{percent}}% Profil vollständig",
     "bioCardTitle": "Über Dich!",
+    "bioEditAria": "Beschreibung bearbeiten",
     "favoritesTitle": "Favoriten",
     "clubBadge": "Club",
     "stats": {
