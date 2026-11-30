@@ -903,12 +903,6 @@
   padding-bottom: 20px;
 }
 
-/* First section ("Meine Clubs") needs breathing room from the sticky search
-   bar above it — without it the heading reads as cramped against the input. */
-.clubs-feed > .clubs-section:first-child {
-  margin-top: 18px;
-}
-
 .clubs-section {
   margin-bottom: 28px;
 }
@@ -3067,11 +3061,16 @@ input:checked + .slider:before {
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Segmented pills ──────────────────────────────────────────────── */
+/* 14px on top (Tobi 30.11.2026): the box sat ~3px under the coral line of
+   the active tab. Only the box gets it — .tabs-container and .tab.active::after
+   are shared with the Gruppen tab and ChatList. .clubs-feed has no top
+   padding, so with the profile banner above, this margin collapses into the
+   banner's 16px bottom margin instead of adding to it. */
 .community-seg {
   display: flex;
   gap: 6px;
   padding: 4px;
-  margin: 0 0 18px;
+  margin: 14px 0 18px;
   background: var(--bg-card);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-full, 999px);

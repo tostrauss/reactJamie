@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import fs from 'node:fs';
+import path from 'node:path';
 import { AuthContext } from '../context/AuthContext';
 
 // The Entdecken tab after the Community/Club split (Tina, 22.10.2026).
@@ -312,5 +314,22 @@ describe('Entdecken — a club deal released into the Gruppen feed', () => {
     const { findByText, container } = renderHome('?tab=clubs&seg=clubs');
     await findByText('Laufclub Wien');
     expect(container.querySelector('.deal-rows')).toBeNull();
+  });
+});
+
+// jsdom loads no stylesheet, so the spacing is pinned on the file (pattern of
+// ClubCard.test.jsx).
+describe('home.css — Community tab', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '../styles/home.css'), 'utf8');
+  const block = (selector) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const m = css.match(new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`, 'm'));
+    return m ? m[1] : null;
+  };
+
+  // Tobi 30.11.2026: the box sat ~3px under the coral tab line. The gap sits
+  // on the box itself — the tab row is shared with the Gruppen tab and ChatList.
+  it('the Communities/Clubs box keeps 14px to the tab line', () => {
+    expect(block('.community-seg')).toMatch(/margin:\s*14px 0 18px/);
   });
 });
