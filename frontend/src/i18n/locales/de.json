@@ -1134,7 +1134,18 @@
       "voteError": "Deine Stimme konnte nicht gespeichert werden.",
       "createError": "Umfrage konnte nicht gesendet werden.",
       "closeError": "Umfrage konnte nicht beendet werden.",
-      "discardConfirm": "Umfrage verwerfen?"
+      "discardConfirm": "Umfrage verwerfen?",
+      "votersVisibleSelf": "Du siehst, wer wie abstimmt.",
+      "votersVisibleNamed": "{{name}} sieht, wer wie abstimmt.",
+      "votersVisibleCreator": "Wer die Umfrage erstellt hat, sieht, wer wie abstimmt.",
+      "showVoters": "Stimmen ansehen",
+      "votersTitle": "Stimmen",
+      "votersClose": "Schließen",
+      "votersNone": "Noch keine Stimme",
+      "votersOthers_one": "Dazu {{count}} weitere Stimme ohne Namen.",
+      "votersOthers_other": "Dazu {{count}} weitere Stimmen ohne Namen.",
+      "votersError": "Die Stimmen konnten nicht geladen werden.",
+      "votersRetry": "Erneut versuchen"
     }
   },
   "profile": {

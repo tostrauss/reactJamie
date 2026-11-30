@@ -25,6 +25,7 @@ import useSwipeBack from '../hooks/useSwipeBack';
 import { dropVanished, quoteIdOf } from '../utils/chatMerge';
 import { PollMessage } from '../components/PollMessage';
 import { PollComposerSheet } from '../components/PollComposerSheet';
+import { PollVotersSheet } from '../components/PollVotersSheet';
 import { usePollVotes } from '../hooks/usePollVotes';
 import { isRenderablePoll, mergePoll } from '../utils/polls';
 import { linkifyText } from '../utils/linkify';
@@ -207,12 +208,16 @@ export const ChatPage = () => {
     onError: (err) => toast.error(serverErrorMessage(err, t, 'chat.poll.voteError')),
   });
   const [pollSheetOpen, setPollSheetOpen] = useState(false);
+  // „Stimmen ansehen“ (Tobi 30.11.2026): the id of the own poll whose voters
+  // sheet is open — only ever set from the creator's own bubble.
+  const [votersFor, setVotersFor] = useState(null);
   // The /chat/:groupId route is not keyed — ChatPage is REUSED when an in-app
   // navigation (an iOS push banner tap) switches chats. Per-chat UI must not
   // come along: an open poll draft would otherwise be sent into the NEW group,
   // a reply quote or an action sheet would point at the old chat's message.
   useEffect(() => {
     setPollSheetOpen(false);
+    setVotersFor(null);
     setReplyTo(null);
     setActionMsg(null);
   }, [groupId]);
@@ -706,6 +711,11 @@ export const ChatPage = () => {
     }
   };
 
+  // The voters sheet follows its row: every merged poll_update or catch-up
+  // hands it the new version (it reloads), a deleted poll closes it.
+  const votersMsg = votersFor == null ? null
+    : messageList.find((m) => m.id === votersFor && m.message_type === 'poll' && isRenderablePoll(m.poll)) ?? null;
+
   // While the chat loads the header with its back button is already there —
   // a bare „Laden...“ on an empty screen looked broken and left no way back
   // (test round 18.11.2026).
@@ -894,6 +904,9 @@ export const ChatPage = () => {
                       memberCount={group?.members_count || 0}
                       locale={dateLocale}
                       onVote={(choices) => pollVotes.vote(msg, choices)}
+                      authorName={msg.user_name}
+                      isAuthor={mine}
+                      onShowVoters={mine ? () => setVotersFor(msg.id) : undefined}
                     />
                   ) : (
                     <div className="message-content">{linkifyText(msg.content)}</div>
@@ -947,6 +960,18 @@ export const ChatPage = () => {
           locale={dateLocale}
           onSubmit={handleCreatePoll}
           onClose={() => setPollSheetOpen(false)}
+        />
+      )}
+
+      {/* „Stimmen ansehen“ — also a direct child of .chat-page. */}
+      {votersMsg && (
+        <PollVotersSheet
+          key={votersMsg.id}
+          groupId={groupId}
+          messageId={votersMsg.id}
+          poll={votersMsg.poll}
+          locale={dateLocale}
+          onClose={() => setVotersFor(null)}
         />
       )}
 

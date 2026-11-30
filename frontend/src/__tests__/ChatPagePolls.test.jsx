@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, act, fireEvent } from '@testing-library/react';
+import { render, screen, act, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { SocketContext } from '../context/SocketContext';
@@ -13,7 +13,7 @@ vi.mock('../hooks/useSwipeBack', () => ({ default: () => {} }));
 vi.mock('../context/ToastContext', () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), info: vi.fn() }) }));
 vi.mock('../utils/api', () => ({
   groups: { getById: vi.fn() },
-  messages: { get: vi.fn(), markRead: vi.fn(() => Promise.resolve()), votePoll: vi.fn(), closePoll: vi.fn() },
+  messages: { get: vi.fn(), markRead: vi.fn(() => Promise.resolve()), votePoll: vi.fn(), closePoll: vi.fn(), pollVoters: vi.fn() },
   upload: {},
 }));
 const { groups, messages } = await import('../utils/api');
@@ -52,7 +52,7 @@ const group = (over = {}) => ({ id: 5, name: 'Wandern', type: 'group', owner_id:
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
-  for (const fn of [groups.getById, messages.get, messages.votePoll, messages.closePoll]) vi.mocked(fn).mockReset();
+  for (const fn of [groups.getById, messages.get, messages.votePoll, messages.closePoll, messages.pollVoters]) vi.mocked(fn).mockReset();
 });
 
 describe('ChatPage — polls', () => {
@@ -133,5 +133,55 @@ describe('ChatPage — polls', () => {
     await renderChat({ rows: [], group: group() });
     fireEvent.click(screen.getByRole('button', { name: 'Umfrage erstellen' }));
     expect(screen.getByRole('dialog', { name: 'Neue Umfrage' })).toBeTruthy();
+  });
+
+  // „Stimmen ansehen“ (Tobi 30.11.2026): polls made with POLL_VOTERS_VISIBLE on.
+  const person = (id, name) => ({ id, name, avatar_url: null, age: 30 });
+  it('a visible poll: everybody reads who sees the votes; only its creator opens the list, which reloads on its own poll_update', async () => {
+    vi.mocked(messages.pollVoters)
+      .mockResolvedValueOnce({ data: { options: [{ pos: 0, voters: [] }, { pos: 1, voters: [person(2, 'Bea')] }], others: 0 } })
+      .mockResolvedValueOnce({ data: { options: [{ pos: 0, voters: [person(3, 'Cem')] }, { pos: 1, voters: [person(2, 'Bea')] }], others: 1 } });
+    const socket = await renderChat({ rows: [
+      pollRow(1, { id: 78, poll: summary({ voters_visible: true }) }),
+      pollRow(2, { id: 79, poll: summary({ voters_visible: true }) }),
+    ], group: group() });
+    expect(screen.getByText('Du siehst, wer wie abstimmt.')).toBeTruthy();
+    expect(screen.getByText('Bea sieht, wer wie abstimmt.')).toBeTruthy();
+    const buttons = screen.getAllByRole('button', { name: 'Stimmen ansehen' });
+    expect(buttons).toHaveLength(1); // on Ann's own poll only
+    expect(buttons[0].closest('.message').id).toBe('msg-78');
+    await act(async () => { fireEvent.click(buttons[0]); });
+    expect(messages.pollVoters).toHaveBeenCalledWith('5', 78);
+    const dialog = screen.getByRole('dialog', { name: 'Stimmen' });
+    expect(within(dialog).getByText('Bea')).toBeTruthy();
+
+    // Another poll's update leaves the list alone; one for this poll reloads it.
+    await act(async () => { socket.handlers.poll_update({ messageId: 79, groupId: 5, poll: summary({ voters_visible: true, version: 2, voter_count: 1 }) }); });
+    expect(messages.pollVoters).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      socket.handlers.poll_update({ messageId: 78, groupId: 5, poll: summary({ voters_visible: true, version: 2, voter_count: 3,
+        options: [{ pos: 0, label: 'Bowling', votes: 2 }, { pos: 1, label: 'Kino', votes: 1 }] }) });
+    });
+    expect(messages.pollVoters).toHaveBeenCalledTimes(2);
+    expect(within(dialog).getByText('Cem')).toBeTruthy();
+    expect(within(dialog).getByText('Dazu 1 weitere Stimme ohne Namen.')).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Schließen' }));
+    expect(screen.queryByRole('dialog', { name: 'Stimmen' })).toBeNull();
+  });
+
+  it('anonymous polls offer no list, not even to their creator', async () => {
+    await renderChat({ rows: [pollRow(1, { id: 78 })], group: group() });
+    expect(screen.queryByText(/wer wie abstimmt/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Stimmen ansehen' })).toBeNull();
+  });
+
+  it('a deleted poll takes its open list with it', async () => {
+    vi.mocked(messages.pollVoters).mockResolvedValue({ data: { options: [{ pos: 0, voters: [] }, { pos: 1, voters: [] }], others: 0 } });
+    const socket = await renderChat({ rows: [pollRow(1, { id: 78, poll: summary({ voters_visible: true }) })], group: group() });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Stimmen ansehen' })); });
+    expect(screen.getByRole('dialog', { name: 'Stimmen' })).toBeTruthy();
+    await act(async () => { socket.handlers.message_deleted({ id: 78 }); });
+    expect(screen.queryByRole('dialog', { name: 'Stimmen' })).toBeNull();
   });
 });

@@ -1134,7 +1134,18 @@
       "voteError": "Couldn't save your vote.",
       "createError": "Couldn't send the poll.",
       "closeError": "Couldn't end the poll.",
-      "discardConfirm": "Discard this poll?"
+      "discardConfirm": "Discard this poll?",
+      "votersVisibleSelf": "You can see who votes for what.",
+      "votersVisibleNamed": "{{name}} can see who votes for what.",
+      "votersVisibleCreator": "Whoever created this poll can see who votes for what.",
+      "showVoters": "View votes",
+      "votersTitle": "Votes",
+      "votersClose": "Close",
+      "votersNone": "No votes yet",
+      "votersOthers_one": "Plus {{count}} more vote without a name.",
+      "votersOthers_other": "Plus {{count}} more votes without names.",
+      "votersError": "Couldn't load the votes.",
+      "votersRetry": "Try again"
     }
   },
   "profile": {

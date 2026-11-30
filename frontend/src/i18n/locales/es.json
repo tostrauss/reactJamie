@@ -1134,7 +1134,18 @@
       "voteError": "No se pudo guardar tu voto.",
       "createError": "No se pudo enviar la encuesta.",
       "closeError": "No se pudo cerrar la encuesta.",
-      "discardConfirm": "¿Descartar la encuesta?"
+      "discardConfirm": "¿Descartar la encuesta?",
+      "votersVisibleSelf": "Ves quién vota qué.",
+      "votersVisibleNamed": "{{name}} ve quién vota qué.",
+      "votersVisibleCreator": "Quien creó la encuesta ve quién vota qué.",
+      "showVoters": "Ver votos",
+      "votersTitle": "Votos",
+      "votersClose": "Cerrar",
+      "votersNone": "Aún no hay votos",
+      "votersOthers_one": "Y {{count}} voto más sin nombre.",
+      "votersOthers_other": "Y {{count}} votos más sin nombre.",
+      "votersError": "No se pudieron cargar los votos.",
+      "votersRetry": "Reintentar"
     }
   },
   "profile": {

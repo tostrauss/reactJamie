@@ -3784,6 +3784,150 @@ suite('write endpoints against real Postgres', () => {
   });
 
 
+  // ── „Stimmen ansehen“: der Ersteller sieht, wer wie abgestimmt hat (Tobi 30.11.2026) ──
+  // Only polls created while POLL_VOTERS_VISIBLE is on; only their creator,
+  // only while a member. Names only for current members who are not frozen
+  // and not in a block with the creator; everyone else is ONE total.
+  describe('poll voters: only the creator sees who voted how (30.11.2026)', () => {
+    let pl, OW, CR, CM, AD, MEM, GONE, BLK1, BLK2, FRZ, grp, other, oldPoll, poll;
+    const mk = async (email, name, admin = false) => (await db.query(
+      `INSERT INTO users (email, name, date_of_birth, gender, avatar_url, onboarding_completed, auth_provider, is_admin)
+       VALUES ($1,$2,'1995-03-03','female',$3, TRUE, 'email', $4) RETURNING id`, [email, name, avatar, admin])).rows[0].id;
+    const create = (userId, body) => call(pl.createPoll, { userId, params: { groupId: String(grp) }, body });
+    const vote = (userId, messageId, choices) => call(pl.votePoll, { userId, params: { messageId: String(messageId) }, body: { choices } });
+    const voters = (userId, messageId, groupId = grp) =>
+      call(pl.getPollVoters, { userId, params: { groupId: String(groupId), messageId: String(messageId) } });
+    const pollOnPage = async (userId, messageId) => {
+      const page = await call(C.getMessages, { userId, params: { groupId: String(grp) }, query: {} });
+      ok(page);
+      return (Array.isArray(page.body) ? page.body : page.body.messages).find((m) => m.id === messageId);
+    };
+
+    beforeAll(async () => {
+      pl = await import('../../src/controllers/pollController.js');
+      OW = await mk('smoke-pv-owner@x.com', 'Olivia');
+      CR = await mk('smoke-pv-creator@x.com', 'Clara');
+      CM = await mk('smoke-pv-comanager@x.com', 'Conny');
+      AD = await mk('smoke-pv-admin@x.com', 'Adele', true);
+      MEM = await mk('smoke-pv-member@x.com', 'Mara');
+      GONE = await mk('smoke-pv-gone@x.com', 'Greta');
+      BLK1 = await mk('smoke-pv-blocked@x.com', 'Berta');  // the creator blocks her
+      BLK2 = await mk('smoke-pv-blocker@x.com', 'Bruno');  // he blocks the creator
+      FRZ = await mk('smoke-pv-frozen@x.com', 'Frieda');
+      grp = (await db.query(
+        `INSERT INTO groups (name, type, date, owner_id, category, location, max_members)
+         VALUES ('Stimmen-Gruppe','group', NOW() + INTERVAL '3 days', $1, 'Sport', 'Wien', 20) RETURNING id`, [OW])).rows[0].id;
+      await db.query(
+        `INSERT INTO group_members (group_id, user_id, role)
+         SELECT $1::int, u, CASE WHEN u = $2::int THEN 'owner' WHEN u = $3::int THEN 'admin' ELSE 'member' END
+           FROM unnest($4::int[]) AS u`,
+        [grp, OW, CM, [OW, CR, CM, AD, MEM, GONE, BLK1, BLK2, FRZ]]);
+      other = (await db.query(
+        `INSERT INTO groups (name, type, date, owner_id, category, location, max_members)
+         VALUES ('Andere Stimmen-Gruppe','group', NOW() + INTERVAL '3 days', $1, 'Sport', 'Wien', 20) RETURNING id`, [CR])).rows[0].id;
+      await db.query(`INSERT INTO group_members (group_id, user_id, role) VALUES ($1, $2, 'owner')`, [other, CR]);
+    });
+    afterAll(() => { delete process.env.POLL_VOTERS_VISIBLE; });
+
+    it('the migration added message_polls.voters_visible BOOLEAN NOT NULL DEFAULT FALSE', async () => {
+      const { getMigrationHealth } = await import('../../src/config/migrations.js');
+      expect(getMigrationHealth().stepFailures.map(f => f.label || String(f)).filter(l => /poll voters visible/.test(l))).toEqual([]);
+      const col = (await db.query(
+        `SELECT data_type, is_nullable, column_default FROM information_schema.columns
+          WHERE table_name = 'message_polls' AND column_name = 'voters_visible'`)).rows[0];
+      expect(col).toEqual({ data_type: 'boolean', is_nullable: 'NO', column_default: 'false' });
+    });
+
+    it('switch off: a new poll stays anonymous — 403 even for its creator', async () => {
+      delete process.env.POLL_VOTERS_VISIBLE;
+      const res = await create(CR, { kind: 'choice', question: 'Anonym?', options: [{ label: 'Ja' }, { label: 'Nein' }] });
+      expect(res.statusCode).toBe(201);
+      oldPoll = res.body.id;
+      expect(res.body.poll.voters_visible).toBe(false);
+      expect((await db.query('SELECT voters_visible FROM message_polls WHERE message_id = $1', [oldPoll])).rows[0])
+        .toEqual({ voters_visible: false });
+      ok(await vote(MEM, oldPoll, [0]));
+      const r = await voters(CR, oldPoll);
+      expect(r.statusCode).toBe(403);
+      expect(r.body).toMatchObject({ code: 'POLL_VOTERS_FORBIDDEN' });
+    });
+
+    it('switch on: stored visible, the flag reaches everyone (HTTP + room), the content line is unchanged', async () => {
+      process.env.POLL_VOTERS_VISIBLE = 'true';
+      emitted.length = 0;
+      const res = await create(CR, { kind: 'choice', question: 'Was machen wir?', multi: true,
+        options: [{ label: 'Bowling' }, { label: 'Kino' }, { label: 'Pizza' }] });
+      expect(res.statusCode).toBe(201);
+      poll = res.body.id;
+      expect(res.body.poll).toMatchObject({ voters_visible: true, multi: true, voter_count: 0 });
+      expect(res.body.content).toBe('📊 Was machen wir? — Bowling · Kino · Pizza');
+      expect((await db.query('SELECT voters_visible FROM message_polls WHERE message_id = $1', [poll])).rows[0])
+        .toEqual({ voters_visible: true });
+      expect(emitted.find((e) => e.ev === 'receive_message').payload.poll.voters_visible).toBe(true);
+      expect((await pollOnPage(MEM, poll)).poll.voters_visible).toBe(true);
+      expect((await pollOnPage(MEM, oldPoll)).poll.voters_visible).toBe(false);
+    });
+
+    it('names only current members — the leaver, both block directions and the frozen account count only in others', async () => {
+      // Multi-select, every kind of voter.
+      const ballots = [[MEM, [0, 1]], [CR, [1]], [GONE, [2]], [BLK1, [0]], [BLK2, [1, 2]], [FRZ, [0]]];
+      emitted.length = 0;
+      for (const [u, choices] of ballots) ok(await vote(u, poll, choices));
+      // No names over the socket: the room copies carry counts and the flag only.
+      for (const e of emitted.filter((x) => x.ev === 'poll_update')) {
+        expect(e.payload.poll.voters_visible).toBe(true);
+        expect(JSON.stringify(e.payload)).not.toMatch(/Mara|Clara|Greta|Berta|Bruno|Frieda|"voters"/);
+      }
+      // First-vote times pinned, never the real clock: Clara first, then Mara
+      // (who really voted before her), then the rest.
+      const order = [CR, MEM, GONE, BLK1, BLK2, FRZ];
+      for (const [i, u] of order.entries()) {
+        await db.query(
+          `UPDATE message_poll_votes SET created_at = TIMESTAMP '2026-01-05 10:00:00' + $3::int * INTERVAL '1 minute'
+            WHERE message_id = $1 AND user_id = $2`, [poll, u, i]);
+      }
+
+      ok(await call(C.leaveGroup, { userId: GONE, params: { id: String(grp) } }));
+      ok(await call(C.blockUser, { userId: CR, body: { userId: BLK1 } }));
+      ok(await call(C.blockUser, { userId: BLK2, body: { userId: CR } }));
+      ok(await call(C.setUserActive, { userId: AD, params: { id: String(FRZ) }, body: { active: false } }));
+
+      const res = await voters(CR, poll);
+      ok(res);
+      expect(res.body.options.map((o) => [o.pos, o.voters.map((v) => v.id)])).toEqual([[0, [MEM]], [1, [CR, MEM]], [2, []]]);
+      expect(res.body.others).toBe(4);
+      expect(res.body.options[0].voters[0]).toEqual({ id: MEM, name: 'Mara', avatar_url: avatar, age: expect.any(Number) });
+      expect(JSON.stringify(res.body)).not.toMatch(/Greta|Berta|Bruno|Frieda/);
+
+      // The counts everyone sees still hold every ballot (the leaver's too).
+      const p = (await pollOnPage(MEM, poll)).poll;
+      expect(p.voter_count).toBe(6);
+      expect(p.options.map((o) => o.votes)).toEqual([3, 3, 2]);
+    });
+
+    it('nobody but the creator: owner, co-manager, app admin, a plain member → 403', async () => {
+      for (const u of [OW, CM, AD, MEM]) expect((await voters(u, poll)).statusCode, `user ${u}`).toBe(403);
+    });
+
+    it('the poll from before the switch stays 403 with the switch on', async () => {
+      expect((await voters(CR, oldPoll)).statusCode).toBe(403);
+    });
+
+    it('404 for an unknown poll, a poll asked for under another group, a soft-deleted poll', async () => {
+      expect((await voters(CR, 99999999)).statusCode).toBe(404);
+      expect((await voters(CR, poll, other)).statusCode).toBe(404);
+      const gone = await create(CR, { kind: 'choice', question: 'Weg damit?', options: [{ label: 'Ja' }, { label: 'Nein' }] });
+      expect(gone.statusCode).toBe(201);
+      await db.query('UPDATE messages SET is_deleted = TRUE WHERE id = $1', [gone.body.id]);
+      expect((await voters(CR, gone.body.id)).statusCode).toBe(404);
+    });
+
+    it('the creator after leaving the group → 403', async () => {
+      ok(await call(C.leaveGroup, { userId: CR, params: { id: String(grp) } }));
+      expect((await voters(CR, poll)).statusCode).toBe(403);
+    });
+  });
+
   // Profile completeness (10.10.2026): only the onboarding wizard ever set
   // onboarding_completed, so a profile completed in the editor stayed blocked
   // from every group. The rule (utils/profileCompleteness.js) now heals the

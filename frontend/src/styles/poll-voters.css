@@ -1,0 +1,287 @@
+/* ========================================
+   „Stimmen ansehen“ (Tobi 30.11.2026)
+   The visibility line and the button inside the poll bubble (PollMessage)
+   and the sheet that lists who voted how (PollVotersSheet). Loaded by those
+   components themselves. Colours only through the tokens in global.css — no
+   literals; dimming is done with opacity, not with a mixed colour.
+   ======================================== */
+
+/* ── In the bubble ───────────────────────────────────────────────────────── */
+/* „Anna sieht, wer wie abstimmt.“ — right under the question, small and
+   quiet, no emoji: it is there for as long as the poll is. */
+.poll-visibility {
+  margin-top: -4px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Only the creator gets it. A text button across the foot of the card, a
+   44px target like every option. */
+.poll-voters-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 10px 12px 0;
+  border: none;
+  border-top: 1px solid var(--border-default);
+  background: none;
+  color: var(--accent-coral);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.poll-voters-btn:focus-visible {
+  outline: 2px solid var(--accent-coral);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── The sheet ───────────────────────────────────────────────────────────── */
+/* A direct child of .chat-page (like the poll composer): position:absolute,
+   so useChatViewport keeps it inside the visible part above the iOS keyboard.
+   z 1100: above the footer capsule (1000) and the status-bar scrim (150). */
+.pv-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: pv-fade 0.15s ease-out;
+}
+.pv-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bg-primary);
+  opacity: 0.8;
+}
+
+.pv-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  /* Never under the status bar / Dynamic Island; always a strip of backdrop
+     left to tap (same rule as .poll-sheet). */
+  max-height: calc(100% - env(safe-area-inset-top, 0px) - 12px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
+  color: var(--text-light);
+  outline: none;
+  animation: pv-up 0.18s ease-out;
+}
+
+.pv-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 6px 12px 16px;
+  border-bottom: 1px solid var(--border-default);
+}
+.pv-head-text {
+  min-width: 0;
+  padding-top: 6px;
+}
+.pv-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-white);
+}
+.pv-question {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.pv-close {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-light);
+  font-size: 18px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pv-close:focus-visible {
+  outline: 2px solid var(--accent-coral);
+  outline-offset: -4px;
+}
+
+/* The scroll box. Bottom room: on chat pages (no capsule, --nav-overlay-space
+   is 0) the bare safe-area inset; wherever the capsule shows, its band plus
+   air — the rule at --nav-safe-bottom in global.css. */
+.pv-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 16px max(16px, env(safe-area-inset-bottom, 0px), calc(var(--nav-overlay-space, 0px) + 4px));
+}
+
+.pv-option {
+  padding: 12px 0 4px;
+  border-bottom: 1px solid var(--border-default);
+}
+.pv-option:last-of-type {
+  border-bottom: none;
+}
+.pv-option-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-white);
+}
+.pv-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pv-option-count {
+  flex-shrink: 0;
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: var(--bg-input);
+  color: var(--text-light);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pv-people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pv-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 0;
+}
+.pv-person-av {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-hover);
+}
+.pv-person-av--initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-coral);
+  color: var(--text-white);
+  font-size: 15px;
+  font-weight: 700;
+}
+.pv-person-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-white);
+}
+
+.pv-none,
+.pv-others {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.pv-others {
+  margin-top: 14px;
+}
+
+/* Loading: the shape of what comes, gently pulsing. */
+.pv-skeleton {
+  padding-top: 12px;
+}
+.pv-skel-head,
+.pv-skel-line,
+.pv-skel-av {
+  display: block;
+  background: var(--bg-hover);
+  animation: pv-pulse 1.2s ease-in-out infinite;
+}
+.pv-skel-head {
+  width: 45%;
+  height: 14px;
+  margin: 2px 0 10px;
+  border-radius: var(--radius-sm);
+}
+.pv-skel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.pv-skel-av {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.pv-skel-line {
+  width: 55%;
+  height: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.pv-error {
+  padding: 20px 0 8px;
+  text-align: center;
+}
+.pv-error p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.pv-retry {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid var(--accent-coral);
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--accent-coral);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes pv-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pv-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes pv-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-backdrop, .pv-sheet, .pv-skel-head, .pv-skel-line, .pv-skel-av { animation: none; }
+}

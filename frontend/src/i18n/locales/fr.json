@@ -1134,7 +1134,18 @@
       "voteError": "Impossible d'enregistrer ton vote.",
       "createError": "Impossible d'envoyer le sondage.",
       "closeError": "Impossible de clore le sondage.",
-      "discardConfirm": "Abandonner ce sondage ?"
+      "discardConfirm": "Abandonner ce sondage ?",
+      "votersVisibleSelf": "Tu vois qui vote quoi.",
+      "votersVisibleNamed": "{{name}} voit qui vote quoi.",
+      "votersVisibleCreator": "La personne qui a créé le sondage voit qui vote quoi.",
+      "showVoters": "Voir les votes",
+      "votersTitle": "Votes",
+      "votersClose": "Fermer",
+      "votersNone": "Pas encore de vote",
+      "votersOthers_one": "Plus {{count}} autre vote sans nom.",
+      "votersOthers_other": "Plus {{count}} autres votes sans nom.",
+      "votersError": "Impossible de charger les votes.",
+      "votersRetry": "Réessayer"
     }
   },
   "profile": {
