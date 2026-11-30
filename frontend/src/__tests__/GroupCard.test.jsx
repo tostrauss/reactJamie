@@ -111,8 +111,10 @@ describe('GroupCard', () => {
     purchasesEnabled.mockReturnValue(true);
     // baseGroup has members_count: 3 — all members already visible, a lock
     // would imply hidden people that don't exist.
-    render(<MemoryRouter><GroupCard group={baseGroup} isJoined={false} /></MemoryRouter>);
-    await waitFor(() => expect(screen.getAllByRole('button')).toHaveLength(4)); // 4 plain "+" slots
+    const { container } = render(<MemoryRouter><GroupCard group={baseGroup} isJoined={false} /></MemoryRouter>);
+    // 4 free seats — quiet marks since 30.11.2026, no buttons — and no lock.
+    await waitFor(() => expect(container.querySelectorAll('.avatar-slot.empty')).toHaveLength(4));
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
     expect(screen.queryByLabelText('Mit JAMIE Pro alle Mitglieder sehen')).not.toBeInTheDocument();
   });
 
@@ -218,5 +220,23 @@ describe('GroupCard — title beside the badge, time and place', () => {
     const club = { ...baseGroup, type: 'club', location: 'Wien', date: null };
     const r = render(<MemoryRouter><GroupCard group={club} /></MemoryRouter>);
     expect(r.container.querySelector('.card-where-when')).toBeNull();
+  });
+});
+
+// Test video 30.11.2026: the free seats were framed „+“ tiles that looked
+// like buttons — but only opened the group, as a tap on the card does.
+describe('GroupCard — free seats are a quiet mark, no button', () => {
+  it('a small group shows its free seats without any button; a tap on them opens the card', () => {
+    const onClick = vi.fn();
+    const { container } = render(<MemoryRouter><GroupCard group={{ ...baseGroup, members_count: 1, member_previews: [] }} onClick={onClick} /></MemoryRouter>);
+    const seats = container.querySelectorAll('.avatar-slot.empty');
+    expect(seats.length).toBeGreaterThan(0);
+    for (const seat of seats) {
+      expect(seat.querySelector('button')).toBeNull();
+      expect(seat).toHaveAttribute('aria-hidden', 'true');
+      expect(seat.querySelector('.avatar-open-seat')).toBeTruthy();
+    }
+    fireEvent.click(seats[0]);
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

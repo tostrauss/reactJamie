@@ -1,5 +1,4 @@
 import { memo, useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuthContext } from '../context/AuthContext';
 import { nextOccurrence, parseDateDescriptor } from '../utils/recurrence';
@@ -53,7 +52,6 @@ export const GroupCard = memo(({
   onClick,
   onWaitlist
 }) => {
-  const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   usePaymentsConfig(); // re-render when the runtime payments config arrives
   const { user, isPro } = useContext(AuthContext) || {};
@@ -199,20 +197,14 @@ export const GroupCard = memo(({
                 />
               </div>
             ))}
+            {/* A free seat: a quiet mark, no button. The framed „+“ read like
+                one but only opened the group — what a tap on the card does
+                anyway (test video 30.11.2026). */}
             {[...Array(emptySpots)].map((_, idx) => (
-              <div key={`empty-${idx}`} className="avatar-slot empty">
-                <button
-                  className="avatar-gamble"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(`/group/${group.id}`);
-                  }}
-                  aria-label={t('groups.card.joinAria')}
-                >
-                  <svg width="11" height="11" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-                    <path d="M5 1v8M1 5h8"/>
-                  </svg>
-                </button>
+              <div key={`empty-${idx}`} className="avatar-slot empty" aria-hidden="true">
+                <svg className="avatar-open-seat" width="12" height="12" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
+                  <path d="M5 1v8M1 5h8"/>
+                </svg>
               </div>
             ))}
             {/* Last tile: "+N" counter for big groups (no Pro gate). Makes an
