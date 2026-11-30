@@ -430,3 +430,43 @@ brauchen weiterhin den ALTEN Schlüssel.
 **Nächster Drill:** nach der nächsten grösseren Schema-Migration, spätestens
 in 6 Monaten.
 
+### Drill #2 — 2026-11-30, bestanden ✅
+
+Anlass: zwei Schema-Migrationen am selben Tag (`message_polls.voters_visible`,
+`messages.system_kind` samt einmaligem Nachtrag alter Zeilen).
+
+| | |
+|---|---|
+| Objekt | `db/jamie-db-2026-11-30T18-53-54Z.sql.gz.enc` (1,35 MB verschlüsselt), frisch per `gh workflow run backup.yml` nach dem Deploy der Migrationen erzeugt |
+| Ziel | Wegwerf-Container `postgres:18-alpine` (18.6 = Produktionsversion), Port 55444 |
+| Dry-Run | ✅ herunterladbar, entschlüsselbar, entpackt sauber → 4,97 MB SQL in 1,7 s |
+| Restore | ✅ 4,97 MB in **3,2 s**, `--single-transaction` + `ON_ERROR_STOP=1` |
+| Schema | 67 Tabellen · 215 Indizes · 98 Fremdschlüssel · 35 Sequenzen |
+| Daten | users 1971 · groups 575 · group_members 4275 · messages 9567 · direct_messages 2298 · friendships 1543 · push_subscriptions 687 · deals 12 · message_polls 4 |
+| Aktualität | neuester User 18:47 UTC — Dump um 18:53 UTC, also **6 Minuten Rückstand**; neueste Nachricht 17:55 UTC |
+| Neue Migrationen | ✅ `message_polls.voters_visible` (boolean, NOT NULL, Default false; alle 4 Abstimmungen anonym) · ✅ `messages.system_kind` (nullable) · ✅ Nachtrag gelaufen: 2695 Zeilen `join`, 680 `leave`, Marker `2026-11-30_messages_system_kind` vorhanden |
+| Integrität | **alle 98 Fremdschlüssel per `VALIDATE CONSTRAINT` geprüft — keine verwaisten Zeilen** |
+| Aufräumen | Container entfernt, kein Klartext auf Platte (Stream direkt in psql) |
+
+**Befund am Rand:** Der Tresor zeigt beide Sicherungsbeine arbeitend — die
+Einträge um 03:15 UTC stammen vom Railway-Cron, die um 11–13 UTC vom
+GitHub-Lauf. Der GitHub-Lauf vom 30.11. (12:51 UTC) war allerdings rot:
+`InvalidRegionName … 'us-west-2'`, weil der Runner erstmals in der AWS-Cloud
+lief und die AWS-CLI dessen Region übernahm. Behoben in `1438b4c` (Region fest
+auf `auto`); der Lauf für diesen Drill war danach grün.
+
+**Zwei Dinge, die beim Wiederholen unter Windows Zeit kosten:**
+
+- `railway run` braucht den Dienst ausdrücklich und läuft verlässlich nur aus
+  der Repo-Wurzel:
+  `railway run --service reactJamie --environment production node backend/scripts/restore-backup.js --list`.
+  Ohne `--service` oder aus `backend/` heraus meldet die CLI „No linked project
+  found“, obwohl `railway status` das Projekt zeigt.
+- Schritt 3 (`--execute`) findet unter Windows kein `psql`. Dieselbe Pipeline
+  aus `restore-backup.js` (Download → Entschlüsseln → gunzip) wird stattdessen
+  in `docker exec -i jamie-restore-drill psql -U postgres -d jamie_drill -v ON_ERROR_STOP=1 --single-transaction --quiet`
+  geleitet. Die Zugangsdaten kommen dabei nur über `railway run` in den Prozess
+  und stehen nie in einer Datei.
+
+**Nächster Drill:** nach der nächsten Schema-Migration, spätestens Ende Mai 2027.
+
