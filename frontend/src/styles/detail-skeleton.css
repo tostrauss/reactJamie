@@ -1,0 +1,89 @@
+/* ========================================
+   Detail page skeleton (test video 30.11.2026)
+   components/DetailSkeleton.jsx — drawn inside the page's own layout
+   classes (.gd-* / .cd-*), only the placeholder blocks live here. The
+   pulse and colour come from .skeleton (chat.css).
+   ======================================== */
+
+.detail-skel .skeleton { pointer-events: none; }
+.detail-skel .skeleton-line { margin: 0; }
+
+/* Top bar: back button, a title bar in the middle, and an empty slot as
+   wide as the heart on the right so the bar sits centred like the title. */
+.detail-skel-top {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 0 8px;
+}
+.detail-skel-top-title {
+  width: 52%;
+  height: 16px;
+}
+.detail-skel-top-slot {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.detail-skel-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+/* Group: the 2×2 grid of .gd-photo-grid, square tiles like .gd-photo-slot. */
+.detail-skel-tile {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+
+/* The button under the grid („Chat öffnen" / „Beitreten"). */
+.detail-skel-cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+.detail-skel-cta-pill {
+  width: 150px;
+  height: 40px;
+  border-radius: var(--radius-full);
+}
+
+/* The info card under it — .gd-content-card's frame. */
+.detail-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  background: var(--bg-card);
+}
+.detail-skel-line { height: 12px; }
+.detail-skel-heading {
+  height: 24px;
+  margin: 4px 0;
+}
+
+/* Club: the member strip and the category chips. */
+.detail-skel-strip { overflow: hidden; }
+.detail-skel-chip {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.detail-skel-pills {
+  display: flex;
+  gap: 6px;
+}
+.detail-skel-pill {
+  height: 22px;
+  border-radius: var(--radius-full);
+}
+.detail-skel .cd-body > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}

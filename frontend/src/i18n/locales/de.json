@@ -373,7 +373,6 @@
       "partnerAria": "Event eines JAMIE-Partners"
     },
     "detail": {
-      "loading": "Laden...",
       "notFound": "Gruppe nicht gefunden",
       "share": "Teilen",
       "shareEvent": "Event teilen",
@@ -630,7 +629,6 @@
     "processing": "…"
   },
   "clubDetail": {
-    "loading": "Lade Club…",
     "notFound": "Club nicht gefunden",
     "back": "Zurück",
     "favorite": "Favorit",

@@ -7,6 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { ReportModal } from '../components/ReportModal';
 import AvatarGateModal from '../components/AvatarGateModal';
 import EventDealRow from '../components/EventDealRow';
+import DetailSkeleton from '../components/DetailSkeleton';
 import ClubEventJoinButton from '../components/ClubEventJoinButton';
 import DealForm from '../components/DealForm';
 import { PartnerInviteSheet } from '../components/PartnerInviteSheet';
@@ -494,7 +495,7 @@ export const ClubDetail = () => {
     }
   };
 
-  if (loading) return <div className="cd-loading">{t('clubDetail.loading')}</div>;
+  if (loading) return <DetailSkeleton variant="club" />;
   if (!club) return <div className="cd-loading">{t('clubDetail.notFound')}</div>;
 
   const isOwner = user && Number(club.owner_id) === Number(user.id);

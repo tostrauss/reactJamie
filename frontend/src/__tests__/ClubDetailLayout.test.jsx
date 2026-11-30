@@ -114,3 +114,26 @@ describe('ClubDetail — the cover', () => {
     expect(document.querySelector('.cd-cover .ga').dataset.stage).toBe('symbol');
   });
 });
+
+// Test video 30.11.2026: a community opened with „Lade Club…" — a bare text
+// that also named the wrong type. Now the page's own skeleton, no word at all.
+describe('ClubDetail — loading skeleton instead of „Lade Club…"', () => {
+  it('while the club loads: skeleton with cover and member strip, a back button, no text', async () => {
+    const { clubs } = await import('../utils/api');
+    clubs.getById.mockImplementationOnce(() => new Promise(() => {}));
+    render(
+      <AuthContext.Provider value={{ user: { id: 1, name: 'Mia', avatar_url: '/a.webp' }, isPro: false }}>
+        <MemoryRouter initialEntries={['/club/7']}>
+          <Routes><Route path="/club/:id" element={<ClubDetail />} /></Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    const skeleton = screen.getByTestId('detail-skeleton');
+    expect(skeleton.dataset.variant).toBe('club');
+    expect(skeleton.querySelector('.cd-cover .skeleton')).toBeTruthy();
+    expect(skeleton.querySelectorAll('.detail-skel-chip').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Zurück' })).toBeInTheDocument();
+    expect(screen.queryByText(/Lade Club/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Club/)).not.toBeInTheDocument();
+  });
+});

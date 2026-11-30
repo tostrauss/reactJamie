@@ -373,7 +373,6 @@
       "partnerAria": "Événement d'un partenaire JAMIE"
     },
     "detail": {
-      "loading": "Chargement...",
       "notFound": "Groupe introuvable",
       "share": "Partager",
       "shareEvent": "Partager l'événement",
@@ -630,7 +629,6 @@
     "processing": "…"
   },
   "clubDetail": {
-    "loading": "Chargement du club…",
     "notFound": "Club introuvable",
     "back": "Retour",
     "favorite": "Favori",

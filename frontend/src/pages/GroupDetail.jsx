@@ -14,6 +14,7 @@ import VerifiedBadge from '../components/VerifiedBadge';
 import StarIcon from '../components/StarIcon';
 import GroupDetailPills from '../components/GroupDetailPills';
 import EventDealRow from '../components/EventDealRow';
+import DetailSkeleton from '../components/DetailSkeleton';
 import { AttendanceTierBadge } from '../components/AttendanceTierBadge';
 import { EventReviewModal } from '../components/EventReviewModal';
 import AvatarGateModal from '../components/AvatarGateModal';
@@ -584,7 +585,7 @@ export const GroupDetail = () => {
     }
   };
 
-  if (loading) return <div className="gd-loading">{t('groups.detail.loading')}</div>;
+  if (loading) return <DetailSkeleton variant="group" />;
   if (!group) return <div className="gd-loading">{t('groups.detail.notFound')}</div>;
 
   // Clubs use a dedicated detail page — forward existing /group/:id URLs so old

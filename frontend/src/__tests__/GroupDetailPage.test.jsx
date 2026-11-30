@@ -321,3 +321,34 @@ describe('GroupDetail — „Hat nicht stattgefunden" for the owner of a big pas
     expect(screen.queryByRole('button', { name: NOT_HELD })).not.toBeInTheDocument();
   });
 });
+
+// Test video 30.11.2026: the page opened with a bare „Laden...". Now the
+// skeleton of the page itself, with a back button that already works.
+describe('GroupDetail — loading skeleton instead of „Laden..."', () => {
+  it('while the group loads: skeleton, a working back button, no bare text', async () => {
+    const { groups } = await import('../utils/api');
+    groups.getById.mockImplementationOnce(() => new Promise(() => {}));
+    render(
+      <AuthContext.Provider value={{ user: ME, isPro: false }}>
+        <MemoryRouter initialEntries={['/home', '/group/42']} initialIndex={1}>
+          <Routes>
+            <Route path="/group/:id" element={<GroupDetail />} />
+            <Route path="/home" element={<div>Startseite</div>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    const skeleton = screen.getByTestId('detail-skeleton');
+    expect(skeleton.dataset.variant).toBe('group');
+    expect(skeleton.querySelectorAll('.detail-skel-tile')).toHaveLength(4);
+    expect(screen.getByRole('status')).toHaveTextContent('Laden...');
+    expect(screen.queryByText(/^Laden\.\.\.$/, { selector: 'div' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Zurück' }));
+    expect(screen.getByText('Startseite')).toBeInTheDocument();
+  });
+
+  it('the skeleton goes once the group is there', async () => {
+    await renderPage(clubEvent({ owner_id: 99, is_manager: false }));
+    expect(screen.queryByTestId('detail-skeleton')).not.toBeInTheDocument();
+  });
+});

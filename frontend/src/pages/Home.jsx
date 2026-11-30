@@ -524,15 +524,31 @@ export const Home = () => {
   };
 
   // Skeleton cards instead of a bare spinner while the feed loads
-  // ("Ladezeit überbrücken" — Tina/Tobi meeting 2026-08-04). Mirrors the
-  // grid layout so the page doesn't jump when real cards arrive.
-  const renderFeedSkeleton = (n = 4) => (
-    <div className="groups-grid" aria-hidden="true">
+  // ("Ladezeit überbrücken" — Tina/Tobi meeting 2026-08-04). Each one has the
+  // shape of the card that replaces it — a group card's frame, title lines
+  // and 2×2 faces; a community/club card's bubble, title and cover across the
+  // one column — so nothing jumps when the real cards arrive (test video
+  // 30.11.2026: Home stood empty for a second, then the cards jumped in).
+  const renderFeedSkeleton = (n = 4, variant = 'group') => (
+    <div
+      className={`groups-grid${variant === 'group' ? '' : ' clubs-grid'}`}
+      data-testid="feed-skeleton"
+      data-variant={variant}
+    >
+      <span className="sr-only" role="status">{t('common.loading')}</span>
       {Array.from({ length: n }).map((_, i) => (
-        <div key={i} className="skeleton-group-card">
-          <div className="skeleton skeleton-card-img" />
-          <div className="skeleton skeleton-line" style={{ width: `${70 - (i % 3) * 8}%` }} />
-          <div className="skeleton skeleton-line skeleton-line--sub" style={{ width: `${48 - (i % 2) * 6}%` }} />
+        <div key={i} className={`feed-skel-card feed-skel-card--${variant}`} aria-hidden="true">
+          {variant !== 'group' && <div className="skeleton feed-skel-bubble" />}
+          <div className="skeleton skeleton-line feed-skel-title" style={{ width: `${72 - (i % 3) * 10}%` }} />
+          <div className="skeleton skeleton-line skeleton-line--sub" style={{ width: `${46 - (i % 2) * 8}%` }} />
+          {variant === 'group' ? (
+            <div className="feed-skel-faces">
+              {[0, 1, 2, 3].map((k) => <div key={k} className="skeleton" />)}
+            </div>
+          ) : (
+            <div className="skeleton feed-skel-cover" />
+          )}
+          {variant === 'club' && <div className="skeleton feed-skel-cta" />}
         </div>
       ))}
     </div>
@@ -911,7 +927,7 @@ export const Home = () => {
                   <p className="clubs-search-hint">{t('home.search.searching')}</p>
                 )}
 
-                {loading ? renderFeedSkeleton(4) : segmentClubs.length > 0 ? (
+                {loading ? renderFeedSkeleton(3, 'community') : segmentClubs.length > 0 ? (
                   <div className="groups-grid clubs-grid">
                     {segmentClubs.map(club => (
                       <CommunityCard
@@ -969,7 +985,7 @@ export const Home = () => {
                   </div>
                 )}
 
-                {loading ? renderFeedSkeleton(3) : segmentClubs.length > 0 ? (
+                {loading ? renderFeedSkeleton(2, 'club') : segmentClubs.length > 0 ? (
                   <div className="groups-grid clubs-grid">
                     {segmentClubs.map(club => (
                       <ClubCard

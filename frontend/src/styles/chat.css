@@ -1609,13 +1609,16 @@
   border: 1px solid rgba(253, 118, 102, 0.3);
 }
 
-/* ── Skeleton loaders ("Ladezeit überbrücken") ── */
+/* ── Skeleton loaders ("Ladezeit überbrücken") ──
+   --bg-hover, not --bg-card: --bg-card (#291C4B) on the page's --bg-primary
+   (#231B43) is all but invisible — Home looked empty for a second after the
+   start although its skeleton was on screen (test video 30.11.2026). */
 @keyframes skeleton-pulse {
   0%, 100% { opacity: 0.45; }
   50%      { opacity: 1; }
 }
 .skeleton {
-  background: var(--bg-card);
+  background: var(--bg-hover);
   border-radius: var(--radius-md);
   animation: skeleton-pulse 1.4s ease-in-out infinite;
 }
