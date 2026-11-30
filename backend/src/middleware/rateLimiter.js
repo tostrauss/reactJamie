@@ -262,6 +262,21 @@ export const pollVoteLimiter = rateLimit({
   message: { error: 'Zu viele Stimmen. Bitte kurz warten.' }
 });
 
+// „Stimmen ansehen“ (Tobi 30.11.2026): only a poll's creator may call it, but
+// the open sheet reloads on every poll_update of its poll. Its own bucket, so
+// a busy poll never eats into voting, reacting or chatting.
+export const pollVotersLimiter = rateLimit({
+  ...SHARED,
+  windowMs: 60 * 1000,
+  max: disabled ? 10000 : 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `pollvoters:${req.userId}`,
+  validate: { keyGeneratorIpFallback: false },
+  store: makeStore('rl:pollvoters:'),
+  message: { error: 'Zu viele Anfragen. Bitte kurz warten.' }
+});
+
 // Image upload: 60 uploads/hour per user. Each upload spawns sharp + a
 // Sightengine call + an R2 PUT, so unthrottled it's an easy way to burn through
 // Cloudflare egress and CPU.

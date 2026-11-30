@@ -19,6 +19,12 @@
 // and to the actor's own user_<id> socket room. No ids or names leave the
 // server — the member list is a Pro feature since 21.09.2026, and naming voters
 // would bypass it.
+// One exception since 30.11.2026 (Tobi): a poll created while the switch
+// POLL_VOTERS_VISIBLE is on carries voters_visible = TRUE, and its CREATOR —
+// only the creator, only while a member — may ask GET …/polls/:id/voters who
+// voted how (readPollVoters). Everyone sees that in the summary's
+// voters_visible flag before voting. Polls from before stay FALSE, anonymous
+// for good. Names never go into a summary, the socket or the message query.
 // A ballot, once cast, keeps counting when its voter leaves or is kicked (only
 // an account deletion takes it away). Recounting by current membership looked
 // fairer, but the counts then dropped right after the named "X hat die Gruppe
@@ -239,10 +245,11 @@ export const normalizeChoices = (raw, { optionCount, multi }) => {
   return arr;
 };
 
-export const initialPollSummary = ({ kind, question, multi, options }) => ({
+export const initialPollSummary = ({ kind, question, multi, options, votersVisible = false }) => ({
   kind,
   question,
   multi: !!multi,
+  voters_visible: !!votersVisible,
   closed: false,
   version: 0,
   voter_count: 0,
@@ -260,24 +267,21 @@ export const roomPoll = (summary) => {
 export const isPollSchemaMissing = (err) => err?.code === '42P01' || err?.code === '42703';
 
 // ── SQL ─────────────────────────────────────────────────────────────────────
-export const POLL_SQL = Object.freeze({
-  ctxCreate: `/* poll:ctx-create */
-SELECT g.type, g.name AS group_name, g.owner_id, g.chat_only_owner, g.deleted_at, gm.user_id AS member_user_id
-  FROM groups g LEFT JOIN group_members gm ON gm.group_id = g.id AND gm.user_id = $2::int
- WHERE g.id = $1::int`,
-
-  // One statement: the message, the poll and its options — a 'poll' row can
-  // never exist without its data. The EXISTS guard re-checks membership in the
-  // same statement; 0 rows = it vanished between the check and the write.
-  create: `/* poll:create */
+// One statement: the message, the poll and its options — a 'poll' row can
+// never exist without its data. The EXISTS guard re-checks membership in the
+// same statement; 0 rows = it vanished between the check and the write.
+// Two texts since 30.11.2026: only POLL_SQL.createVisible names
+// voters_visible, so with the switch off (or before that column's migration
+// ran) creating a poll does not depend on it at all.
+const createSql = (votersVisible) => `/* poll:create */
 WITH m AS (
   INSERT INTO messages (group_id, user_id, content, message_type)
   SELECT $1::int, $2::int, $3::text, 'poll'
    WHERE EXISTS (SELECT 1 FROM group_members WHERE group_id = $1::int AND user_id = $2::int)
   RETURNING *
 ), p AS (
-  INSERT INTO message_polls (message_id, kind, question, multi)
-  SELECT m.id, $4::text, $5::text, $6::boolean FROM m
+  INSERT INTO message_polls (message_id, kind, question, multi${votersVisible ? ', voters_visible' : ''})
+  SELECT m.id, $4::text, $5::text, $6::boolean${votersVisible ? ', TRUE' : ''} FROM m
   RETURNING message_id
 ), o AS (
   INSERT INTO message_poll_options (message_id, position, label, opt_date, opt_time)
@@ -286,7 +290,16 @@ WITH m AS (
   RETURNING position
 )
 SELECT m.*, u.name AS user_name, u.avatar_url, (SELECT COUNT(*)::int FROM o) AS option_count
-  FROM m JOIN users u ON u.id = m.user_id`,
+  FROM m JOIN users u ON u.id = m.user_id`;
+
+export const POLL_SQL = Object.freeze({
+  ctxCreate: `/* poll:ctx-create */
+SELECT g.type, g.name AS group_name, g.owner_id, g.chat_only_owner, g.deleted_at, gm.user_id AS member_user_id
+  FROM groups g LEFT JOIN group_members gm ON gm.group_id = g.id AND gm.user_id = $2::int
+ WHERE g.id = $1::int`,
+
+  create: createSql(false),
+  createVisible: createSql(true),
 
   ctxVote: `/* poll:ctx-vote */
 SELECT m.group_id, p.multi, p.closed_at,
@@ -342,8 +355,12 @@ RETURNING version`,
 
   // $2 = viewer id (0 when there is none). Every stored ballot counts — see
   // the header: never recount by current membership.
+  // voters_visible is read through to_jsonb (like users.locale in
+  // adminController), never by name: before its migration ran the summary —
+  // and with it every chat showing a poll — must keep working.
   summary: `/* poll:summary */
 SELECT p.message_id, p.kind, p.question, p.multi, (p.closed_at IS NOT NULL) AS closed, p.version,
+       COALESCE((to_jsonb(p) ->> 'voters_visible')::boolean, FALSE) AS voters_visible,
        (SELECT COUNT(*)::int FROM message_poll_votes v
          WHERE v.message_id = p.message_id) AS voter_count,
        (SELECT COALESCE(json_agg(json_build_object(
@@ -357,6 +374,49 @@ SELECT p.message_id, p.kind, p.question, p.multi, (p.closed_at IS NOT NULL) AS c
          WHERE v.message_id = p.message_id AND v.user_id = $2::int) AS my_votes
   FROM message_polls p
  WHERE p.message_id = ANY ($1::int[])`,
+
+  // „Stimmen ansehen“ (Tobi 30.11.2026). $1 message, $2 caller, $3 the group
+  // from the URL — a poll of another group is not found. Names the column
+  // directly: this endpoint is new, so a missing column answers 503 here.
+  ctxVoters: `/* poll:ctx-voters */
+SELECT m.user_id AS author_id, p.voters_visible,
+       (SELECT COUNT(*)::int FROM message_poll_options o WHERE o.message_id = p.message_id) AS option_count,
+       EXISTS (SELECT 1 FROM group_members gm WHERE gm.group_id = m.group_id AND gm.user_id = $2::int) AS is_member
+  FROM messages m
+  JOIN message_polls p ON p.message_id = m.id
+  JOIN groups g ON g.id = m.group_id
+ WHERE m.id = $1::int AND m.group_id = $3::int
+   AND m.is_deleted = FALSE AND m.message_type = 'poll' AND g.deleted_at IS NULL`,
+
+  // $1 message, $2 the creator. A ballot is NAMED only when its voter is a
+  // CURRENT member of the poll's group, not frozen, and in no block with the
+  // creator (either direction); every other ballot only adds to `others` —
+  // one number for the whole poll, never per option. Names, avatars and ages
+  // of the others never leave the database. Oldest ballot first: the time a
+  // person first voted in this poll, so the open sheet stays calm while it
+  // reloads — newcomers append, a changed ballot keeps its place.
+  voters: `/* poll:voters */
+WITH b AS (
+  SELECT v.user_id, v.choices, v.created_at,
+         (EXISTS (SELECT 1 FROM group_members gm WHERE gm.group_id = m.group_id AND gm.user_id = v.user_id)
+          AND u.is_active IS DISTINCT FROM FALSE
+          AND NOT EXISTS (SELECT 1 FROM friendships f
+                           WHERE f.status = 'blocked'
+                             AND ((f.requester_id = $2::int AND f.addressee_id = v.user_id)
+                               OR (f.requester_id = v.user_id AND f.addressee_id = $2::int)))) AS named
+    FROM message_poll_votes v
+    JOIN messages m ON m.id = v.message_id
+    JOIN users u ON u.id = v.user_id
+   WHERE v.message_id = $1::int
+)
+SELECT (SELECT COUNT(*)::int FROM b WHERE NOT b.named) AS others,
+       (SELECT COALESCE(json_agg(json_build_object(
+                 'id', u.id, 'name', u.name, 'avatar_url', u.avatar_url,
+                 'age', EXTRACT(YEAR FROM AGE(u.date_of_birth))::int,
+                 'choices', b.choices
+               ) ORDER BY b.created_at, b.user_id), '[]'::json)
+          FROM b JOIN users u ON u.id = b.user_id
+         WHERE b.named) AS named`,
 
   // The result pill of a closed poll, linked so a takedown of the poll takes
   // it down too (messageController.deleteMessage).
@@ -382,6 +442,7 @@ const shapeSummary = (r) => ({
   kind: r.kind,
   question: r.question,
   multi: !!r.multi,
+  voters_visible: !!r.voters_visible,
   closed: !!r.closed,
   version: Number(r.version) || 0,
   voter_count: Number(r.voter_count) || 0,
@@ -451,4 +512,29 @@ export const castVote = async (db, messageId, userId, choices) => {
 export const closePollRow = async (db, messageId, userId) => {
   const res = await db.query(POLL_SQL.close, [messageId, userId]);
   return (res?.rowCount ?? res?.rows?.length ?? 0) > 0;
+};
+
+/**
+ * Who voted how, for the CREATOR of a voters_visible poll — the caller has
+ * checked that (pollController.getPollVoters). THROWS.
+ *   → { options: [{ pos, voters: [{ id, name, avatar_url, age }] }], others }
+ * Every option is listed, also those nobody named chose; each list oldest
+ * ballot first. `others` = the ballots without a name (left the group,
+ * frozen, in a block with the creator) — one total, never per option.
+ */
+export const readPollVoters = async (db, messageId, creatorId, optionCount) => {
+  const { rows } = await db.query(POLL_SQL.voters, [messageId, creatorId]);
+  const named = (Array.isArray(rows?.[0]?.named) ? rows[0].named : []).map((v) => ({
+    id: Number(v.id),
+    name: v.name ?? null,
+    avatar_url: v.avatar_url ?? null,
+    age: v.age == null ? null : Number(v.age),
+    choices: (Array.isArray(v.choices) ? v.choices : []).map(Number),
+  }));
+  const count = Math.max(0, Math.min(POLL_LIMITS.OPTIONS_MAX, Number(optionCount) || 0));
+  const options = Array.from({ length: count }, (_, pos) => ({
+    pos,
+    voters: named.filter((v) => v.choices.includes(pos)).map(({ choices: _c, ...person }) => person),
+  }));
+  return { options, others: Number(rows?.[0]?.others) || 0 };
 };

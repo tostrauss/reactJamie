@@ -6,14 +6,16 @@ import { deliverGroupMessage, withReply } from './messageController.js';
 import {
   POLL_SQL, parsePollInput, viennaToday, formatPollDateLabel, buildPollContent, buildResultLine,
   normalizeChoices, initialPollSummary, roomPoll, isPollSchemaMissing, readPollSummaries,
-  castVote, closePollRow,
+  castVote, closePollRow, readPollVoters,
 } from '../utils/polls.js';
 
 // Abstimmungen im Gruppen-/Club-Chat (B1, tester 06.10.2026). See
 // utils/polls.js for the data model and why votes are anonymous; this file is
 // the HTTP side: create (POST /api/messages/:groupId/polls), vote
-// (PUT /api/messages/:messageId/poll/vote) and close
-// (POST /api/messages/:messageId/poll/close).
+// (PUT /api/messages/:messageId/poll/vote), close
+// (POST /api/messages/:messageId/poll/close) and, for the creator of a poll
+// made with POLL_VOTERS_VISIBLE on, who voted how
+// (GET /api/messages/:groupId/polls/:messageId/voters, Tobi 30.11.2026).
 //
 // POST /api/messages keeps rejecting message_type 'poll': a poll row only
 // ever comes from here, together with its data, so no client can forge a poll
@@ -30,6 +32,25 @@ const parseId = (v) => {
 };
 
 const localeOf = (req) => normalizeLocale(req.headers?.['x-app-locale']);
+
+// Railway switch, read per request (Tobi 30.11.2026). Off unless exactly
+// "true": iPhones on an older bundle do not show the „… sieht, wer wie
+// abstimmt“ line yet, so Tobi turns it on once that build is out.
+const votersVisibleOn = () => process.env.POLL_VOTERS_VISIBLE === 'true';
+
+// The switch is on but voters_visible does not exist yet (boot window before
+// its migration, or a failed one): the poll is created anonymous — the safe
+// side — instead of failing. → { row, votersVisible }
+const insertPoll = async (params, votersVisible) => {
+  try {
+    const { rows } = await db.query(votersVisible ? POLL_SQL.createVisible : POLL_SQL.create, params);
+    return { row: rows[0], votersVisible };
+  } catch (err) {
+    if (!votersVisible || err?.code !== '42703') throw err;
+    console.warn('[polls] voters_visible missing — poll created anonymous');
+    return insertPoll(params, false);
+  }
+};
 
 // Best-effort live delivery AFTER the committed write. The room gets the same
 // summary for everyone (no my_votes); the actor's own sockets — other tabs and
@@ -81,14 +102,14 @@ export const createPoll = async (req, res) => {
     const content = buildPollContent(input.kind, input.question, labels);
 
     let row;
+    let votersVisible;
     try {
-      const result = await db.query(POLL_SQL.create, [
+      ({ row, votersVisible } = await insertPoll([
         groupId, req.userId, content, input.kind, input.question, input.multi,
         labels,
         options.map((o) => o.date ?? null),
         options.map((o) => o.time ?? null),
-      ]);
-      row = result.rows[0];
+      ], votersVisibleOn()));
     } catch (err) {
       if (isPollSchemaMissing(err)) return res.status(503).json(UNAVAILABLE);
       throw err;
@@ -97,7 +118,9 @@ export const createPoll = async (req, res) => {
     if (!row) return res.status(403).json({ error: 'Keine Berechtigung' });
 
     const { option_count: _count, ...messageRow } = row;
-    const poll = initialPollSummary({ kind: input.kind, question: input.question, multi: input.multi, options });
+    const poll = initialPollSummary({
+      kind: input.kind, question: input.question, multi: input.multi, options, votersVisible,
+    });
     const created = { ...withReply(messageRow), reactions: [], poll };
     res.status(201).json(created);
 
@@ -203,5 +226,33 @@ export const closePoll = async (req, res) => {
     if (isPollSchemaMissing(err)) return res.status(503).json(UNAVAILABLE);
     console.error('closePoll error:', err?.message);
     res.status(500).json({ error: 'Umfrage konnte nicht beendet werden' });
+  }
+};
+
+// ==========================================
+// VOTERS — GET /api/messages/:groupId/polls/:messageId/voters
+// ==========================================
+// Tobi 30.11.2026: whoever created a poll sees who voted how. ONLY the
+// creator, and only while still a member — not the owner, no co-manager, no
+// app admin — and only on a poll created with the switch on (voters_visible;
+// every older poll answers 403 for good). Who is named and who is folded into
+// `others`: utils/polls.js readPollVoters. Plain HTTP, never the socket.
+export const getPollVoters = async (req, res) => {
+  const groupId = parseId(req.params?.groupId);
+  const messageId = parseId(req.params?.messageId);
+  if (!groupId || !messageId) return res.status(400).json({ error: 'Ungültige ID' });
+
+  try {
+    const ctx = (await db.query(POLL_SQL.ctxVoters, [messageId, req.userId, groupId])).rows[0];
+    if (!ctx) return res.status(404).json({ error: 'Umfrage nicht gefunden' });
+    const me = Number(req.userId);
+    if (Number(ctx.author_id) !== me || !ctx.is_member || ctx.voters_visible !== true) {
+      return res.status(403).json({ error: 'Keine Berechtigung', code: 'POLL_VOTERS_FORBIDDEN' });
+    }
+    res.json(await readPollVoters(db, messageId, me, ctx.option_count));
+  } catch (err) {
+    if (isPollSchemaMissing(err)) return res.status(503).json(UNAVAILABLE);
+    console.error('getPollVoters error:', err?.message);
+    res.status(500).json({ error: 'Stimmen konnten nicht geladen werden' });
   }
 };

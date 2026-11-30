@@ -1573,6 +1573,28 @@ const runStartupMigrations = async () => {
     }
   });
 
+  // ── Abstimmungen: der Ersteller sieht, wer wie abgestimmt hat ───────────
+  // Tobi 30.11.2026. Only polls created while POLL_VOTERS_VISIBLE is on get
+  // TRUE (pollController.createPoll); the DEFAULT keeps every existing poll
+  // FALSE — anonymous for good, nobody who voted anonymously is ever named.
+  // A constant default is a catalog-only change (no rewrite). Same shape as
+  // the step above: own transaction, lock_timeout, idempotent; nothing reads
+  // the column in a way that breaks before it exists (utils/polls.js).
+  await migrate('poll voters visible (2026-11)', async () => {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(`SET LOCAL lock_timeout = '5s'`);
+      await client.query(`ALTER TABLE message_polls ADD COLUMN IF NOT EXISTS voters_visible BOOLEAN NOT NULL DEFAULT FALSE`);
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      throw err; // migrate() records it; new polls stay anonymous until the next boot
+    } finally {
+      client.release();
+    }
+  });
+
   // ── Umkreis: eigene Koordinaten + Benachrichtigungs-Radius ──────────────
   // Play review „Suzkapu" 02.09.2026: „Filter für Benachrichtigungen etc.
   // bezüglich Umkreis wären wichtig."

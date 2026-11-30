@@ -1,8 +1,8 @@
 import express from 'express';
 import { sendMessage, getMessages, deleteMessage, markChatRead, getMessageReceipts, setMessageReaction } from '../controllers/messageController.js';
 import { authenticate } from '../middleware/auth.js';
-import { createPoll, votePoll, closePoll } from '../controllers/pollController.js';
-import { messageLimiter, reactionLimiter, pollCreateLimiter, pollVoteLimiter } from '../middleware/rateLimiter.js';
+import { createPoll, votePoll, closePoll, getPollVoters } from '../controllers/pollController.js';
+import { messageLimiter, reactionLimiter, pollCreateLimiter, pollVoteLimiter, pollVotersLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 
@@ -22,6 +22,10 @@ router.put('/:messageId/reaction', authenticate, reactionLimiter, setMessageReac
 router.post('/:groupId/polls', authenticate, messageLimiter, pollCreateLimiter, createPoll);
 router.put('/:messageId/poll/vote', authenticate, pollVoteLimiter, votePoll);
 router.post('/:messageId/poll/close', authenticate, pollVoteLimiter, closePoll);
+// Who voted how — only the poll's creator, only on polls created with
+// POLL_VOTERS_VISIBLE on (Tobi 30.11.2026). Four segments, so '/:groupId'
+// above never swallows it.
+router.get('/:groupId/polls/:messageId/voters', authenticate, pollVotersLimiter, getPollVoters);
 router.delete('/:messageId', authenticate, deleteMessage);
 
 export default router;

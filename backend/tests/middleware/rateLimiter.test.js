@@ -14,7 +14,7 @@ vi.mock('../../src/config/database.js', () => ({ default: { query: vi.fn() } }))
 
 const {
   generalLimiter, authLimiter, strictLimiter, passwordResetLimiter, publicFormLimiter, verifiedUserId, authLimiterSkip,
-  pollCreateLimiter, pollVoteLimiter, reactionLimiter, messageLimiter, userSearchLimiter,
+  pollCreateLimiter, pollVoteLimiter, pollVotersLimiter, reactionLimiter, messageLimiter, userSearchLimiter,
   partnerLeadLimiter, eventRatingLimiter,
 } = await import('../../src/middleware/rateLimiter.js');
 const { generateToken } = await import('../../src/middleware/auth.js');
@@ -91,6 +91,17 @@ describe('rate limiters', () => {
       expect(await run(messageLimiter, 43)).toEqual({ allowed: true });
     });
 
+    // „Stimmen ansehen“ (Tobi 30.11.2026): the creator's open sheet reloads on
+    // every poll_update — 60 per minute, a bucket of its own.
+    it('pollVotersLimiter: 60 per minute per user, and draining it leaves voting alone', async () => {
+      const mine = [];
+      for (let i = 0; i < 61; i++) mine.push(await run(pollVotersLimiter, 71));
+      expect(mine.filter((r) => r.allowed).length).toBe(60);
+      expect(mine[60]).toMatchObject({ allowed: false, status: 429 });
+      expect(await run(pollVoteLimiter, 71)).toEqual({ allowed: true });
+      expect(await run(pollVotersLimiter, 72)).toEqual({ allowed: true });
+    });
+
     // Friends tab (22.10.2026): the people search is prominent now — 40 per
     // minute per user, generous for typing, a wall for a scraper.
     it('userSearchLimiter: 40 per minute per user, another user unaffected', async () => {
@@ -120,11 +131,12 @@ describe('rate limiters', () => {
     });
 
     it('the poll limiters are their own instances', () => {
-      for (const l of [pollCreateLimiter, pollVoteLimiter]) {
+      for (const l of [pollCreateLimiter, pollVoteLimiter, pollVotersLimiter]) {
         expect(typeof l).toBe('function');
         expect([reactionLimiter, messageLimiter, strictLimiter]).not.toContain(l);
       }
       expect(pollCreateLimiter).not.toBe(pollVoteLimiter);
+      expect(pollVotersLimiter).not.toBe(pollVoteLimiter);
     });
 
     it('draining strictLimiter leaves the password-reset budget untouched', async () => {
