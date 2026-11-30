@@ -1552,10 +1552,16 @@
   gap: 8px;
   /* etwas mehr Luft zwischen den Haupt-Reitern und den Filter-Bubbles
      (Tobi 2026-08-05) — top 0 → 12px. */
-  padding: 12px 20px 12px;
+  padding: 12px 32px 12px 20px;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  /* A soft run-out at the edges: the last chip („Ungelesen") was cut off
+     hard and nothing said the row moves (test video 30.11.2026). The end
+     padding is as wide as the fade, so a chip scrolled fully in is clear.
+     Only the mask's alpha counts — the colour is any opaque one. */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, var(--bg-primary) 20px, var(--bg-primary) calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, var(--bg-primary) 20px, var(--bg-primary) calc(100% - 32px), transparent 100%);
 }
 .chat-filter-bubbles::-webkit-scrollbar { display: none; }
 
