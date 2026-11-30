@@ -50,7 +50,7 @@ const stage = (root) => ga(root)?.dataset.stage;
 const imgSrcs = (root = document) => [...root.querySelectorAll('.ga img')].map((i) => i.getAttribute('src'));
 
 beforeEach(() => {
-  store.resetGroupFacesForTests();
+  store.resetGroupFaces();
   vi.mocked(groups.getJoined).mockReset().mockResolvedValue({ data: [] });
   vi.mocked(groups.getJoinedPreviews).mockReset().mockResolvedValue({ data: {} });
   vi.mocked(groups.getById).mockReset();
@@ -246,6 +246,34 @@ describe('utils/groupPreviews — one shared answer', () => {
     groups.getJoinedPreviews.mockRejectedValueOnce(new Error('offline'));
     await expect(store.ensureGroupFaces([7], { force: true })).resolves.toBeTruthy();
     expect(store.peekGroupFaces()[7]).toHaveLength(4);
+  });
+
+  it('a request that throws at once leaves nothing stuck — the next one asks again', async () => {
+    groups.getJoinedPreviews.mockImplementationOnce(() => { throw new TypeError('not a function'); });
+    await expect(store.ensureGroupFaces([7])).resolves.toEqual({});
+    groups.getJoinedPreviews.mockResolvedValueOnce({ data: { 7: FACES } });
+    await store.ensureGroupFaces([7]);
+    expect(groups.getJoinedPreviews).toHaveBeenCalledTimes(2);
+    expect(store.peekGroupFaces()[7]).toHaveLength(4);
+  });
+
+  it('an account change forgets the faces — a late answer for the old account is dropped', async () => {
+    groups.getJoinedPreviews.mockResolvedValueOnce({ data: { 7: FACES } });
+    await store.ensureGroupFaces([7]);
+    expect(store.peekGroupFaces()[7]).toHaveLength(4);
+    let late;
+    groups.getJoinedPreviews.mockImplementationOnce(() => new Promise((r) => { late = r; }));
+    const pending = store.ensureGroupFaces([7], { force: true });
+    await waitFor(() => expect(typeof late).toBe('function')); // the request is out
+    store.resetGroupFaces();
+    expect(store.peekGroupFaces()).toEqual({});
+    late({ data: { 7: FACES } });
+    await pending;
+    expect(store.peekGroupFaces()).toEqual({});
+    // The next account asks afresh.
+    groups.getJoinedPreviews.mockResolvedValueOnce({ data: { 9: FACES.slice(0, 2) } });
+    await store.ensureGroupFaces([9]);
+    expect(Object.keys(store.peekGroupFaces())).toEqual(['9']);
   });
 
   it('needsGroupFaces: no own picture, no club picture, no club', () => {

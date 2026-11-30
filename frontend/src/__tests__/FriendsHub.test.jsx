@@ -6,7 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { AuthContext } from '../context/AuthContext';
 import { viennaTodayUTC } from '../utils/recurrence';
-import { resetGroupFacesForTests } from '../utils/groupPreviews';
+import { resetGroupFaces } from '../utils/groupPreviews';
 
 // Tina's „JAMIE: Neue Friends Seite“ (17.11.2026) — the Friends tab of
 // Explore, top to bottom: the ⊕ with a person-plus icon, the bar „👋 3 neue
@@ -138,7 +138,7 @@ describe('Friends page — heading and the requests bar', () => {
 describe('Friends page — „Wo gehen deine Freunde hin? 🎉“', () => {
   // The chat list's picture (UI-Paket 30.11.2026, components/ChatAvatar.jsx).
   it('the picture is the one of the chat list: an event shows its club picture, a meetup the viewer is IN its members faces', async () => {
-    resetGroupFacesForTests();
+    resetGroupFaces();
     const two = [{ id: 1, avatar_url: '/media/uploads/a.webp' }, { id: 2, avatar_url: '/media/uploads/b.webp' }];
     vi.mocked(groups.getJoinedPreviews).mockResolvedValue({ data: { 8: two } });
     await renderHub({ going: [

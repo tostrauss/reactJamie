@@ -13,6 +13,7 @@ vi.mock('../utils/api', () => ({
     getProfile: vi.fn(() => Promise.resolve({ data: {} })),
   },
   subscription: { getStatus: vi.fn(() => Promise.resolve({ data: { is_pro: false } })) },
+  groups: { getJoinedPreviews: vi.fn(() => Promise.resolve({ data: { 7: [{ id: 1, avatar_url: '/a.webp' }, { id: 2, avatar_url: '/b.webp' }] } })) },
   restoreSession: vi.fn(() => Promise.resolve({ token: null, unauthorized: false })),
   setMemToken: vi.fn(),
   clearMemToken: vi.fn(),
@@ -43,6 +44,7 @@ afterAll(() => {
 const { auth } = await import('../utils/api');
 const { AuthContext, AuthProvider } = await import('../context/AuthContext');
 const { saveOnboardingDraft, draftKey, clearAllOnboardingDrafts } = await import('../utils/onboardingDraft');
+const { ensureGroupFaces, peekGroupFaces, resetGroupFaces } = await import('../utils/groupPreviews');
 
 let ctx;
 const Probe = () => { ctx = useContext(AuthContext); return null; };
@@ -83,5 +85,26 @@ describe('AuthContext — the onboarding draft does not outlive the session', ()
     } finally {
       Object.defineProperty(window, 'localStorage', denied);
     }
+  });
+});
+
+// The members' faces of the chats without a picture (UI-Paket 30.11.2026,
+// utils/groupPreviews.js) live in memory, and the app does not reload on
+// logout: on a shared device the next account must not see the previous
+// one's — they follow that account's memberships and blocks.
+describe('AuthContext — the chat faces do not outlive the session', () => {
+  it('logout forgets them; so does the next login', async () => {
+    resetGroupFaces();
+    vi.mocked(auth.register).mockResolvedValue({ data: { user: { id: 78, name: 'Zwei', onboarding_completed: true }, token: 't' } });
+    renderAuth();
+    await act(async () => { await ensureGroupFaces([7]); });
+    expect(peekGroupFaces()[7]).toHaveLength(2);
+    await act(async () => { await ctx.logout(); });
+    expect(peekGroupFaces()).toEqual({});
+
+    await act(async () => { await ensureGroupFaces([7]); });
+    expect(peekGroupFaces()[7]).toHaveLength(2);
+    await act(async () => { await ctx.register('zwei@x.com', 'Test1!abc', 'Zwei', undefined, '1990-01-01', 'female'); });
+    expect(peekGroupFaces()).toEqual({});
   });
 });

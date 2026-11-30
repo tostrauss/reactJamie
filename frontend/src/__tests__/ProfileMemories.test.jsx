@@ -352,8 +352,8 @@ describe('Profile — „Warst du dabei?"', () => {
 // showed a „C“ for a Weihnachtsfeier while its chat showed a „W“.
 describe('Profile — the favourites wear the chat list picture', () => {
   it('own picture, the faces of a joined meetup, else the symbol of its type', async () => {
-    const { resetGroupFacesForTests } = await import('../utils/groupPreviews');
-    resetGroupFacesForTests();
+    const { resetGroupFaces } = await import('../utils/groupPreviews');
+    resetGroupFaces();
     api.groups.getFavorites.mockResolvedValue({ data: [
       { id: 1, type: 'group', name: 'Weihnachtsfeier', category: 'Clubbing', image_url: null },
       { id: 2, type: 'group', name: 'Picknick', category: 'Outdoor', image_url: null },

@@ -30,6 +30,9 @@ let snapshot = null;        // { map, at } — at: time of the last FULL answer
 let inflightAll = null;
 const askedAt = new Map();  // id → time of the last narrow ask (?ids=)
 const listeners = new Set();
+// Bumped when the account changes: an answer asked for the previous account
+// that arrives afterwards is dropped.
+let generation = 0;
 
 const asMap = (data) => (data && typeof data === 'object' && !Array.isArray(data) ? data : {});
 const publish = () => { const map = peekGroupFaces(); listeners.forEach((fn) => fn(map)); };
@@ -39,26 +42,35 @@ export const peekGroupFaces = () => snapshot?.map || EMPTY;
 
 function loadAll() {
   if (inflightAll) return inflightAll;
-  inflightAll = (async () => {
-    try {
-      const res = await groups.getJoinedPreviews();
+  const gen = generation;
+  // Every step runs after this function has returned — also when the request
+  // throws at once — so `request` is always set when the last step reads it.
+  const request = Promise.resolve()
+    .then(() => groups.getJoinedPreviews())
+    .then((res) => {
+      if (gen !== generation) return;
       snapshot = { map: asMap(res?.data), at: Date.now() };
       publish();
-    } catch {
+    })
+    .catch(() => {
       // Keep the last answer — a symbol instead of faces, nothing breaks.
-    } finally {
-      inflightAll = null;
-    }
-    return peekGroupFaces();
-  })();
-  return inflightAll;
+    })
+    .then(() => {
+      if (inflightAll === request) inflightAll = null;
+      return peekGroupFaces();
+    });
+  inflightAll = request;
+  return request;
 }
 
 async function loadSome(ids) {
+  const gen = generation;
   try {
     const res = await groups.getJoinedPreviews(ids);
-    snapshot = { map: { ...peekGroupFaces(), ...asMap(res?.data) }, at: snapshot?.at ?? 0 };
-    publish();
+    if (gen === generation) {
+      snapshot = { map: { ...peekGroupFaces(), ...asMap(res?.data) }, at: snapshot?.at ?? 0 };
+      publish();
+    }
   } catch {
     // As above.
   }
@@ -113,10 +125,16 @@ export function useGroupFaces(ids, { narrow = false } = {}) {
 export const needsGroupFaces = ({ type, image, clubImage }) =>
   type !== 'club' && !image && !clubImage;
 
-/** Tests only: forget everything. */
-export function resetGroupFacesForTests() {
+/**
+ * Forget every face — on login and logout (context/AuthContext.jsx, next to
+ * clearApiCache): the app does not reload in between, and the faces depend
+ * on the account (its memberships, its blocks). Views still mounted get the
+ * empty map; an answer still on its way for the previous account is dropped.
+ */
+export function resetGroupFaces() {
+  generation += 1;
   snapshot = null;
   inflightAll = null;
   askedAt.clear();
-  listeners.clear();
+  publish();
 }
