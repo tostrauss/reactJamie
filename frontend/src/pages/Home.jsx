@@ -17,7 +17,7 @@ import { CATEGORY_HIERARCHY } from "../utils/categories";
 import { nextOccurrence, isHappeningSoon, viennaTodayUTC } from "../utils/recurrence";
 import { RADIUS_OPTIONS_KM, withinRadius } from "../utils/geo";
 import useOnPullRefresh from "../hooks/useOnPullRefresh";
-import { markLoaded } from "../utils/images";
+import { GroupAvatar } from "../components/ChatAvatar";
 // The rail „Meine Communities“ of the last visit, shown at once on a return
 // (test video 30.11.2026: it pushed the page down after loading).
 import { cachedMyClubs, rememberMyClubs } from "../utils/myClubsCache";
@@ -893,12 +893,21 @@ export const Home = () => {
                 <div className="my-clubs-scroll">
                   {mySegmentClubs.map(club => (
                     <div key={club.id} className="my-club-card" onClick={() => handleCardClick(club.id, 'club')}>
+                      {/* The club picture of every other place (cards, chat
+                          list): it shimmers until loaded, a logo that does
+                          not fit the square is shown whole, and without a
+                          picture the club symbol — no coral letter (test
+                          video 30.11.2026). The name stands below. */}
                       <div className="my-club-image">
-                        {club.image_url
-                          ? <img src={club.image_url} alt={club.name || club.title} loading="lazy" decoding="async"
-                              className="img-shimmer" onLoad={markLoaded} onError={markLoaded} />
-                          : <div className="my-club-placeholder"><span>{(club.name || club.title || 'C')[0]}</span></div>
-                        }
+                        <GroupAvatar
+                          size="fill"
+                          variant="cover"
+                          fade
+                          label=""
+                          name={club.name || club.title || ''}
+                          type="club"
+                          image={club.image_url}
+                        />
                       </div>
                       <div className="my-club-info">
                         <h4>{club.name || club.title}</h4>

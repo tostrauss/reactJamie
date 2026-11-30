@@ -35,7 +35,7 @@ vi.mock('../utils/api', () => ({
 
 const { groups, directMessages } = await import('../utils/api');
 const { GroupAvatar, ChatAvatar } = await import('../components/ChatAvatar');
-const { avatarStage, avatarKind } = await import('../utils/groupAvatar');
+const { avatarStage, avatarKind, fitsWhole, FIT_WHOLE_RATIO } = await import('../utils/groupAvatar');
 const store = await import('../utils/groupPreviews');
 const { ChatList } = await import('../pages/ChatList');
 const { ChatPage } = await import('../pages/ChatPage');
@@ -56,6 +56,19 @@ beforeEach(() => {
   vi.mocked(groups.getById).mockReset();
   vi.mocked(directMessages.getConversations).mockReset().mockResolvedValue({ data: [] });
   Element.prototype.scrollIntoView = vi.fn();
+});
+
+// A picture shown whole instead of cropped (test video 30.11.2026).
+describe('fitsWhole — when a cover is fitted instead of cropped', () => {
+  it('from a shape ratio of 1.5 on, either way round; unknown sizes never', () => {
+    expect(FIT_WHOLE_RATIO).toBe(1.5);
+    expect(fitsWhole(400, 400, 300, 150)).toBe(true);    // square logo, 2:1 card
+    expect(fitsWhole(900, 300, 160, 160)).toBe(true);    // 3:1 banner, square
+    expect(fitsWhole(400, 400, 300, 225)).toBe(false);   // square, 4:3: still fills
+    expect(fitsWhole(1600, 900, 320, 180)).toBe(false);  // the same shape
+    expect(fitsWhole(0, 0, 300, 150)).toBe(false);
+    expect(fitsWhole(400, 400, 0, 0)).toBe(false);
+  });
 });
 
 describe('avatarStage — the order', () => {
@@ -132,6 +145,40 @@ describe('GroupAvatar', () => {
     expect(faded).not.toHaveClass('img-shimmer');
     fireEvent.load(faded);
     expect(faded).toHaveClass('loaded');
+  });
+
+  // Test video 30.11.2026: a square logo was pulled across a 2:1 card. A
+  // picture far from its frame's shape is shown whole over a blurred copy.
+  it('a cover far from its frame\'s shape is fitted whole over a blurred copy of itself', () => {
+    const load = (picW, picH, boxW, boxH, props = {}) => {
+      const r = render(<GroupAvatar name="Mr. Cashunt" type="club" image={OWN} size="fill" variant="cover" {...props} />);
+      const img = screen.getByAltText('Mr. Cashunt');
+      Object.defineProperty(img, 'naturalWidth', { value: picW, configurable: true });
+      Object.defineProperty(img, 'naturalHeight', { value: picH, configurable: true });
+      Object.defineProperty(img.parentElement, 'clientWidth', { value: boxW, configurable: true });
+      Object.defineProperty(img.parentElement, 'clientHeight', { value: boxH, configurable: true });
+      fireEvent.load(img);
+      return r;
+    };
+    // A square logo in a 2:1 card: whole.
+    let r = load(400, 400, 300, 150);
+    expect(screen.getByAltText('Mr. Cashunt')).toHaveClass('ga-whole');
+    const backdrop = r.container.querySelector('.ga-backdrop');
+    expect(backdrop).toBeTruthy();
+    expect(backdrop.style.backgroundImage).toContain(OWN);
+    r.unmount();
+    // A wide photo in the same card: cropped as before.
+    r = load(1200, 600, 300, 150);
+    expect(screen.getByAltText('Mr. Cashunt')).not.toHaveClass('ga-whole');
+    expect(r.container.querySelector('.ga-backdrop')).toBeNull();
+    r.unmount();
+    // A small round avatar (no fill) never: its file is the square thumb.
+    render(<GroupAvatar name="Mr. Cashunt" type="club" image={OWN} size={40} />);
+    const small = screen.getByAltText('Mr. Cashunt');
+    Object.defineProperty(small, 'naturalWidth', { value: 900, configurable: true });
+    Object.defineProperty(small, 'naturalHeight', { value: 300, configurable: true });
+    fireEvent.load(small);
+    expect(small).not.toHaveClass('ga-whole');
   });
 
   it('a dead face is replaced by the next one while enough are left', () => {

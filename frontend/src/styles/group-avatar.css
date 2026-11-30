@@ -27,6 +27,23 @@
   object-fit: cover;
 }
 
+/* A picture far from its frame's shape — a square logo in a 2:1 card — is
+   fitted whole, over a blurred, darkened copy of itself that fills the
+   frame (test video 30.11.2026: logos were pulled across the full width).
+   The copy reaches past the edges so the blur has no light rim. */
+.ga-backdrop {
+  position: absolute;
+  inset: -16px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(14px) brightness(0.55);
+  pointer-events: none;
+}
+.ga > img.ga-whole {
+  position: relative;
+  object-fit: contain;
+}
+
 /* A faded picture (the cards) is transparent until it has arrived, so its
    frame shimmers meanwhile — the sheen of .img-shimmer (global.css) over the
    frame's own purple (test video 30.11.2026). Without :has() the frame

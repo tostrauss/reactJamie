@@ -415,3 +415,30 @@ describe('home.css — Community tab', () => {
     expect(block('.community-seg')).toMatch(/margin:\s*14px 0 18px/);
   });
 });
+
+// Test video 30.11.2026: in „Meine Communities“ / „Meine Clubs“ a logo was
+// pulled across the frame and names broke off after one line. The rail wears
+// the club picture of every other place (GroupAvatar: shimmer, logos whole,
+// the club symbol instead of a coral letter); names get two lines (CSS).
+describe('Meine Communities — the rail\'s pictures and names', () => {
+  it('the club symbol without a picture — no letter; the picture via the shared building block', async () => {
+    vi.mocked(clubs.getJoined).mockResolvedValue({ data: [
+      community(7, 'LIBERI LIVE & FRIENDS', { image_url: null }),
+      community(8, 'Mr. Cashunt', { image_url: '/media/uploads/cash.webp' }),
+    ] });
+    const { findByText, container } = renderHome('?tab=clubs');
+    await findByText('home.sections.myCommunities');
+    const frames = [...container.querySelectorAll('.my-club-image .ga')];
+    expect(frames.map((f) => f.dataset.stage)).toEqual(['symbol', 'image']);
+    expect(container.querySelector('.my-club-placeholder')).toBeNull();
+    expect(container.querySelector('.my-club-image img').getAttribute('src')).toBe('/media/uploads/cash.webp?size=chat');
+  });
+
+  it('home.css: two lines for a name, room for both on every card', () => {
+    const css = fs.readFileSync(path.resolve(__dirname, '../styles/home.css'), 'utf8');
+    const rule = css.match(/\n\.my-club-info h4\s*\{([^}]*)\}/)[1];
+    expect(rule).toMatch(/-webkit-line-clamp:\s*2/);
+    expect(rule).toMatch(/min-height:\s*2\.5em/);
+    expect(rule).not.toMatch(/white-space:\s*nowrap/);
+  });
+});

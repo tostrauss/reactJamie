@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
 import { thumbUrl, coverCardUrl } from '../utils/images';
-import { avatarKind, avatarStage, usablePicture } from '../utils/groupAvatar';
+import { avatarKind, avatarStage, usablePicture, fitsWhole } from '../utils/groupAvatar';
 import '../styles/group-avatar.css';
 
 /**
@@ -57,25 +57,46 @@ function Glyph({ kind }) {
   );
 }
 
+// A picture whose shape is far from its frame's — a square logo in a 2:1
+// card, a wide banner in a square — is fitted whole instead of cropped,
+// over a blurred copy of itself (utils/groupAvatar.js fitsWhole).
+const cssUrl = (u) => `url("${String(u).replace(/["\\\n]/g, encodeURIComponent)}")`;
+
 // Until the picture has arrived it shimmers (test video 30.11.2026: covers
 // and avatars came a moment late, an empty frame in their place): an
 // unfaded picture as its own background (.img-shimmer, global.css), a faded
 // one — transparent until loaded — through its frame (.ga, group-avatar.css).
-function Picture({ src, alt, fade, priority, onError }) {
+function Picture({ src, alt, fade, priority, fit, onError }) {
   const [loaded, setLoaded] = useState(false);
+  const [whole, setWhole] = useState(false);
+  const onLoad = (e) => {
+    const img = e.currentTarget;
+    const frame = img.parentElement;
+    if (fit && frame && fitsWhole(img.naturalWidth, img.naturalHeight, frame.clientWidth, frame.clientHeight)) {
+      setWhole(true);
+    }
+    setLoaded(true);
+  };
+  const classes = [
+    fade ? `card-img-fade${loaded ? ' loaded' : ''}` : 'img-shimmer',
+    whole && 'ga-whole',
+  ].filter(Boolean).join(' ');
   return (
-    <img
-      src={src}
-      alt={alt}
-      loading={priority ? 'eager' : 'lazy'}
-      decoding="async"
-      fetchPriority={priority ? 'high' : undefined}
-      draggable={false}
-      className={fade ? `card-img-fade${loaded ? ' loaded' : ''}` : 'img-shimmer'}
-      data-loaded={loaded ? '1' : undefined}
-      onLoad={() => setLoaded(true)}
-      onError={onError}
-    />
+    <>
+      {whole && <span className="ga-backdrop" style={{ backgroundImage: cssUrl(src) }} aria-hidden="true" />}
+      <img
+        src={src}
+        alt={alt}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchPriority={priority ? 'high' : undefined}
+        draggable={false}
+        className={classes}
+        data-loaded={loaded ? '1' : undefined}
+        onLoad={onLoad}
+        onError={onError}
+      />
+    </>
   );
 }
 
@@ -146,6 +167,9 @@ export const GroupAvatar = memo(function GroupAvatar({
           alt={decorative ? '' : accessibleName}
           fade={fade}
           priority={priority}
+          // Only a frame that is not a circle and not a square-cropped thumb
+          // can be badly shaped for its picture: cards and covers.
+          fit={fill && variant !== 'thumb'}
           onError={() => markBroken(shown.url)}
         />
       )}

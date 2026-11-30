@@ -39,3 +39,19 @@ export function avatarStage({ type, image, clubImage, members }, broken = NONE) 
   if (faces.length >= 2) return { stage: 'mosaic', faces };
   return { stage: 'symbol' };
 }
+
+/**
+ * Is a picture's shape so far from its frame's that it should be shown whole
+ * (fitted, over a blurred copy of itself) instead of cropped? A square logo
+ * in a 2:1 card was pulled across the full width (test video 30.11.2026,
+ * „Mr. Cashunt“). FIT_WHOLE_RATIO 1.5: a square in a 3:2 frame still fills.
+ * Unknown sizes (not loaded, not laid out) → false, the picture is cropped as
+ * before.
+ */
+export const FIT_WHOLE_RATIO = 1.5;
+export const fitsWhole = (picW, picH, boxW, boxH) => {
+  if (!(picW > 0 && picH > 0 && boxW > 0 && boxH > 0)) return false;
+  const pic = picW / picH;
+  const box = boxW / boxH;
+  return Math.max(box / pic, pic / box) >= FIT_WHOLE_RATIO;
+};
