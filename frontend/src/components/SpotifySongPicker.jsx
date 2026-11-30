@@ -3,9 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { spotify } from '../utils/api';
 import '../styles/profile.css';
 
-const SpotifySongPicker = ({ currentSong, onSelect, onRemove }) => {
+// `actionsOnEdit` (the profile page): „Ändern“ and „Entfernen“ stay hidden
+// behind a pencil on the song until one wants to edit — on the profile they
+// stood there for good (test video 30.11.2026). The profile editor shows them
+// at once, as before.
+const SpotifySongPicker = ({ currentSong, onSelect, onRemove, actionsOnEdit = false }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -53,6 +58,7 @@ const SpotifySongPicker = ({ currentSong, onSelect, onRemove }) => {
       preview_url: song.preview_url
     });
     setIsOpen(false);
+    setEditing(false);
     setQuery('');
     setResults([]);
   };
@@ -71,9 +77,24 @@ const SpotifySongPicker = ({ currentSong, onSelect, onRemove }) => {
                 <span className="song-title">{currentSong.title}</span>
                 <span className="song-artist">{currentSong.artist}</span>
               </div>
+              {actionsOnEdit && (
+                <button
+                  type="button"
+                  className={`song-picker-edit${editing ? ' is-on' : ''}`}
+                  onClick={() => setEditing((v) => !v)}
+                  aria-expanded={editing}
+                  aria-label={t('spotify.songPicker.editAria')}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+                  </svg>
+                </button>
+              )}
             </div>
             {/* Without these the song was permanently locked once set — there
                 was no control to reopen the search or clear it. */}
+            {(!actionsOnEdit || editing) && (
             <div className="song-picker-actions">
               <button
                 type="button"
@@ -92,6 +113,7 @@ const SpotifySongPicker = ({ currentSong, onSelect, onRemove }) => {
                 </button>
               )}
             </div>
+            )}
           </div>
         ) : (
           <button

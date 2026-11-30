@@ -95,3 +95,29 @@ describe('ChatList — join/leave lines are no news', () => {
     expect(rowOf('Weihnachtsfeier').textContent).toContain('Hallooo? Ist hier jemand? 👀');
   });
 });
+
+// Test video 30.11.2026: in „Verwalten“ „Bearbeiten“ was bare grey text
+// without any sign that it does something. Now a pill with a pencil; it opens
+// the edit page, the row itself the group.
+describe('ChatList — „Bearbeiten“ in Verwalten is a visible button', () => {
+  it('a pill with a pencil that opens the edit page', async () => {
+    vi.mocked(groups.getJoined).mockResolvedValueOnce({ data: [{ ...busy, role: 'owner', members_count: 8, max_members: 20 }] });
+    const { getByRole, getByText } = render(
+      <SocketContext.Provider value={{ socket: null, isConnected: false }}>
+        <MemoryRouter initialEntries={['/chats?tab=verwalten']}>
+          <Routes>
+            <Route path="/chats" element={<ChatList />} />
+            <Route path="/group/:id/edit" element={<p>EDIT PAGE</p>} />
+            <Route path="/group/:id" element={<p>GROUP PAGE</p>} />
+          </Routes>
+        </MemoryRouter>
+      </SocketContext.Provider>,
+    );
+    await act(async () => {});
+    const edit = getByRole('button', { name: 'Bearbeiten' });
+    expect(edit).toHaveClass('chat-owner-btn--manage');
+    expect(edit.querySelector('svg')).toBeTruthy();
+    await act(async () => { edit.click(); });
+    expect(getByText('EDIT PAGE')).toBeTruthy();
+  });
+});

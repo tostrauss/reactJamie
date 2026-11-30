@@ -602,6 +602,9 @@ export const Profile = () => {
                       currentSong={user?.favorite_song}
                       onSelect={handleSongSelect}
                       onRemove={handleSongRemove}
+                      // „Ändern“/„Entfernen“ behind the pencil, not for good
+                      // (test video 30.11.2026); the editor shows them at once.
+                      actionsOnEdit
                     />
                   )}
                 </div>

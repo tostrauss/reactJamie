@@ -513,9 +513,22 @@
   vertical-align: super;
 }
 
+/* „Bearbeiten" in Verwalten: a pill with a pencil, not bare grey text
+   (test video 30.11.2026). 40px high inside the row's own target. */
 .chat-owner-btn--manage {
-  color: var(--text-muted);
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-card);
+  color: var(--text-light);
+  font-size: 13px;
 }
+.chat-owner-btn--manage:active { background: var(--bg-hover); }
 
 .chat-owner-btn--manage:hover,
 .chat-owner-btn--manage:active {

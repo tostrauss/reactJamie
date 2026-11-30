@@ -551,6 +551,32 @@
   border-radius: var(--radius-lg);
 }
 
+/* The pencil on the profile's song: „Ändern" and „Entfernen" only appear
+   when one wants to edit (test video 30.11.2026: they stood there for good).
+   44px target, at the row's right end. */
+.song-picker-edit {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px -8px auto;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.song-picker-edit:active,
+.song-picker-edit.is-on {
+  background: var(--bg-hover);
+  color: var(--text-white);
+}
+
 .song-cover {
   width: 60px;
   height: 60px;

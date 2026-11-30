@@ -1066,6 +1066,9 @@ export const ChatList = () => {
                   <div className="chat-manage-actions">
                     {/* Anfragen-Shortcut hier entfernt (Tobi 2026-08-05):
                         dafür gibt es den eigenen Anfragen-Reiter. */}
+                    {/* A button that looks like one, with a pencil — it was bare
+                        text without any sign that it does something (test
+                        video 30.11.2026). The row itself opens the page. */}
                     <button
                       className="chat-owner-btn chat-owner-btn--manage"
                       onClick={(e) => {
@@ -1073,6 +1076,10 @@ export const ChatList = () => {
                         navigate(chat.type === 'club' ? `/club/${chat.id}/edit` : `/group/${chat.id}/edit`);
                       }}
                     >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+                      </svg>
                       {t('chat.list.manage.edit')}
                     </button>
                   </div>
