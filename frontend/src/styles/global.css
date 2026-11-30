@@ -181,8 +181,26 @@
      to reach" when flush); halved to 15px 2026-08-04 (Robert: too much dead
      space on Android). Every fixed element anchored above the nav
      (update/install banner, NotificationPrompt, ConsentBanner) uses this
-     SAME variable — change it HERE only, never per-element. */
+     SAME variable — change it HERE only, never per-element.
+
+     ── Model since 30.11.2026: the bar is a floating glass capsule ──
+     .bottom-nav is no longer a flex child that takes its own strip of the
+     screen. It is a 60px capsule lying OVER the page, position:absolute in
+     #root (never fixed, see #root), its lower edge --nav-safe-bottom above
+     the screen bottom. It therefore covers exactly the band it used to
+     occupy: 60px + --nav-safe-bottom. Two consequences:
+       1. Everything measured against that band stays valid unchanged —
+          sheets with calc(60px + var(--nav-safe-bottom) + …), the banners,
+          .filter-overlay, ConsentBanner.
+       2. Page content now runs UNDER the capsule, so every scroll region
+          ends with --nav-overlay-space of free room (band + 12px air), added
+          to its own padding-bottom. The variable is 0px on routes without
+          the bar (chat, DMs, sign-up) — components/Navigation.jsx sets
+          data-nav="on" on <html> while the bar is on screen. A new page or
+          a new footer pinned to the page bottom MUST add it, otherwise its
+          last row sits behind the capsule. */
   --nav-safe-bottom: max(15px, env(safe-area-inset-bottom, 0px));
+  --nav-overlay-space: 0px;
 
   /* Brand Colors */
   --accent-coral: #FD7666;
@@ -247,6 +265,10 @@
   --transition-fast: 0.15s ease;
   --transition-normal: 0.3s ease;
   --transition-slow: 0.5s ease;
+}
+
+:root[data-nav="on"] {
+  --nav-overlay-space: calc(60px + var(--nav-safe-bottom) + 12px);
 }
 
 /* Reset & Base */
@@ -444,8 +466,8 @@ select:focus-visible {
    ========================================== */
 .update-banner {
   position: fixed;
-  /* Sit above the 60px nav + its bottom padding — same var as .bottom-nav
-     so the banner never overlaps it. */
+  /* Sit above the nav capsule (60px, --nav-safe-bottom above the screen
+     bottom) — same var as .bottom-nav so the banner never overlaps it. */
   bottom: calc(70px + var(--nav-safe-bottom));
   left: 50%;
   transform: translateX(-50%);
@@ -482,8 +504,8 @@ select:focus-visible {
    ========================================== */
 .install-banner {
   position: fixed;
-  /* Sit above the 60px nav + its bottom padding — same var as .bottom-nav
-     so the banner never overlaps it. */
+  /* Sit above the nav capsule (60px, --nav-safe-bottom above the screen
+     bottom) — same var as .bottom-nav so the banner never overlaps it. */
   bottom: calc(78px + var(--nav-safe-bottom));
   left: 12px;
   right: 12px;
@@ -570,11 +592,13 @@ select:focus-visible {
 }
 
 #root {
-  /* App shell: bound to the visible viewport (dvh) so the bottom nav — a flex
-     child below — lands on the TRUE physical bottom. Was min-height:100dvh with
-     a position:fixed nav, which floated ~60pt up in the iOS standalone PWA
-     (the fixed bottom anchored above the home indicator). Layout-positioning
-     the nav inside a dvh-bounded flex column sidesteps that quirk entirely. */
+  /* App shell: bound to the visible viewport (dvh) so the bottom nav lands on
+     the TRUE physical bottom. Was min-height:100dvh with a position:fixed
+     nav, which floated ~60pt up in the iOS standalone PWA (the fixed bottom
+     anchored above the home indicator). The nav is positioned against THIS
+     box instead (position:absolute, hence position:relative here) — still
+     never fixed. */
+  position: relative;
   height: 100vh; /* fallback */
   height: 100dvh;
   display: flex;
@@ -598,6 +622,11 @@ select:focus-visible {
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+  /* The nav capsule lies over the lower end of this region. Pages reserve
+     the room themselves (--nav-overlay-space on their padding-bottom); this
+     only keeps a focused field or scrollIntoView target from being parked
+     behind the capsule. */
+  scroll-padding-bottom: var(--nav-overlay-space);
 }
 
 /* Typography */
@@ -723,129 +752,176 @@ select:focus {
 /* ========================================
    Bottom Navigation
    ======================================== */
+/* A floating glass capsule over the page (30.11.2026) — the model and the
+   clearance rule are described at --nav-safe-bottom in :root.
+   History of the band it sits in: 2026-07-20 (Tina) taller (60px) and lifted
+   off the screen edge, the flush strip was "hard to reach and tap";
+   2026-07-24 a floor under it for devices without an inset; 2026-08-04 floor
+   halved to 15px (Robert) and moved into --nav-safe-bottom. */
 .bottom-nav {
-  /* Flex child at the bottom of the #root shell (no longer position:fixed —
-     that floated ~60pt above the home indicator in the iOS standalone PWA).
-     Sitting in normal flow at the end of a dvh-bounded flex column pins it to
-     the true screen bottom.
-     2026-07-20 (Tina): the old flush, 48px strip was "hard to reach and tap".
-     Now taller (60px) AND padded by the bottom safe-area so the icons sit
-     ABOVE the home-indicator / gesture bar instead of flush against the edge —
-     reverses the earlier "icons as low as possible" call.
-     2026-07-24: 30px floor so the nav has consistent breathing room even on
-     devices with no inset (most Android button/gesture nav, desktop), while
-     still growing to the real inset on iPhones (~34px home indicator).
-     2026-08-04: floor halved to 15px (Robert) and moved into
-     --nav-safe-bottom in :root — the ONE knob for this, shared with every
-     element anchored above the nav. */
-  flex-shrink: 0;
-  background: var(--bg-secondary);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  /* absolute in #root, NOT fixed: position:fixed floated ~60pt above the
+     home indicator in the iOS standalone PWA. */
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: var(--nav-safe-bottom);
+  height: 60px;
+  max-width: 420px;
+  margin: 0 auto; /* centred once max-width caps it */
+  padding: 0 6px;
+  border-radius: var(--radius-full);
   z-index: 1000;
-  padding-bottom: var(--nav-safe-bottom);
+  /* Glass. Each first declaration is the fallback for engines without
+     color-mix(): a solid capsule in the card colour. */
+  background-color: var(--bg-card);
+  background-color: color-mix(in srgb, var(--bg-card) 55%, transparent);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--text-white) 9%, transparent),
+    color-mix(in srgb, var(--text-white) 2%, transparent)
+  );
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
+  border: 1px solid var(--border-default);
+  border: 1px solid color-mix(in srgb, var(--text-white) 16%, transparent);
+  /* Light edge inside the top rim, soft shadow falling down. */
+  box-shadow: var(--shadow-lg), var(--shadow-md);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text-white) 22%, transparent),
+    var(--shadow-lg),
+    var(--shadow-md);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0s;
 }
 
+/* No blur available, or the user asked for less transparency: nearly opaque,
+   otherwise the page would show through unblurred and the icons drown. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bottom-nav {
+    background-color: color-mix(in srgb, var(--bg-card) 94%, transparent);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bottom-nav {
+    background-color: color-mix(in srgb, var(--bg-card) 94%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* A text field has the focus (keyboard open): out of the way. */
+.bottom-nav.is-hidden {
+  opacity: 0;
+  transform: translateY(12px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+}
+
+/* Five equal slots: Home, Memories/Friends, +, Chats, Profil. */
 .bottom-nav-items {
-  /* Taller strip → bigger tap targets, icons vertically centered. */
-  height: 60px;
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* The ONE active pill. One slot wide, it glides to the active slot:
+   --nav-active (0–4) is set inline by Navigation.jsx, 100% = one slot. */
+.nav-pill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 20%;
   display: flex;
-  justify-content: space-around;
   align-items: center;
-  padding-left:  max(10px, env(safe-area-inset-left, 10px));
-  padding-right: max(10px, env(safe-area-inset-right, 10px));
+  justify-content: center;
+  pointer-events: none;
+  transform: translateX(calc(var(--nav-active, 0) * 100%));
+  transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease;
+}
+.nav-pill::before {
+  content: "";
+  width: min(100%, 60px);
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--bg-hover);
+  background: color-mix(in srgb, var(--text-white) 14%, transparent);
+}
+/* A route no tab owns (e.g. the create wizard): no pill. */
+.nav-pill.is-off {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill { transition: none; }
 }
 
 .nav-item {
+  position: relative; /* above the pill */
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 8px 16px;
-  min-height: 44px;
-  min-width: 44px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  /* Icons draw with currentColor — this is the one place their colour is set. */
   color: var(--text-muted);
   text-decoration: none;
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: all var(--transition-fast);
-  border-radius: var(--radius-md);
+  transition: color var(--transition-fast);
 }
 
 .nav-item:hover {
   color: var(--text-light);
 }
 
-.nav-item.active {
+.nav-item.active,
+.nav-item.active:hover {
   color: var(--accent-coral);
 }
 
+/* The "+" is an ordinary slot: no raised button, never the pill. */
+.nav-item--create,
+.nav-item--create:hover {
+  color: var(--text-white);
+}
+
 .nav-icon {
+  position: relative; /* anchor of the unread dot */
   display: flex;
   align-items: center;
   justify-content: center;
   width: 30px;
   height: 30px;
+  transition: transform 0.12s ease;
 }
 
-.nav-label {
-  display: none;
+.nav-item:active .nav-icon {
+  transform: scale(0.92);
 }
 
-/* Plus Button - Hauptaktion */
-.nav-add-button {
-  position: relative;
-  width: 60px;
-  height: 60px;
-  background: var(--bg-input);
-  border: 1px solid var(--border-default);
-  border-radius: 18px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all var(--transition-normal);
-  /* Anchored to the strip bottom with a small gap so the bottom rounded
-     corners never get clipped; the 60px height protrudes ~7px above the 60px
-     strip = floating CTA. */
-  align-self: flex-end;
-  margin-bottom: 7px;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
+.nav-icon-fill {
+  fill: none;
+}
+.nav-item.active .nav-icon-fill {
+  fill: currentColor;
 }
 
-.nav-add-button:hover {
-  background: var(--bg-hover);
-  transform: scale(1.05);
-}
-
-.nav-add-button:active {
-  transform: scale(0.95);
-}
-
-.plus-icon {
-  font-size: 34px;
-  font-weight: 400;
-  color: white;
-  line-height: 1;
-}
-
-/* Chat unread badge */
-.nav-badge {
+/* Unread chats: a dot at the top right corner of the icon. The ring in the
+   capsule colour separates it from the bubble's outline. */
+.nav-dot {
   position: absolute;
-  top: -4px;
-  right: -6px;
+  top: 0;
+  right: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--accent-coral);
-  color: white;
-  font-size: 10px;
-  font-weight: 700;
-  min-width: 18px;
-  height: 18px;
-  border-radius: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 4px;
+  box-shadow: 0 0 0 2px var(--bg-card);
   pointer-events: none;
 }
 
@@ -891,11 +967,10 @@ select:focus {
   max-width: 500px;
   background: var(--bg-secondary);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  /* BOTTOM = nav clearance, NOT the bare home-indicator inset. .bottom-nav is
-     a flex child at the end of the dvh-bounded #root column (60px strip +
-     --nav-safe-bottom) and owns the bottom of the screen, while this sheet is
-     fixed flush to the VIEWPORT bottom — so the bare inset left the last row
-     behind the nav (the Deals-Infos "Let's go" button, Tina 2026-09-03). Same
+  /* BOTTOM = nav clearance, NOT the bare home-indicator inset. .bottom-nav
+     covers the band 60px + --nav-safe-bottom at the bottom of the screen,
+     while this sheet is fixed flush to the VIEWPORT bottom — so the bare
+     inset left the last row behind the nav (the Deals-Infos "Let's go" button, Tina 2026-09-03). Same
      invariant and same term as Boost/Pro/EventReview (2026-09-03). */
   padding: 20px 24px calc(60px + var(--nav-safe-bottom) + 16px);
   /* Cap the sheet so its top edge always stops 12px below the iOS status
@@ -1135,9 +1210,8 @@ select:focus {
   flex: 1;
   padding: 20px;
   padding-top: calc(env(safe-area-inset-top, 0px) + 20px);
-  /* Nav clearance: flush 48px strip + 11px "+" protrusion + gap — no
-     safe-area here, the nav ignores it (see .bottom-nav). */
-  padding-bottom: 16px;
+  /* Own gap + the room under the nav capsule (0px on routes without it). */
+  padding-bottom: calc(16px + var(--nav-overlay-space));
   max-width: 600px;
   margin: 0 auto;
   width: 100%;
@@ -1163,9 +1237,9 @@ select:focus {
    Notifications Page
    ======================================== */
 .notif-page {
-  /* Fills .app-viewport (the nav is a flex sibling below). It was 100dvh — a
-     full screen inside the area ABOVE the nav, so the last rows sat below the
-     fold of their own scroller once the bell started linking here (18.10.2026). */
+  /* Fills .app-viewport; .notif-scroll scrolls inside. It was 100dvh, so the
+     last rows sat below the fold of their own scroller once the bell started
+     linking here (18.10.2026). */
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -1219,6 +1293,8 @@ select:focus {
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+  /* The last rows end above the nav capsule. */
+  padding-bottom: var(--nav-overlay-space);
 }
 
 .notif-loading {
@@ -1255,7 +1331,7 @@ select:focus {
   gap: 8px;
   list-style: none;
   margin: 0;
-  /* Nav is a flex sibling now (not a fixed overlay) — no big clearance needed. */
+  /* The room under the nav capsule is on .notif-scroll. */
   padding: 16px 16px 16px;
 }
 
@@ -1541,13 +1617,6 @@ select:focus {
    Responsive
    ======================================== */
 @media (min-width: 768px) {
-  .bottom-nav {
-    /* full-width on desktop so card content never bleeds past the nav bar edges */
-    max-width: 100%;
-    left: 0;
-    transform: none;
-  }
-  
   .modal-content {
     border-radius: var(--radius-xl);
     margin-bottom: 20px;

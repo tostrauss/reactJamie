@@ -1633,7 +1633,9 @@
       "explore": "Scopri",
       "chats": "Chat",
       "profile": "Profilo",
-      "profileAlt": "Profilo"
+      "profileAlt": "Profilo",
+      "create": "Crea",
+      "chatsUnread": "Chat, messaggi non letti"
     },
     "notFound": {
       "title": "Pagina non trovata",

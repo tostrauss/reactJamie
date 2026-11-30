@@ -1,4 +1,4 @@
-import { useContext, useState, useEffect, useRef, useCallback, Suspense } from 'react';
+import { useContext, useState, useEffect, useRef, Suspense } from 'react';
 import { lazyWithReload } from './utils/lazyRetry';
 import { loadOnboardingClubs } from './utils/onboardingClubsChunk';
 import { GoogleOAuthProvider } from '@react-oauth/google';
@@ -7,7 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate 
 import { useTranslation } from 'react-i18next';
 import { safeStorage } from './utils/safeStorage';
 import { AuthContext, AuthProvider } from './context/AuthContext';
-import { SocketContext, SocketProvider } from './context/SocketContext';
+import { SocketProvider } from './context/SocketContext';
 import { ToastProvider } from './context/ToastContext';
 import { NetworkProvider } from './context/NetworkContext';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -23,7 +23,7 @@ import { FeedbackModal } from './components/FeedbackModal';
 import { NotificationPrompt } from './components/NotificationPrompt';
 import { NativePushDeniedBanner, WebPushDeniedBanner } from './components/NativePushDeniedBanner';
 import PullToRefresh from './components/PullToRefresh';
-import StatusBarScrim from './components/StatusBarScrim';
+import Navigation from './components/Navigation';
 import AvatarGateModal from './components/AvatarGateModal';
 import { InstallBanner } from './components/InstallBanner';
 import { postAuthPath } from './utils/authRedirect';
@@ -95,38 +95,6 @@ const PageLoader = () => (
   </div>
 );
 
-// SVG Icons
-const HomeIcon = ({ active }) => (
-  <svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke={active ? "#FD7666" : "#9BA2B0"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="9" cy="7" r="3.5"/>
-    <path d="M1 20c0-4 3.5-7 8-7s8 3 8 7"/>
-    <circle cx="20" cy="8" r="2.5"/>
-    <path d="M15 20c0-2.8 2-5 5-5s5 2.2 5 5"/>
-  </svg>
-);
-
-// Camera since 07.11.2026 (Tina): the tab is Memories/Friends now, the old
-// compass meant „Entdecken" and no longer matched what's behind it.
-const ExploreIcon = ({ active }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? "#FD7666" : "#9BA2B0"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-    <circle cx="12" cy="13" r="4" fill={active ? "#FD7666" : "none"}/>
-  </svg>
-);
-
-const ChatIcon = ({ active }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? "#FD7666" : "#9BA2B0"} strokeWidth="2">
-    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-  </svg>
-);
-
-const ProfileIcon = ({ active }) => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? "#FD7666" : "#9BA2B0"} strokeWidth="2">
-    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-    <circle cx="12" cy="7" r="4"/>
-  </svg>
-);
-
 // ==========================================
 // SW UPDATE BANNER
 // ==========================================
@@ -141,241 +109,6 @@ const UpdateBanner = () => {
       <span>{t('app.updateAvailable')}</span>
       <button onClick={() => updateServiceWorker(true)}>{t('app.updateBtn')}</button>
     </div>
-  );
-};
-
-const CreateModal = ({ isOpen, onClose }) => {
-  const navigate = useNavigate();
-  const { t } = useTranslation();
-  const { user } = useContext(AuthContext);
-  const [showAvatarGate, setShowAvatarGate] = useState(false);
-
-  const handleOption = (path) => {
-    // Creating a group/club requires a profile photo (Tina 2026-08-03) — the
-    // backend enforces this too; here we prompt before the user fills a whole
-    // form only to be rejected. "Freunde finden" stays open.
-    // startsWith, not ===: the club paths now carry ?type=community|official.
-    const needsAvatar = path.startsWith('/create-group') || path.startsWith('/create-club');
-    if (needsAvatar && !user?.avatar_url) {
-      onClose();
-      setShowAvatarGate(true);
-      return;
-    }
-    onClose();
-    navigate(path);
-  };
-
-  return (
-    <>
-      {isOpen && (
-        <div className="modal-overlay" onClick={onClose}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <div className="modal-handle" />
-            <h2 className="modal-title">{t('app.createModal.title')}</h2>
-
-            <div className="modal-options">
-              <button className="modal-option" onClick={() => handleOption('/create-group')}>
-                <div className="modal-option-icon">👥</div>
-                <div className="modal-option-text">
-                  <h3>{t('app.createModal.groupTitle')}</h3>
-                  <p>{t('app.createModal.groupDesc')}</p>
-                </div>
-                <div className="modal-option-arrow">→</div>
-              </button>
-
-              {/* Two entries into the same wizard since 22.10.2026 (Tina): a
-                  COMMUNITY is user-founded and goes live at once, a CLUB is a
-                  club/company/promoter and waits for our approval. The type
-                  travels as ?type= and is what the server reads to decide
-                  that — see createClub. Texts are Tina's, verbatim. */}
-              <button className="modal-option" onClick={() => handleOption('/create-club?type=community')}>
-                <div className="modal-option-icon">🏘️</div>
-                <div className="modal-option-text">
-                  <h3>{t('app.createModal.communityTitle')}</h3>
-                  <p>{t('app.createModal.communityDesc')}</p>
-                </div>
-                <div className="modal-option-arrow">→</div>
-              </button>
-
-              <button className="modal-option" onClick={() => handleOption('/create-club?type=official')}>
-                <div className="modal-option-icon">🏆</div>
-                <div className="modal-option-text">
-                  <h3>{t('app.createModal.clubTitle')}</h3>
-                  <p>{t('app.createModal.clubDesc')}</p>
-                </div>
-                <div className="modal-option-arrow">→</div>
-              </button>
-
-              {/* „Freunde finden" left this sheet 07.11.2026 (Tina: „Beim +
-                  nur 3 Spalten"): finding people lives in Explore → Friends
-                  now; /friends stays routed for deep links. */}
-            </div>
-
-            <button className="modal-close-btn" onClick={onClose}>
-              {t('app.createModal.cancel')}
-            </button>
-          </div>
-        </div>
-      )}
-      <AvatarGateModal isOpen={showAvatarGate} onClose={() => setShowAvatarGate(false)} />
-    </>
-  );
-};
-
-const Navigation = () => {
-  const { user } = useContext(AuthContext);
-  const { socket } = useContext(SocketContext);
-  const location = useLocation();
-  const { t } = useTranslation();
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const unreadRef = useRef(0);
-
-  // Exact matches — /onboarding/clubs is listed on its own (the wizard's
-  // last page has its own Weiter footer; a tab bar would invite leaving it).
-  const hideNavPaths = ['/login', '/register', '/onboarding', '/onboarding/clubs', '/welcome'];
-  // Routes that own the whole screen and shouldn't render the bottom nav.
-  // Includes the deal redemption proof screen — staff is supposed to glance
-  // at the brand + deal card, the nav would just be visual noise.
-  const hideOnChat = location.pathname.startsWith('/chat/')
-    || location.pathname.startsWith('/dm/')
-    || /^\/deal\/[^/]+\/redeem$/.test(location.pathname);
-
-  // Server-truth total across all chat rows: DMs + group, club and club-event
-  // chats (event chats have a chat-list row since 08.10.2026). The badge
-  // only drops when a conversation is actually READ (opening it stamps
-  // last_read_at / zeroes dm unread server-side) — NOT when the chat list is
-  // merely viewed. Tester bug 2026-06-11: the old clear-on-/chats hack wiped
-  // the badge before the message was opened, so unread chats got forgotten.
-  const refreshUnread = useCallback(() => {
-    if (!user) return;
-    import('./utils/api').then(m =>
-      Promise.all([
-        m.directMessages.getConversations(),
-        m.groups.getJoined(true), // fresh — bypass the backend's 15s cache
-      ]).then(([dmRes, grpRes]) => {
-        const dmTotal = (dmRes.data || [])
-          .reduce((sum, c) => sum + (c.unread_count || 0), 0);
-        // Club-event chats count too: the chat list shows them since
-        // 08.10.2026, so the badge must not hide their unread messages.
-        const grpTotal = (grpRes.data || [])
-          .reduce((sum, g) => sum + (g.unread_count || 0), 0);
-        unreadRef.current = dmTotal + grpTotal;
-        setUnreadCount(unreadRef.current);
-      }).catch(() => {
-        // Network blip / 500: keep the current value. Overwriting with a
-        // partial sum would silently zero a badge that has real unread.
-      })
-    );
-  }, [user?.id]);
-
-  // Initial fetch on mount / user change
-  useEffect(() => { refreshUnread(); }, [refreshUnread]);
-
-  // Re-sync with the server after leaving a conversation — by then the read
-  // marker landed (getMessages stamp + ChatPage unmount markRead). The timer
-  // lives in a ref ON PURPOSE: an effect-cleanup timer would be cancelled by
-  // any second navigation within the delay (e.g. /dm/5 → /chats → /home) and
-  // never rescheduled, silently dropping the resync.
-  const prevPathRef = useRef(location.pathname);
-  const resyncTimerRef = useRef(null);
-  useEffect(() => {
-    const was = prevPathRef.current;
-    prevPathRef.current = location.pathname;
-    if (/^\/(chat|dm)\//.test(was) && was !== location.pathname) {
-      clearTimeout(resyncTimerRef.current);
-      resyncTimerRef.current = setTimeout(refreshUnread, 400);
-    }
-  }, [location.pathname, refreshUnread]);
-  useEffect(() => () => clearTimeout(resyncTimerRef.current), []);
-
-  // Precise resync: ChatPage fires this AFTER its unmount markRead settled,
-  // eliminating the race the 400ms timer can only approximate.
-  useEffect(() => {
-    const onResync = () => {
-      clearTimeout(resyncTimerRef.current);
-      refreshUnread();
-    };
-    window.addEventListener('jamie:unread-resync', onResync);
-    return () => window.removeEventListener('jamie:unread-resync', onResync);
-  }, [refreshUnread]);
-
-  // Live increments via socket. Skip only when the user is INSIDE that very
-  // conversation (they're reading it; the room handler covers the UI there).
-  useEffect(() => {
-    if (!socket) return;
-    const bump = () => {
-      unreadRef.current += 1;
-      setUnreadCount(unreadRef.current);
-    };
-    const onNewDm = (data) => {
-      if (location.pathname === `/dm/${data?.senderId}`) return;
-      bump();
-    };
-    const onGroupMsg = (data) => {
-      // Club-event chats count as well — they have a chat-list row since
-      // 08.10.2026, so their messages need the badge like any group's.
-      if (location.pathname === `/chat/${data?.group_id}`) return;
-      bump();
-    };
-    socket.on('new_dm_notification', onNewDm);
-    socket.on('group_message_notification', onGroupMsg);
-    return () => {
-      socket.off('new_dm_notification', onNewDm);
-      socket.off('group_message_notification', onGroupMsg);
-    };
-  }, [socket, location.pathname]);
-
-  if (!user || hideNavPaths.includes(location.pathname) || hideOnChat) return null;
-
-  const isActive = (path) => {
-    if (path === '/home') return location.pathname === '/home' || location.pathname.startsWith('/group/');
-    return location.pathname === path || location.pathname.startsWith(path);
-  };
-
-  return (
-    <>
-      {/* Same routes as the nav: chat, DMs, sign-up and onboarding keep
-          their own pinned headers under the status bar. */}
-      <StatusBarScrim />
-      <nav className="bottom-nav">
-        <div className="bottom-nav-items">
-          <Link to="/home" className={`nav-item ${isActive('/home') ? 'active' : ''}`}>
-            <div className="nav-icon"><HomeIcon active={isActive('/home')} /></div>
-            <span className="nav-label">{t('app.nav.home')}</span>
-          </Link>
-
-          <Link to="/explore" className={`nav-item ${isActive('/explore') ? 'active' : ''}`}>
-            <div className="nav-icon"><ExploreIcon active={isActive('/explore')} /></div>
-            <span className="nav-label">{t('app.nav.explore')}</span>
-          </Link>
-
-          <button className="nav-add-button" onClick={() => setShowCreateModal(true)}>
-            <span className="plus-icon">+</span>
-          </button>
-
-          <Link to="/chats" className={`nav-item ${isActive('/chats') ? 'active' : ''}`} style={{ position: 'relative' }}>
-            <div className="nav-icon">
-              <ChatIcon active={isActive('/chats')} />
-              {unreadCount > 0 && <span className="nav-badge">{unreadCount > 9 ? '9+' : unreadCount}</span>}
-            </div>
-            <span className="nav-label">{t('app.nav.chats')}</span>
-          </Link>
-
-          <Link to="/profile" className={`nav-item ${isActive('/profile') ? 'active' : ''}`}>
-            <div className="nav-icon">
-              {user.avatar_url
-                ? <img src={user.avatar_url} alt={t('app.nav.profileAlt')} className="nav-avatar" decoding="async" fetchPriority="high" />
-                : <ProfileIcon active={isActive('/profile')} />
-              }
-            </div>
-            <span className="nav-label">{t('app.nav.profile')}</span>
-          </Link>
-        </div>
-      </nav>
-
-      <CreateModal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} />
-    </>
   );
 };
 
