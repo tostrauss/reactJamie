@@ -381,7 +381,7 @@ describe('Profile — the favourites wear the chat list picture', () => {
     expect(api.groups.getJoinedPreviews.mock.calls[0][0]).toEqual(['1', '2']);
     expect(tile('Picknick').dataset.stage).toBe('symbol');
     expect(tile('Picknick').textContent).toBe('');
-    expect(tile('Spieleabend').querySelector('img')).toHaveAttribute('src', '/media/uploads/spiele.webp?size=thumb');
+    expect(tile('Spieleabend').querySelector('img')).toHaveAttribute('src', '/media/uploads/spiele.webp?size=thumb&v=2');
     expect(tile('Lauftreff').dataset.stage).toBe('symbol');
     expect(tile('Lauftreff').querySelector('[data-glyph="club"]')).toBeTruthy();
   });

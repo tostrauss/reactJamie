@@ -49,7 +49,7 @@ describe('CommunityNudgeCard — what it shows (Bild 17)', () => {
   it('the picture on the left is the community\'s own cover', () => {
     renderCard();
     const img = document.querySelector('.pe-nudge-img');
-    expect(img.getAttribute('src')).toBe('https://app.jamie-app.com/media/uploads/cover.webp?size=thumb');
+    expect(img.getAttribute('src')).toBe('https://app.jamie-app.com/media/uploads/cover.webp?size=thumb&v=2');
     expect(document.querySelector('.pe-nudge-fallback')).toBeNull();
     // The three coral strokes of the mock are decoration.
     expect(document.querySelector('.pe-nudge-spark').getAttribute('aria-hidden')).toBe('true');

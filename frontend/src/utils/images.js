@@ -9,10 +9,20 @@
  * Use in CARD/LIST/AVATAR-ROW contexts only; detail views, profile pages and
  * the lightbox keep the original URL. Non-/media URLs (local dev /uploads,
  * external images, null) pass through untouched.
+ *
+ * `v` is the version of the CUT. The server answers a thumb with a year-long
+ * immutable cache, so when the cut changes, only a new address gets a browser
+ * past the old picture. Bump it together with THUMB_PREFIX in
+ * backend/src/config/imageVariants.js. The server ignores the value and
+ * serves its current cut at every thumb address, plain ?size=thumb of older
+ * app versions included.
+ *   (none) sharp 'attention' crop, until 2026-12-01
+ *   v=2    centre crop (Tina 30.11.2026: Linus' cards showed an awning)
  */
+const THUMB_QUERY = '?size=thumb&v=2';
 export const thumbUrl = (url) =>
   typeof url === 'string' && url.includes('/media/uploads/') && !url.includes('?')
-    ? `${url}?size=thumb`
+    ? `${url}${THUMB_QUERY}`
     : url;
 
 /**

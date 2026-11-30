@@ -93,7 +93,7 @@ describe('BlockedUsers — loading, empty, error', () => {
     const { container } = renderPage();
     await screen.findByText('Ben');
     const img = container.querySelector('img');
-    expect(img).toHaveAttribute('src', '/media/uploads/ben.webp?size=thumb');
+    expect(img).toHaveAttribute('src', '/media/uploads/ben.webp?size=thumb&v=2');
     fireEvent.error(img);
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByText('B')).toBeInTheDocument();

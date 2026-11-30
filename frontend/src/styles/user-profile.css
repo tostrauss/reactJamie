@@ -56,11 +56,15 @@
   overflow: hidden;
 }
 
+/* Cut from the middle, like the own profile (.profile-cover) and every card
+   thumb (server, since 2026-12-01). `top center` showed only the upper third
+   of a portrait — on Linus' story screenshot the white edge and an awning,
+   never him (Tina 30.11.2026). */
 .up-hero-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
+  object-position: center center;
 }
 
 .up-hero-placeholder {

@@ -111,17 +111,17 @@ describe('GroupAvatar', () => {
   it('its own picture, as the 320 px list file, with the name as alt', () => {
     render(<GroupAvatar name="Weihnachtsfeier" type="group" image={OWN} />);
     expect(stage()).toBe('image');
-    expect(screen.getByAltText('Weihnachtsfeier')).toHaveAttribute('src', `${OWN}?size=thumb`);
+    expect(screen.getByAltText('Weihnachtsfeier')).toHaveAttribute('src', `${OWN}?size=thumb&v=2`);
   });
 
   it('every step falls back on error: own → club → faces → symbol', () => {
     render(<GroupAvatar name="Punsch Night" type="event" image={OWN} clubImage={CLUB} members={FACES.slice(0, 2)} />);
     fireEvent.error(screen.getByRole('img', { name: 'Punsch Night' }));
     expect(stage()).toBe('club');
-    expect(imgSrcs()).toEqual([`${CLUB}?size=thumb`]);
+    expect(imgSrcs()).toEqual([`${CLUB}?size=thumb&v=2`]);
     fireEvent.error(document.querySelector('.ga img'));
     expect(stage()).toBe('mosaic');
-    expect(imgSrcs()).toEqual(['/media/uploads/face1.webp?size=thumb', '/media/uploads/face2.webp?size=thumb']);
+    expect(imgSrcs()).toEqual(['/media/uploads/face1.webp?size=thumb&v=2', '/media/uploads/face2.webp?size=thumb&v=2']);
     // One face dies → one left → a person is no group: the symbol.
     fireEvent.error(document.querySelectorAll('.ga-mosaic img')[1]);
     expect(stage()).toBe('symbol');
@@ -241,7 +241,7 @@ describe('GroupAvatar', () => {
     expect(stage()).toBe('symbol');
     rerender(<GroupAvatar name="X" type="group" image="/media/uploads/new.webp" />);
     expect(stage()).toBe('image');
-    expect(imgSrcs()).toEqual(['/media/uploads/new.webp?size=thumb']);
+    expect(imgSrcs()).toEqual(['/media/uploads/new.webp?size=thumb&v=2']);
   });
 });
 
@@ -260,7 +260,7 @@ describe('ChatAvatar', () => {
   it('a direct chat keeps the person: the photo, the initial without one or when it fails, no ring', () => {
     const { unmount } = render(<ChatAvatar name="lea" isDM image="/media/uploads/lea.webp" ring />);
     const photo = screen.getByAltText('lea');
-    expect(photo).toHaveAttribute('src', '/media/uploads/lea.webp?size=thumb');
+    expect(photo).toHaveAttribute('src', '/media/uploads/lea.webp?size=thumb&v=2');
     expect(photo).toHaveClass('chat-avatar');
     expect(photo.className).not.toMatch(/ring/);
     fireEvent.error(photo);
@@ -411,9 +411,9 @@ describe('ChatList — the rows', () => {
       row({ id: 4, name: 'Lauftreff', type: 'club' }),
       row({ id: 5, name: 'Event ohne alles', type: 'event', parent_club_id: 8 }),
     ]);
-    expect(imgSrcs(rowOf('Mit Bild'))).toEqual([`${OWN}?size=thumb`]);
+    expect(imgSrcs(rowOf('Mit Bild'))).toEqual([`${OWN}?size=thumb&v=2`]);
     expect(stage(rowOf('Club-Event'))).toBe('club');
-    expect(imgSrcs(rowOf('Club-Event'))).toEqual([`${CLUB}?size=thumb`]);
+    expect(imgSrcs(rowOf('Club-Event'))).toEqual([`${CLUB}?size=thumb&v=2`]);
     // The list is there at once — with symbols, before the faces arrive.
     expect(stage(rowOf('Weihnachtsfeier'))).toBe('symbol');
     expect(stage(rowOf('Lauftreff'))).toBe('symbol');
@@ -487,13 +487,13 @@ describe('ChatPage — the header', () => {
   it('an event without a picture shows its club\'s; nothing more is asked', async () => {
     await renderChat({ name: 'Punsch Night', type: 'event', image_url: null, parent_club_id: 9, parent_club_image: CLUB });
     expect(stage(header())).toBe('club');
-    expect(imgSrcs(header())).toEqual([`${CLUB}?size=thumb`]);
+    expect(imgSrcs(header())).toEqual([`${CLUB}?size=thumb&v=2`]);
     expect(groups.getJoinedPreviews).not.toHaveBeenCalled();
   });
 
   it('its own picture still opens the group page', async () => {
     await renderChat({ name: 'Spieleabend', type: 'group', image_url: OWN });
-    expect(screen.getByAltText('Spieleabend')).toHaveAttribute('src', `${OWN}?size=thumb`);
+    expect(screen.getByAltText('Spieleabend')).toHaveAttribute('src', `${OWN}?size=thumb&v=2`);
     expect(ga(header())).toHaveClass('ga--button');
   });
 });

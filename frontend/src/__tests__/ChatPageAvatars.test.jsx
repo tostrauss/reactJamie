@@ -89,7 +89,7 @@ describe('ChatPage — sender pictures in group chats', () => {
   it('shows the thumbnail of the picture, or the initial when there is none', async () => {
     await renderChat();
     const bea = [...document.querySelectorAll('button[aria-label="Profil von Bea"]')][0];
-    expect(bea.querySelector('img').getAttribute('src')).toBe('/media/uploads/bea.jpg?size=thumb');
+    expect(bea.querySelector('img').getAttribute('src')).toBe('/media/uploads/bea.jpg?size=thumb&v=2');
     const cid = document.querySelector('button[aria-label="Profil von Cid"]');
     expect(cid.querySelector('img')).toBeNull();
     expect(cid.textContent).toBe('C');

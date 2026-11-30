@@ -187,14 +187,34 @@ describe('url variant helpers stay distinct', () => {
   it('chatImageUrl and thumbUrl are different variants of the same object', () => {
     const u = 'https://app.jamie-app.com/media/uploads/p.webp';
     expect(chatImageUrl(u)).toBe(`${u}?size=chat`);
-    expect(thumbUrl(u)).toBe(`${u}?size=thumb`);
+    expect(thumbUrl(u)).toBe(`${u}?size=thumb&v=2`);
   });
 
   it('both leave non-/media urls alone (local dev, external, already-queried)', () => {
     expect(chatImageUrl('/uploads/local.webp')).toBe('/uploads/local.webp');
     expect(chatImageUrl('https://x.tld/a.png')).toBe('https://x.tld/a.png');
-    expect(chatImageUrl('https://app.jamie-app.com/media/uploads/p.webp?size=thumb'))
-      .toBe('https://app.jamie-app.com/media/uploads/p.webp?size=thumb');
+    expect(chatImageUrl('https://app.jamie-app.com/media/uploads/p.webp?size=thumb&v=2'))
+      .toBe('https://app.jamie-app.com/media/uploads/p.webp?size=thumb&v=2');
     expect(chatImageUrl(null)).toBe(null);
+  });
+});
+
+// The thumb cut moved to the centre on 2026-12-01 (Tina: Linus' cards showed
+// an awning). The server caches a thumb for a year, so the new cut needs a
+// new address — the version travels as `v`.
+describe('thumbUrl — the address of the current cut', () => {
+  it('asks for the centre cut (v=2), relative and absolute', () => {
+    expect(thumbUrl('/media/uploads/linus.webp')).toBe('/media/uploads/linus.webp?size=thumb&v=2');
+    expect(thumbUrl('https://app.jamie-app.com/media/uploads/linus.webp'))
+      .toBe('https://app.jamie-app.com/media/uploads/linus.webp?size=thumb&v=2');
+  });
+
+  it('leaves foreign addresses alone: local dev, external, already-queried, empty', () => {
+    expect(thumbUrl('/uploads/local.webp')).toBe('/uploads/local.webp');
+    expect(thumbUrl('https://images.unsplash.com/photo-1?w=400')).toBe('https://images.unsplash.com/photo-1?w=400');
+    expect(thumbUrl('https://lh3.googleusercontent.com/a/abc')).toBe('https://lh3.googleusercontent.com/a/abc');
+    expect(thumbUrl('/media/uploads/p.webp?size=chat')).toBe('/media/uploads/p.webp?size=chat');
+    expect(thumbUrl(null)).toBe(null);
+    expect(thumbUrl(undefined)).toBe(undefined);
   });
 });

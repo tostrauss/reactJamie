@@ -43,12 +43,23 @@ export async function processImage(buffer, mimetype, opts = {}) {
  * Generate a small thumbnail variant for list/grid views.
  * Used alongside the full-size image so lists can load fast without
  * pulling down 200KB per card.
+ *
+ * Cut from the CENTRE (2026-12-01). It was `position: 'attention'`, which
+ * picks the most eye-catching region — on Linus' 9:16 story screenshot that
+ * was a striped awning, and every card showed the awning while the profile's
+ * full-size view showed him (Tina 30.11.: "wieso ist bei Linus immer dieses
+ * komische Profilbild?"). Predictable beats clever: people frame themselves
+ * for the middle, and every CSS `object-fit: cover` in the app cuts there too,
+ * so a card and the profile header now show the same part of a photo.
+ *
+ * Changing this cut needs a new storage prefix, or nothing changes for stored
+ * thumbs — see config/imageVariants.js.
  */
 export async function generateThumbnail(buffer, mimetype) {
   if (PASSTHROUGH_MIMES.has(mimetype)) return null;
   const buf = await sharp(buffer, { failOn: 'truncated' })
     .rotate()
-    .resize({ width: 320, height: 320, fit: 'cover', position: 'attention' })
+    .resize({ width: 320, height: 320, fit: 'cover', position: 'centre' })
     .webp({ quality: 72, effort: 4 })
     .toBuffer();
   return { buffer: buf, mimetype: 'image/webp', extension: '.webp' };

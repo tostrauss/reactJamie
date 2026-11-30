@@ -146,6 +146,90 @@ describe('GET /media/uploads/:file?size=chat', () => {
   });
 });
 
+// The thumb cut moved from 'attention' to the centre on 2026-12-01 (Tina:
+// Linus' awning). Stored thumbs are immutable, so the new cut lives under a
+// NEW prefix and every thumb is cut once more on its first request. Current
+// web code asks for ?size=thumb&v=2 (past the browser's year-long cache of the
+// old cut); app binaries in the field ask for plain ?size=thumb — both must
+// get the new cut, and nothing may be read from or written to the old prefix.
+describe('GET /media/uploads/:file?size=thumb — the centre cut', () => {
+  beforeEach(() => {
+    vi.mocked(imageProcessor.generateThumbnail).mockReset();
+  });
+
+  it.each([
+    ['old address (app binaries in the field)', 'p.webp?size=thumb'],
+    ['new address (current web code)', 'p.webp?size=thumb&v=2'],
+  ])('%s streams the stored variant from uploads/thumbs-c/', async (_label, path) => {
+    vi.mocked(storage.getObjectFromCloud).mockImplementation(async (key) => {
+      if (key === 'uploads/thumbs-c/p.webp') return object('CENTRE');
+      if (key === 'uploads/thumbs/p.webp') return object('ATTENTION');
+      throw missing();
+    });
+    const res = await get(path);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('CENTRE');
+    expect(res.headers.get('cache-control')).toContain('immutable');
+  });
+
+  it.each([
+    ['old address', 'q.webp?size=thumb'],
+    ['new address', 'q.webp?size=thumb&v=2'],
+  ])('%s: an image whose thumb exists only in the old cut is cut anew and written under the new prefix', async (_label, path) => {
+    const read = [];
+    vi.mocked(storage.getObjectFromCloud).mockImplementation(async (key) => {
+      read.push(key);
+      if (key === 'uploads/q.webp') return object('ORIGINAL');
+      if (key === 'uploads/thumbs/q.webp') return object('ATTENTION');
+      throw missing();
+    });
+    vi.mocked(imageProcessor.generateThumbnail).mockResolvedValue({
+      buffer: Buffer.from('CENTRE-MADE'), mimetype: 'image/webp',
+    });
+    const res = await get(path);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('CENTRE-MADE');
+    expect(res.headers.get('cache-control')).toContain('immutable');
+    expect(storage.putObjectToCloud).toHaveBeenCalledTimes(1);
+    expect(storage.putObjectToCloud).toHaveBeenCalledWith('uploads/thumbs-c/q.webp', expect.any(Buffer), 'image/webp');
+    expect(read).not.toContain('uploads/thumbs/q.webp');
+  });
+
+  it('old and new address at the same moment share ONE generation', async () => {
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    vi.mocked(storage.getObjectFromCloud).mockImplementation(async (key) => {
+      if (key === 'uploads/w.webp') return object('ORIGINAL');
+      throw missing();
+    });
+    vi.mocked(imageProcessor.generateThumbnail).mockImplementation(async () => {
+      await gate;
+      return { buffer: Buffer.from('ONCE'), mimetype: 'image/webp' };
+    });
+    const pending = [get('w.webp?size=thumb'), get('w.webp?size=thumb&v=2'), get('w.webp?size=thumb&v=2')];
+    while (vi.mocked(imageProcessor.generateThumbnail).mock.calls.length === 0) {
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    await new Promise((r) => setTimeout(r, 30)); // let the other two arrive
+    release();
+    for (const res of await Promise.all(pending)) {
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe('ONCE');
+    }
+    expect(imageProcessor.generateThumbnail).toHaveBeenCalledTimes(1);
+  });
+
+  it('a GIF still falls through to the original, uncut', async () => {
+    vi.mocked(storage.getObjectFromCloud).mockImplementation(async (key) => {
+      if (key === 'uploads/a.gif') return object('GIF', 'image/gif');
+      throw missing();
+    });
+    const res = await get('a.gif?size=thumb&v=2');
+    expect(await res.text()).toBe('GIF');
+    expect(imageProcessor.generateThumbnail).not.toHaveBeenCalled();
+  });
+});
+
 // A stalled R2 read must not pin the shared generation: the SDK's request
 // timeout ends at the response headers, so the proxy sets its own deadline
 // over the GET + the body, then serves the original (short cache) and lets

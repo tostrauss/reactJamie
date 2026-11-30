@@ -39,6 +39,8 @@ vi.mock('../../src/config/imageProcessor.js', () => ({
 }));
 
 const uploadRoutes = (await import('../../src/routes/uploadRoutes.js')).default;
+const storage = await import('../../src/config/storage.js');
+const imageProcessor = await import('../../src/config/imageProcessor.js');
 
 let server, baseUrl;
 beforeAll(async () => {
@@ -73,6 +75,25 @@ describe('POST /api/upload', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.url).toBe('/media/uploads/test.webp');
+  });
+
+  // The thumb is cut from the centre since 2026-12-01 and therefore lives under
+  // a new prefix (config/imageVariants.js) — the key the /media proxy reads
+  // for ?size=thumb. Writing it under the old uploads/thumbs/ would leave a
+  // fresh upload with a stored thumb nobody reads, cut a second time on view.
+  it('stores the thumb under uploads/thumbs-c/, next to the original', async () => {
+    vi.mocked(storage.putObjectToCloud).mockClear();
+    vi.mocked(imageProcessor.generateThumbnail).mockResolvedValueOnce({
+      buffer: Buffer.from('THUMB'), mimetype: 'image/webp', extension: '.webp',
+    });
+    const res = await postImage(jpeg());
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(storage.putObjectToCloud).toHaveBeenCalledTimes(1);
+    expect(storage.putObjectToCloud).toHaveBeenCalledWith('uploads/thumbs-c/test.webp', expect.any(Buffer), 'image/webp');
+    // The response keeps the address older app versions know; the proxy
+    // serves the current cut there.
+    expect(body.thumbnail).toBe('/media/uploads/test.webp?size=thumb');
   });
 
   it('answers repeated uploads — the admission slot is handed back', async () => {

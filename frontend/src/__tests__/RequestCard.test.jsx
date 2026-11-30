@@ -144,16 +144,16 @@ describe('RequestCard — the type band (Ziel 4)', () => {
   it('the picture: the group\'s own, else the club\'s, else the members\' faces, else the type\'s symbol', () => {
     const thumb = () => document.querySelector('.request-type-band-thumb');
     const { unmount } = renderCard(clubEvent({ group_image: '/media/uploads/punsch.webp', parent_club_image: '/media/uploads/solea.webp' }));
-    expect(thumb().querySelector('img')).toHaveAttribute('src', '/media/uploads/punsch.webp?size=thumb');
+    expect(thumb().querySelector('img')).toHaveAttribute('src', '/media/uploads/punsch.webp?size=thumb&v=2');
     unmount();
     const second = renderCard(clubEvent({ parent_club_image: '/media/uploads/solea.webp' }));
-    expect(thumb().querySelector('img')).toHaveAttribute('src', '/media/uploads/solea.webp?size=thumb');
+    expect(thumb().querySelector('img')).toHaveAttribute('src', '/media/uploads/solea.webp?size=thumb&v=2');
     second.unmount();
     const faces = [{ id: 1, avatar_url: '/media/uploads/a.webp' }, { id: 2, avatar_url: '/media/uploads/b.webp' }];
     const third = render(<MemoryRouter><RequestCard request={clubEvent()} groupFaces={faces} /></MemoryRouter>);
     expect(thumb().querySelector('.ga').dataset.stage).toBe('mosaic');
     expect([...thumb().querySelectorAll('.ga-mosaic img')].map((i) => i.getAttribute('src')))
-      .toEqual(['/media/uploads/a.webp?size=thumb', '/media/uploads/b.webp?size=thumb']);
+      .toEqual(['/media/uploads/a.webp?size=thumb&v=2', '/media/uploads/b.webp?size=thumb&v=2']);
     third.unmount();
     renderCard(clubEvent());
     expect(thumb().textContent).toBe('');

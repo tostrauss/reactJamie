@@ -9,6 +9,7 @@ import { uploadLimiter, voiceUploadLimiter } from '../middleware/rateLimiter.js'
 import { uploadToCloud, putObjectToCloud, isCloudStorageEnabled } from '../config/storage.js';
 import { checkImageSafety } from '../config/moderation.js';
 import { processImage, generateThumbnail, checkImageQuality } from '../config/imageProcessor.js';
+import { THUMB_PREFIX } from '../config/imageVariants.js';
 import { createSemaphore, QUEUE_FULL } from '../utils/semaphore.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -234,11 +235,14 @@ router.post('/', authenticate, uploadLimiter, admitUpload, (req, res, next) => {
     if (isCloudStorageEnabled()) {
       imageUrl = await uploadToCloud(processed.buffer, processed.mimetype, processedName);
       if (thumbnail) {
-        // Store the variant under uploads/thumbs/<same basename> — the derived
+        // Store the variant under THUMB_PREFIX<same basename> — the derived
         // key the /media proxy serves for ?size=thumb, so the thumb is
         // addressable from the main URL alone (no second UUID to persist).
+        // The returned `thumbnail` keeps the plain ?size=thumb form: the
+        // proxy serves the current cut there too, and a brand-new file name
+        // cannot be in anyone's cache with an older one.
         const basename = imageUrl.split('/').pop();
-        thumbUrl = await putObjectToCloud(`uploads/thumbs/${basename}`, thumbnail.buffer, thumbnail.mimetype)
+        thumbUrl = await putObjectToCloud(`${THUMB_PREFIX}${basename}`, thumbnail.buffer, thumbnail.mimetype)
           .then(() => `${imageUrl}?size=thumb`)
           .catch(() => null);
       }

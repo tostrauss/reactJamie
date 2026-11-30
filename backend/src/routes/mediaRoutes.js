@@ -1,6 +1,7 @@
 import express from 'express';
 import { getObjectFromCloud, putObjectToCloud, isCloudStorageEnabled } from '../config/storage.js';
 import { generateThumbnail, generateChatVariant } from '../config/imageProcessor.js';
+import { THUMB_PREFIX, CHAT_PREFIX } from '../config/imageVariants.js';
 import { createSemaphore, QUEUE_FULL } from '../utils/semaphore.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -24,10 +25,22 @@ import { createSemaphore, QUEUE_FULL } from '../utils/semaphore.js';
 // ?size=thumb (audit 2026-08-10): list/card views were pulling the full
 // 1600px/100-300KB WebP where ~15KB does — the single biggest egress
 // multiplier on a cold-cache signup wave. A thumb request serves the derived
-// key uploads/thumbs/<file>; on a miss the variant is generated ONCE from the
-// original (sharp, on the threadpool), served, and written back to R2 so
-// every image — including all pre-existing ones — self-migrates on first
-// request. GIFs and oversized originals fall back to the full object.
+// key THUMB_PREFIX<file> (config/imageVariants.js); on a miss the variant is
+// generated ONCE from the original (sharp, on the threadpool), served, and
+// written back to R2 so every image — including all pre-existing ones —
+// self-migrates on first request. GIFs and oversized originals fall back to
+// the full object.
+//
+// Thumb cut versions (2026-12-01): the crop moved from sharp's 'attention' to
+// the centre, under a NEW prefix, so every thumb is cut once more on its first
+// request after the deploy. Current web code asks for `?size=thumb&v=2` (a
+// new address, past the year-long browser cache of the old cut); the app
+// binaries still in the field ask for plain `?size=thumb`. Both get the
+// current cut — `v` is only for the browser cache and is ignored here. The
+// first wave of misses runs through the same guards as any other: one
+// generation per file shared by every viewer (thumbInFlight, keyed per
+// variant, so the old and the new address share one), four at a time across
+// files (thumbSlots), originals over 5 MB never buffered.
 //
 // Load profile: objects are UUID-named and never overwritten, so responses are
 // immutable — the browser caches each image for a year and re-requests are
@@ -127,14 +140,15 @@ const SOURCE_DEADLINE_MS = Number(process.env.MEDIA_SOURCE_DEADLINE_MS) || 10_00
 // Derived variants of an uploaded image, addressed by ?size=<name> off the
 // main URL — no second id to persist anywhere.
 //
-//   thumb — 320x320 CROPPED square, for card/list tiles (audit 2026-08-10).
+//   thumb — 320x320 square cut from the CENTRE, for card/list tiles (audit
+//           2026-08-10; centre instead of 'attention' since 2026-12-01).
 //   chat  — 900px longest edge, NOT cropped, for chat bubbles. A chat photo is
 //           content rather than a tile: the square crop cut ~25% off a portrait
 //           and ~58% off a 9:16 screenshot, which is most of what people paste
 //           into a group chat.
 const VARIANTS = {
-  thumb: { prefix: 'uploads/thumbs/', generate: generateThumbnail },
-  chat:  { prefix: 'uploads/chat/',   generate: generateChatVariant },
+  thumb: { prefix: THUMB_PREFIX, generate: generateThumbnail },
+  chat:  { prefix: CHAT_PREFIX,  generate: generateChatVariant },
 };
 
 // Generate (or join the in-flight generation of) one variant of `file`.

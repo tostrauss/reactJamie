@@ -92,7 +92,7 @@ describe('ProfileClubBubbles — the row', () => {
   it('round thumbnail of the picture, the club symbol without one or when it fails', async () => {
     await renderBubbles();
     const pic = item('Südtiroler in Wien').querySelector('img');
-    expect(pic.getAttribute('src')).toBe('/media/uploads/sued.jpg?size=thumb');
+    expect(pic.getAttribute('src')).toBe('/media/uploads/sued.jpg?size=thumb&v=2');
     expect(pic.getAttribute('draggable')).toBe('false');
     expect(item('Alter Club').querySelector('img')).toBeNull();
     const bubble = item('Alter Club').querySelector('.profile-club-bubble');

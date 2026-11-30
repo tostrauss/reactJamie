@@ -128,7 +128,7 @@ describe('PollVotersSheet', () => {
     const { container } = render(sheet());
     await screen.findByRole('heading', { name: 'Bowling: 2 Stimmen' });
     const img = container.querySelector('img.pv-person-av');
-    expect(img.getAttribute('src')).toBe(`${BEN.avatar_url}?size=thumb`);
+    expect(img.getAttribute('src')).toBe(`${BEN.avatar_url}?size=thumb&v=2`);
     fireEvent.error(img);
     expect(container.querySelector('img.pv-person-av')).toBeNull();
     const initials = [...container.querySelectorAll('.pv-person-av--initial')].map((el) => el.textContent);
