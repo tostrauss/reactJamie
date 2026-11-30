@@ -5,6 +5,7 @@ import { friends as friendsApi } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
 import { thumbUrl, markLoaded } from '../utils/images';
 import { keepOrPick, cachedFriendsHub, rememberFriendsHub } from '../utils/friendsHub';
+import { firstPlacePart } from '../utils/place';
 import { FriendSearch, PersonRow, useFriendActions, statusSetter } from './FriendSearch';
 import { FriendsGoing } from './FriendsGoing';
 import { PeopleYouMayKnow } from './PeopleYouMayKnow';
@@ -279,7 +280,10 @@ export function FriendsTab({ reloadKey = 0 }) {
           <PersonRow
             key={f.friend_id}
             person={{ id: f.friend_id, name: f.name, age: f.age, avatar_url: f.avatar_url }}
-            sub={f.location}
+            // The city only — „Wien“, not now „Wien“ and now „Wien,
+            // Österreich“ — and every row has the line, empty or not, so the
+            // rows are built alike (test video 30.11.2026).
+            sub={firstPlacePart(f.location) || ' '}
             action={(
               <button
                 type="button"

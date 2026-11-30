@@ -978,3 +978,21 @@ describe('friends-hub.css — the card rows scroll in themselves', () => {
     expect(rule('.fh-people-empty').color).toBe('var(--fh-lilac)');
   });
 });
+
+// Test video 30.11.2026: in the whole list a place read now „Wien“, now
+// „Wien, Österreich“, and rows without a place were built differently.
+describe('Friends page — the whole list: the city only, every row alike', () => {
+  it('„Wien, Österreich“ becomes „Wien“; a friend without a place keeps an empty line', async () => {
+    await renderHub({
+      path: '/explore?tab=friends&view=all',
+      friendList: [
+        friendRow(31, 'Tina', { location: 'Wien, Österreich' }),
+        friendRow(32, 'Mouad', { location: 'Wien' }),
+        friendRow(33, 'Yannick', { location: null }),
+      ],
+    });
+    const subs = [...document.querySelectorAll('.ef-friends-row .ef-friends-bio')].map((n) => n.textContent);
+    expect(subs).toEqual(['Wien', 'Wien', '\u00A0']);
+    expect(screen.queryByText('Wien, Österreich')).toBeNull();
+  });
+});
