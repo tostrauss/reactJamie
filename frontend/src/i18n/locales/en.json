@@ -708,7 +708,7 @@
       "joinError": "Could not join",
       "leaveError": "Could not leave",
       "requestSent": "Join request sent",
-      "membersOnly": "Events are only visible to club members",
+      "membersOnly": "Events are only visible to members",
       "membersOnlyHint": "Join the club to see events",
       "freeLabel": "Free event",
       "freeHint": "Join without a ticket — uncheck for a paid event",
@@ -728,7 +728,20 @@
       "autoMessagesLabel": "Automated messages",
       "autoMessagesHint": "Reminders and info about the event go to the group automatically in your name"
     },
-    "confirmLeave": "Really leave this club? You can only join this club twice in total."
+    "confirmLeave": "Really leave this club? You can only join this club twice in total.",
+    "community": {
+      "share": "Share community",
+      "shareLinkCopied": "Community link copied!",
+      "join": "Join community",
+      "leave": "Leave community",
+      "delete": "Delete community",
+      "report": "Report community",
+      "deleteConfirm": "Really delete this community?",
+      "deleted": "Community deleted",
+      "deleteError": "Community could not be deleted",
+      "membersOnlyHint": "Join the community to see events",
+      "confirmLeave": "Really leave this community? You can only join this community twice in total."
+    }
   },
   "clubMembers": {
     "title": "Members",
@@ -809,6 +822,7 @@
       "myCommunities": "My communities"
     },
     "clubEventsDiscover": "Discover events",
+    "clubEventsDiscoverAll": "Discover all events",
     "filter": {
       "title": "Filter",
       "categories": "Categories",

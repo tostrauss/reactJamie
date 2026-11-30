@@ -708,7 +708,7 @@
       "joinError": "Error al unirse",
       "leaveError": "Error al salir",
       "requestSent": "Solicitud de ingreso enviada",
-      "membersOnly": "Los eventos solo son visibles para los miembros del club",
+      "membersOnly": "Los eventos solo son visibles para los miembros",
       "membersOnlyHint": "Únete al club para ver los eventos",
       "freeLabel": "Evento gratuito",
       "freeHint": "Participa sin entrada — desmarca para un evento de pago",
@@ -728,7 +728,20 @@
       "autoMessagesLabel": "Mensajes automáticos",
       "autoMessagesHint": "Los recordatorios y la información del evento llegan al grupo automáticamente en vuestro nombre"
     },
-    "confirmLeave": "¿Seguro que quieres salir del club? Solo puedes unirte a este club dos veces en total."
+    "confirmLeave": "¿Seguro que quieres salir del club? Solo puedes unirte a este club dos veces en total.",
+    "community": {
+      "share": "Compartir comunidad",
+      "shareLinkCopied": "¡Enlace de la comunidad copiado!",
+      "join": "Unirse a la comunidad",
+      "leave": "Salir de la comunidad",
+      "delete": "Eliminar comunidad",
+      "report": "Denunciar comunidad",
+      "deleteConfirm": "¿Seguro que quieres eliminar esta comunidad?",
+      "deleted": "Comunidad eliminada",
+      "deleteError": "La comunidad no se pudo eliminar",
+      "membersOnlyHint": "Únete a la comunidad para ver los eventos",
+      "confirmLeave": "¿Seguro que quieres salir de la comunidad? Solo puedes unirte a esta comunidad dos veces en total."
+    }
   },
   "clubMembers": {
     "title": "Miembros",
@@ -809,6 +822,7 @@
       "myCommunities": "Mis comunidades"
     },
     "clubEventsDiscover": "Descubrir eventos",
+    "clubEventsDiscoverAll": "Descubrir todos los eventos",
     "filter": {
       "title": "Filtros",
       "categories": "Categorías",

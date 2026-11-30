@@ -708,7 +708,7 @@
       "joinError": "Beitritt fehlgeschlagen",
       "leaveError": "Verlassen fehlgeschlagen",
       "requestSent": "Beitrittsanfrage gesendet",
-      "membersOnly": "Events sind nur für Clubmitglieder sichtbar",
+      "membersOnly": "Events sind nur für Mitglieder sichtbar",
       "membersOnlyHint": "Tritt dem Club bei, um Events zu sehen",
       "freeLabel": "Kostenfreies Event",
       "freeHint": "Teilnahme ohne Ticket — Haken entfernen für ein kostenpflichtiges Event",
@@ -728,7 +728,20 @@
       "autoMessagesLabel": "Automatisierte Nachrichten",
       "autoMessagesHint": "Erinnerungen und Infos zum Event gehen automatisch in euren Namen an die Gruppe"
     },
-    "confirmLeave": "Club wirklich verlassen? Du kannst diesem Club insgesamt nur zweimal beitreten."
+    "confirmLeave": "Club wirklich verlassen? Du kannst diesem Club insgesamt nur zweimal beitreten.",
+    "community": {
+      "share": "Community teilen",
+      "shareLinkCopied": "Community-Link kopiert!",
+      "join": "Community beitreten",
+      "leave": "Community verlassen",
+      "delete": "Community löschen",
+      "report": "Community melden",
+      "deleteConfirm": "Diese Community wirklich löschen?",
+      "deleted": "Community gelöscht",
+      "deleteError": "Community konnte nicht gelöscht werden",
+      "membersOnlyHint": "Tritt der Community bei, um Events zu sehen",
+      "confirmLeave": "Community wirklich verlassen? Du kannst dieser Community insgesamt nur zweimal beitreten."
+    }
   },
   "clubMembers": {
     "title": "Mitglieder",
@@ -809,6 +822,7 @@
       "myCommunities": "Meine Communities"
     },
     "clubEventsDiscover": "Events entdecken",
+    "clubEventsDiscoverAll": "Alle Events entdecken",
     "filter": {
       "title": "Filter",
       "categories": "Kategorien",

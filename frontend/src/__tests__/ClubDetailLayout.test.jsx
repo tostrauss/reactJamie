@@ -9,14 +9,14 @@ import { AuthContext } from '../context/AuthContext';
 // der ganze Abschnitt über ‚zum Chat‘ und ‚Club teilen‘ sein.“ The events
 // section stands directly under the description, the actions follow it — for
 // every viewer. Real German i18n.
-const world = { member: true, eventsStatus: 200, image: null };
+const world = { member: true, eventsStatus: 200, image: null, clubType: 'official' };
 vi.mock('../utils/platform', () => ({ proUpsellAllowed: () => true }));
 vi.mock('../utils/paymentsConfig', () => ({ usePaymentsConfig: () => {} }));
 vi.mock('../context/ToastContext', () => ({ useToast: () => ({ error: vi.fn(), success: vi.fn(), info: vi.fn() }) }));
 vi.mock('../utils/api', () => ({
   clubs: {
     getById: vi.fn(() => Promise.resolve({ data: {
-      id: 7, name: 'Laufclub Prater', owner_id: 99, type: 'club', is_member: world.member,
+      id: 7, name: 'Laufclub Prater', owner_id: 99, type: 'club', club_type: world.clubType, is_member: world.member,
       members_count: 12, description: 'Wir laufen.', category: 'Sport', is_private: false,
       image_url: world.image,
     } })),
@@ -73,7 +73,8 @@ describe('ClubDetail — „Events“ stands above „Zum Chat“ and „Club te
     const join = await screen.findByRole('button', { name: 'Club beitreten' });
     const events = document.querySelector('.cd-events');
     const actions = document.querySelector('.cd-actions');
-    expect(events.textContent).toContain('Events sind nur für Clubmitglieder sichtbar');
+    expect(events.textContent).toContain('Events sind nur für Mitglieder sichtbar');
+    expect(events.textContent).toContain('Tritt dem Club bei, um Events zu sehen');
     expect(before(events, actions)).toBe(true);
     expect(actions.contains(join)).toBe(true);
     expect(actions.contains(screen.getByRole('button', { name: /Club teilen/ }))).toBe(true);
@@ -84,6 +85,46 @@ describe('ClubDetail — „Events“ stands above „Zum Chat“ and „Club te
     const css = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/club-detail.css'), 'utf8');
     const rule = css.match(/\n\.cd-events\s*\{[^}]*\}/)[0];
     expect(rule).toMatch(/margin-top:\s*0;/);
+  });
+});
+
+// Test video 30.11.2026: a community spoke of a „Club“ — „Club beitreten“,
+// „Club teilen“, „Events sind nur für Clubmitglieder sichtbar“. Only
+// club_type 'official' is a club; NULL and 'community' are communities.
+describe('ClubDetail — a community says „Community“, never „Club“', () => {
+  beforeEach(() => { world.member = false; world.eventsStatus = 403; world.image = null; });
+
+  it.each([['club_type NULL', null], ["club_type 'community'", 'community']])('%s: join, share, report and the locked hint', async (_l, type) => {
+    world.clubType = type;
+    try {
+      await renderClub();
+      expect(await screen.findByRole('button', { name: 'Community beitreten' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Community teilen/ })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Community melden' })).toBeInTheDocument();
+      const events = document.querySelector('.cd-events');
+      expect(events.textContent).toContain('Events sind nur für Mitglieder sichtbar');
+      expect(events.textContent).toContain('Tritt der Community bei, um Events zu sehen');
+      // No button and no line of the page names a club.
+      for (const b of screen.getAllByRole('button')) expect(b.textContent).not.toMatch(/Club/);
+      expect(events.textContent).not.toMatch(/Club/);
+    } finally {
+      world.clubType = 'official';
+    }
+  });
+
+  it('a member of a community: „Community verlassen“, and the confirm names the community', async () => {
+    world.clubType = null;
+    world.member = true;
+    world.eventsStatus = 200;
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    try {
+      await renderClub();
+      fireEvent.click(await screen.findByRole('button', { name: 'Community verlassen' }));
+      expect(confirm).toHaveBeenCalledWith('Community wirklich verlassen? Du kannst dieser Community insgesamt nur zweimal beitreten.');
+    } finally {
+      confirm.mockRestore();
+      world.clubType = 'official';
+    }
   });
 });
 

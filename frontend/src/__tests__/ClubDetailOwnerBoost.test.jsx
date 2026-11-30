@@ -18,7 +18,7 @@ vi.mock('../context/ToastContext', () => ({ useToast: () => ({ error: vi.fn(), s
 vi.mock('../utils/api', () => ({
   clubs: {
     getById: vi.fn(() => Promise.resolve({ data: {
-      id: 7, name: 'Laufclub Prater', owner_id: 1, type: 'club', is_member: true,
+      id: 7, name: 'Laufclub Prater', owner_id: 1, type: 'club', club_type: 'official', is_member: true,
       members_count: 2, description: 'Wir laufen.', category: 'Sport',
     } })),
     getMembers: vi.fn(() => Promise.resolve({ data: { members: [], total_count: 2, gated: false } })),

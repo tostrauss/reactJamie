@@ -258,9 +258,17 @@ describe('Entdecken — cards and rows', () => {
     expect(navigate).toHaveBeenCalledWith('/club/2');
   });
 
-  it('the hero CTA opens the global event discovery', async () => {
-    const { findByText } = renderHome('?tab=clubs&seg=clubs');
-    fireEvent.click(await findByText('home.clubEventsDiscover'));
+  // Test video 30.11.2026: the hero and every card both said „Events
+  // entdecken“ — they looked like the same target. The hero says „Alle Events
+  // entdecken“ now; Tina's card button keeps its words (Tobi, variant D).
+  it('the hero CTA „Alle Events entdecken“ opens the global event discovery', async () => {
+    vi.mocked(clubs.getAll).mockResolvedValue({ data: [official(2, 'Café Concerto')] });
+    const { findByText, container } = renderHome('?tab=clubs&seg=clubs');
+    await findByText('Café Concerto');
+    const hero = container.querySelector('.club-events-cta');
+    expect(hero.textContent).toBe('home.clubEventsDiscoverAll');
+    expect(container.querySelector('.club-card-cta').textContent).toBe('home.clubEventsDiscover');
+    fireEvent.click(hero);
     expect(navigate).toHaveBeenCalledWith('/events');
   });
 });

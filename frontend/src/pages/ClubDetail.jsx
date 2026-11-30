@@ -81,6 +81,14 @@ export const ClubDetail = () => {
   const [quotaReadyFor, setQuotaReadyFor] = useState(null);
   const quotaReq = useRef(0);
   const newEventHandled = useRef(null);
+
+  // A community is no club (test video 30.11.2026: a community said „Club
+  // beitreten“, „Club teilen“, „Tritt dem Club bei …“). Only 'official' is a
+  // club — club_type NULL is a community since the split of 22.10.2026, the
+  // same rule as Home's segments. Where the words differ, the community has
+  // its own key under clubDetail.community.*.
+  const isCommunity = !!club && club.club_type !== 'official';
+  const typed = (clubKey, communityKey) => t(isCommunity ? `clubDetail.community.${communityKey}` : clubKey);
   // Tina's partner letter, open with the reason it came up for.
   const [partnerSheet, setPartnerSheet] = useState(null);
   // What the embedded deal form holds: { payload, missing, uploading }.
@@ -216,7 +224,7 @@ export const ClubDetail = () => {
     const url = window.location.href;
     const title = club?.name || club?.title || 'JAMIE Club';
     const result = await shareLink({ title, url });
-    if (result === 'copied') toast.success(t('clubDetail.shareLinkCopied'));
+    if (result === 'copied') toast.success(typed('clubDetail.shareLinkCopied', 'shareLinkCopied'));
   };
 
   // Events are members-only (backend 403s non-members). Re-run after join/leave
@@ -239,7 +247,7 @@ export const ClubDetail = () => {
     if (!isJoined && !user?.avatar_url) { setShowAvatarGate(true); return; }
     // Same confirm as GroupDetail (2026-09-15). leaveClub posts no system
     // message, so the club wording drops that half and keeps the rejoin cap.
-    if (isJoined && !window.confirm(t('clubDetail.confirmLeave'))) return;
+    if (isJoined && !window.confirm(typed('clubDetail.confirmLeave', 'confirmLeave'))) return;
     try {
       if (isJoined) {
         await clubs.leave(id);
@@ -291,13 +299,13 @@ export const ClubDetail = () => {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm(t('clubDetail.delete.confirm'))) return;
+    if (!window.confirm(typed('clubDetail.delete.confirm', 'deleteConfirm'))) return;
     try {
       await clubs.delete(id);
-      toast.success(t('clubDetail.delete.deleted'));
+      toast.success(typed('clubDetail.delete.deleted', 'deleted'));
       navigate('/home');
     } catch (e) {
-      toast.error(e.response?.data?.error || t('clubDetail.delete.error'));
+      toast.error(e.response?.data?.error || typed('clubDetail.delete.error', 'deleteError'));
     }
   };
 
@@ -871,7 +879,7 @@ export const ClubDetail = () => {
                 <div className="cd-events-empty-icon">🔒</div>
                 <p>{t('clubDetail.events.membersOnly')}</p>
                 <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
-                  {t('clubDetail.events.membersOnlyHint')}
+                  {typed('clubDetail.events.membersOnlyHint', 'membersOnlyHint')}
                 </p>
               </div>
             ) : events.length === 0 ? (
@@ -994,7 +1002,7 @@ export const ClubDetail = () => {
                     have Löschen in the owner actions instead. */}
                 {!isOwner && (
                   <button className="cd-btn cd-btn-ghost" onClick={handleJoinToggle}>
-                    {t('clubDetail.actions.leave')}
+                    {typed('clubDetail.actions.leave', 'leave')}
                   </button>
                 )}
               </>
@@ -1008,7 +1016,7 @@ export const ClubDetail = () => {
               </button>
             ) : (
               <button className="cd-btn cd-btn-primary" onClick={handleJoinToggle}>
-                {club.is_private ? t('clubDetail.actions.requestJoin') : t('clubDetail.actions.join')}
+                {club.is_private ? t('clubDetail.actions.requestJoin') : typed('clubDetail.actions.join', 'join')}
               </button>
             )}
             {/* Share — moved down from the top bar; available to everyone. */}
@@ -1018,7 +1026,7 @@ export const ClubDetail = () => {
                 <polyline points="16 6 12 2 8 6"/>
                 <line x1="12" y1="2" x2="12" y2="15"/>
               </svg>
-              {t('clubDetail.share')}
+              {typed('clubDetail.share', 'share')}
             </button>
           </div>
 
@@ -1030,14 +1038,14 @@ export const ClubDetail = () => {
           {isOwner && (
             <div className="cd-owner-actions">
               <button className="cd-btn cd-btn-danger" onClick={handleDelete}>
-                {t('clubDetail.actions.delete')}
+                {typed('clubDetail.actions.delete', 'delete')}
               </button>
             </div>
           )}
 
           {/* Report */}
           <button className="cd-report-link" onClick={() => setShowReportModal(true)}>
-            {t('clubDetail.actions.report')}
+            {typed('clubDetail.actions.report', 'report')}
           </button>
         </div>
       </div>
