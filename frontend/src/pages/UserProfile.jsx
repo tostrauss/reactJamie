@@ -19,6 +19,45 @@ import { isEmojiOnly } from '../utils/emoji';
 import '../styles/home.css'; // .home-spinner (Hall-of-Fame loading state)
 import '../styles/user-profile.css';
 
+const BackIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+    <path d="M15 18l-6-6 6-6"/>
+  </svg>
+);
+
+// The loading state in the shape of the page (test video 01.12.2026: a
+// spinner on an empty page, while the event page before it showed
+// placeholders). Drawn in the page's own classes, so the photo, the name row,
+// the interests and the button land exactly where the content will. The back
+// button already works — leaving a slow profile must not wait for it.
+function UserProfileSkeleton({ onBack }) {
+  const { t } = useTranslation();
+  return (
+    <div className="up-page up-skel" data-testid="user-profile-skeleton">
+      <span className="sr-only" role="status">{t('common.loading')}</span>
+      <div className="up-scroll-body">
+        <div className="up-hero">
+          <div className="skeleton up-skel-fill" aria-hidden="true" />
+          <div className="up-hero-gradient" />
+          <button type="button" className="up-back-btn" onClick={onBack} aria-label={t('common.back')}>
+            <BackIcon />
+          </button>
+        </div>
+        <div className="up-identity" aria-hidden="true">
+          <div className="skeleton skeleton-line up-skel-place" />
+          <div className="skeleton skeleton-line up-skel-name" />
+        </div>
+        <div className="up-tags" aria-hidden="true">
+          {[76, 92, 64].map((w, i) => <div key={i} className="skeleton up-skel-pill" style={{ width: w }} />)}
+        </div>
+      </div>
+      <div className="up-footer" aria-hidden="true">
+        <div className="skeleton up-skel-cta" />
+      </div>
+    </div>
+  );
+}
+
 export const UserProfile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -176,13 +215,7 @@ export const UserProfile = () => {
     finally { setActionLoading(false); }
   };
 
-  if (loading) {
-    return (
-      <div className="up-page up-loading">
-        <div className="up-spinner" />
-      </div>
-    );
-  }
+  if (loading) return <UserProfileSkeleton onBack={() => navigate(-1)} />;
 
   if (!profile) {
     return (
@@ -287,10 +320,8 @@ export const UserProfile = () => {
         <div className="up-hero-gradient" />
 
         {/* Floating back button */}
-        <button className="up-back-btn" onClick={() => navigate(-1)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M15 18l-6-6 6-6"/>
-          </svg>
+        <button type="button" className="up-back-btn" onClick={() => navigate(-1)} aria-label={t('common.back')}>
+          <BackIcon />
         </button>
 
         {/* Trusted badge — scalloped verified seal */}
