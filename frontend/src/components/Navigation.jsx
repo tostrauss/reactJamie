@@ -6,6 +6,7 @@ import { SocketContext } from '../context/SocketContext';
 import StatusBarScrim from './StatusBarScrim';
 import AvatarGateModal from './AvatarGateModal';
 import { refreshPendingFriends, usePendingFriendCount } from '../utils/friendRequests';
+import useSheetSwipeDown from '../hooks/useSheetSwipeDown';
 
 // The bottom bar: a floating glass capsule over the page (UI-Paket
 // 30.11.2026). Geometry and the clearance model live in global.css
@@ -57,6 +58,8 @@ const CreateModal = ({ isOpen, onClose }) => {
   const { t } = useTranslation();
   const { user } = useContext(AuthContext);
   const [showAvatarGate, setShowAvatarGate] = useState(false);
+  // The grab handle works: swipe the sheet down to close it (Tobi 01.12.2026).
+  const sheetRef = useSheetSwipeDown(onClose, isOpen);
 
   const handleOption = (path) => {
     // Creating a group/club requires a profile photo (Tina 2026-08-03) — the
@@ -77,7 +80,7 @@ const CreateModal = ({ isOpen, onClose }) => {
     <>
       {isOpen && (
         <div className="modal-overlay" onClick={onClose}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
+          <div className="modal-content" ref={sheetRef} onClick={e => e.stopPropagation()}>
             <div className="modal-handle" />
             <h2 className="modal-title">{t('app.createModal.title')}</h2>
 
