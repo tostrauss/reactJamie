@@ -157,10 +157,12 @@
      doesn't stop an inner pan (see .app-viewport, global.css). */
   overflow-x: hidden;
   padding: 0 18px;
-  /* Bottom nav is ~64px tall, but on some Android devices it renders taller
-     with its own safe-area inset baked in — bumping to 110px so the very last
-     form field (and any inline submit) is comfortably scrollable above it. */
-  padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 110px);
+  /* No nav clearance here: .ge-footer follows in the flow and reserves the
+     capsule's room itself (--nav-overlay-space). This used to add 110px +
+     safe-area on top, from the time the footer was position:fixed — a hand's
+     width of nothing between „Link teilen“ and „Speichern“ (Tobi, TestFlight
+     1.4.7, 01.12.2026). */
+  padding-bottom: 4px;
 }
 
 /* ── Section ── */
