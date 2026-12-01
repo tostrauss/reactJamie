@@ -1249,6 +1249,7 @@
     "viewPhotoAria": "Enlarge photo",
     "reportBtn": "Report user",
     "blockBtn": "Block",
+    "menuBtn": "Options for {{name}}",
     "blockConfirm": {
       "title": "Block {{name}}?",
       "body": "They won't be able to message you, see your profile or find you in search. Any existing friendship will end.",
@@ -1257,10 +1258,9 @@
     "actions": {
       "loading": "Loading…",
       "message": "Send message",
-      "removeFriend": "Remove friend",
       "requestSent": "Request sent ✓",
-      "accept": "Accept",
-      "reject": "Decline",
+      "accept": "Accept request",
+      "reject": "Decline request",
       "sendRequest": "+ Friend request",
       "unblock": "Unblock"
     },
@@ -1269,7 +1269,6 @@
       "sendError": "Could not send",
       "acceptError": "Could not accept",
       "rejectError": "Could not decline",
-      "removeError": "Could not remove",
       "blocked": "{{name}} blocked",
       "unblocked": "Unblocked",
       "blockError": "Action failed"

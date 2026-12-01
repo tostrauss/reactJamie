@@ -1249,6 +1249,7 @@
     "viewPhotoAria": "Foto vergrößern",
     "reportBtn": "Nutzer melden",
     "blockBtn": "Blockieren",
+    "menuBtn": "Optionen für {{name}}",
     "blockConfirm": {
       "title": "{{name}} blockieren?",
       "body": "Die Person kann dir keine Nachrichten mehr senden, sieht dein Profil nicht mehr und taucht in keiner Suche mehr auf. Bestehende Freundschaft wird beendet.",
@@ -1257,10 +1258,9 @@
     "actions": {
       "loading": "Laden…",
       "message": "Nachricht senden",
-      "removeFriend": "Freund entfernen",
       "requestSent": "Anfrage gesendet ✓",
-      "accept": "Annehmen",
-      "reject": "Ablehnen",
+      "accept": "Anfrage annehmen",
+      "reject": "Anfrage ablehnen",
       "sendRequest": "+ Freundschaftsanfrage",
       "unblock": "Blockierung aufheben"
     },
@@ -1269,7 +1269,6 @@
       "sendError": "Fehler beim Senden",
       "acceptError": "Fehler beim Annehmen",
       "rejectError": "Fehler beim Ablehnen",
-      "removeError": "Fehler beim Entfernen",
       "blocked": "{{name}} blockiert",
       "unblocked": "Blockierung aufgehoben",
       "blockError": "Aktion fehlgeschlagen"

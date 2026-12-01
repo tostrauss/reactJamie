@@ -1249,6 +1249,7 @@
     "viewPhotoAria": "Ingrandisci foto",
     "reportBtn": "Segnala utente",
     "blockBtn": "Blocca",
+    "menuBtn": "Opzioni per {{name}}",
     "blockConfirm": {
       "title": "Bloccare {{name}}?",
       "body": "Questa persona non potrà più inviarti messaggi, non vedrà più il tuo profilo e non apparirà più nelle ricerche. L'amicizia esistente verrà terminata.",
@@ -1257,10 +1258,9 @@
     "actions": {
       "loading": "Caricamento…",
       "message": "Invia messaggio",
-      "removeFriend": "Rimuovi amico",
       "requestSent": "Richiesta inviata ✓",
-      "accept": "Accetta",
-      "reject": "Rifiuta",
+      "accept": "Accetta richiesta",
+      "reject": "Rifiuta richiesta",
       "sendRequest": "+ Richiesta di amicizia",
       "unblock": "Sblocca"
     },
@@ -1269,7 +1269,6 @@
       "sendError": "Errore durante l'invio",
       "acceptError": "Errore durante l'accettazione",
       "rejectError": "Errore durante il rifiuto",
-      "removeError": "Errore durante la rimozione",
       "blocked": "Hai bloccato {{name}}",
       "unblocked": "Blocco rimosso",
       "blockError": "Azione non riuscita"

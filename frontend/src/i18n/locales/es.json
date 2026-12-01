@@ -1249,6 +1249,7 @@
     "viewPhotoAria": "Ampliar foto",
     "reportBtn": "Denunciar usuario",
     "blockBtn": "Bloquear",
+    "menuBtn": "Opciones para {{name}}",
     "blockConfirm": {
       "title": "¿Bloquear a {{name}}?",
       "body": "Esta persona ya no podrá enviarte mensajes, no verá tu perfil y no aparecerá en ninguna búsqueda. La amistad existente se eliminará.",
@@ -1257,10 +1258,9 @@
     "actions": {
       "loading": "Cargando…",
       "message": "Enviar mensaje",
-      "removeFriend": "Eliminar amigo",
       "requestSent": "Solicitud enviada ✓",
-      "accept": "Aceptar",
-      "reject": "Rechazar",
+      "accept": "Aceptar solicitud",
+      "reject": "Rechazar solicitud",
       "sendRequest": "+ Solicitud de amistad",
       "unblock": "Desbloquear"
     },
@@ -1269,7 +1269,6 @@
       "sendError": "Error al enviar",
       "acceptError": "Error al aceptar",
       "rejectError": "Error al rechazar",
-      "removeError": "Error al eliminar",
       "blocked": "{{name}} bloqueado",
       "unblocked": "Desbloqueado",
       "blockError": "La acción ha fallado"

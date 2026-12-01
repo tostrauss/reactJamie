@@ -14,6 +14,7 @@ import { PhotoLightbox } from '../components/PhotoLightbox';
 import { ProfilePhotoCarousel } from '../components/ProfilePhotoCarousel';
 import { PinnwandMasonry } from '../components/PinnwandMasonry';
 import { HallOfFameGrid } from '../components/HallOfFameGrid';
+import { FriendMenuSheet } from '../components/FriendMenuSheet';
 import { removePendingFriend } from '../utils/friendRequests';
 import { isEmojiOnly } from '../utils/emoji';
 import '../styles/home.css'; // .home-spinner (Hall-of-Fame loading state)
@@ -96,6 +97,9 @@ export const UserProfile = () => {
   const [actionLoading, setActionLoading]   = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [showBlockConfirm, setShowBlockConfirm] = useState(false);
+  // The ⋯ menu in the header (test video 01.12.2026).
+  const [showMenu, setShowMenu] = useState(false);
+  useEffect(() => { setShowMenu(false); }, [id]);
   // Index into `allPhotos` for the fullscreen viewer; null = closed.
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [pinnwandLightboxIndex, setPinnwandLightboxIndex] = useState(null);
@@ -208,11 +212,12 @@ export const UserProfile = () => {
     finally { setActionLoading(false); }
   };
 
-  const handleRemoveFriend = async () => {
-    setActionLoading(true);
-    try { await friends.remove(id); setFriendshipStatus('none'); setFriendshipId(null); }
-    catch { toast.error(t('userProfile.toast.removeError')); }
-    finally { setActionLoading(false); }
+  // „Freund entfernen“ lives in the ⋯ menu; the sheet asks first and calls
+  // the API itself (FriendMenuSheet), this only follows the result.
+  const handleFriendRemoved = () => {
+    setFriendshipStatus('none');
+    setFriendshipId(null);
+    setIsRequester(false);
   };
 
   if (loading) return <UserProfileSkeleton onBack={() => navigate(-1)} />;
@@ -240,65 +245,44 @@ export const UserProfile = () => {
   const pinnwandPhotos = profile.pinnwand || [];
   const song = profile.favorite_song;
 
-  const renderBottomAction = () => {
-    if (actionLoading) return <button className="up-cta-btn" disabled>{t('userProfile.actions.loading')}</button>;
+  // ONE main action in the footer, the rest in the ⋯ menu (test video
+  // 01.12.2026): „Nachricht senden“, „Freund entfernen“, „Nutzer melden“ and
+  // „Blockieren“ stood over the capsule and took a third of the screen, and
+  // „Freund entfernen“ was as big as the main action right beside it.
+  const isFriend = friendshipStatus === 'accepted';
+  const requestFromThem = friendshipStatus === 'pending' && !isRequester;
+
+  const renderMainAction = () => {
+    if (actionLoading) return <button type="button" className="up-cta-btn" disabled>{t('userProfile.actions.loading')}</button>;
 
     if (blockedByMe) {
       return (
-        <button className="up-cta-btn up-cta-ghost" onClick={handleUnblock}>
+        <button type="button" className="up-cta-btn up-cta-ghost" onClick={handleUnblock}>
           {t('userProfile.actions.unblock')}
         </button>
       );
     }
 
-    switch (friendshipStatus) {
-      case 'accepted':
-        return (
-          <div className="up-cta-row">
-            {/* „Nachricht senden" in the club purple (Tina 07.11.2026): coral
-                is reserved for connecting — friend request, accept. */}
-            <button
-              className="up-cta-btn up-cta-purple"
-              onClick={() => navigate(`/dm/${id}`)}
-            >
-              {t('userProfile.actions.message')}
-            </button>
-            <button className="up-cta-btn up-cta-ghost" onClick={handleRemoveFriend}>
-              {t('userProfile.actions.removeFriend')}
-            </button>
-          </div>
-        );
-      case 'pending':
-        if (isRequester) return <button className="up-cta-btn up-cta-muted" disabled>{t('userProfile.actions.requestSent')}</button>;
-        return (
-          <div className="up-cta-row">
-            <button className="up-cta-btn" onClick={handleAcceptRequest}>{t('userProfile.actions.accept')}</button>
-            <button className="up-cta-btn up-cta-ghost" onClick={handleRejectRequest}>{t('userProfile.actions.reject')}</button>
-          </div>
-        );
-      default:
-        // Admins can DM any user without befriending them first (backend allows
-        // admin-involved threads). Non-admins see only the friend-request CTA.
-        // Since 07.11.2026 (Tina): the friend request is the coral PRIMARY here
-        // too — connecting comes first, the admin DM is the secondary tool.
-        if (currentUser?.is_admin) {
-          return (
-            <div className="up-cta-row">
-              <button className="up-cta-btn" onClick={handleSendFriendRequest}>
-                {t('userProfile.actions.sendRequest')}
-              </button>
-              <button className="up-cta-btn up-cta-purple" onClick={() => navigate(`/dm/${id}`)}>
-                {t('userProfile.actions.message')}
-              </button>
-            </div>
-          );
-        }
-        return (
-          <button className="up-cta-btn" onClick={handleSendFriendRequest}>
-            {t('userProfile.actions.sendRequest')}
-          </button>
-        );
+    if (isFriend) {
+      // „Nachricht senden" in the club purple (Tina 07.11.2026): coral is
+      // reserved for connecting — friend request, accept.
+      return (
+        <button type="button" className="up-cta-btn up-cta-purple" onClick={() => navigate(`/dm/${id}`)}>
+          {t('userProfile.actions.message')}
+        </button>
+      );
     }
+    if (friendshipStatus === 'pending') {
+      if (isRequester) return <button type="button" className="up-cta-btn up-cta-muted" disabled>{t('userProfile.actions.requestSent')}</button>;
+      return <button type="button" className="up-cta-btn" onClick={handleAcceptRequest}>{t('userProfile.actions.accept')}</button>;
+    }
+    // Since 07.11.2026 (Tina): the friend request is the coral primary, for
+    // admins too — their DM to anyone sits in the ⋯ menu.
+    return (
+      <button type="button" className="up-cta-btn" onClick={handleSendFriendRequest}>
+        {t('userProfile.actions.sendRequest')}
+      </button>
+    );
   };
 
   return (
@@ -322,6 +306,24 @@ export const UserProfile = () => {
         {/* Floating back button */}
         <button type="button" className="up-back-btn" onClick={() => navigate(-1)} aria-label={t('common.back')}>
           <BackIcon />
+        </button>
+
+        {/* ⋯ — everything but the main action: remove friend, decline,
+            report, block (+ the admin DM). Report and block stay two taps
+            away on every profile (store rule). */}
+        <button
+          type="button"
+          className="up-more-btn"
+          onClick={() => setShowMenu(true)}
+          aria-label={t('userProfile.menuBtn', { name: profile.name })}
+          aria-haspopup="dialog"
+          aria-expanded={showMenu}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="19" cy="12" r="2" />
+          </svg>
         </button>
 
         {/* Trusted badge — scalloped verified seal */}
@@ -436,20 +438,25 @@ export const UserProfile = () => {
 
     </div>{/* end up-scroll-body */}
 
-      {/* ── Bottom action ── */}
+      {/* ── Main action ── */}
       <div className="up-footer">
-        {renderBottomAction()}
-        <div className="up-footer-links">
-          <button className="up-report-link" onClick={() => setShowReportModal(true)}>
-            {t('userProfile.reportBtn')}
-          </button>
-          {!blockedByMe && (
-            <button className="up-report-link" onClick={() => setShowBlockConfirm(true)}>
-              {t('userProfile.blockBtn')}
-            </button>
-          )}
-        </div>
+        {renderMainAction()}
       </div>
+
+      {showMenu && (
+        <FriendMenuSheet
+          friend={{ friend_id: Number(id), name: profile.name }}
+          onClose={() => setShowMenu(false)}
+          onRemoved={handleFriendRemoved}
+          // Admins can DM anyone without befriending them (backend allows
+          // admin-involved threads); for friends it is the main action.
+          showMessage={!!currentUser?.is_admin && !isFriend && !blockedByMe}
+          showRemove={isFriend && !blockedByMe}
+          onReject={requestFromThem && !blockedByMe ? handleRejectRequest : undefined}
+          onReport={() => setShowReportModal(true)}
+          onBlock={blockedByMe ? undefined : () => setShowBlockConfirm(true)}
+        />
+      )}
 
       {showReportModal && (
         <ReportModal type="user" id={parseInt(id)} name={profile.name} onClose={() => setShowReportModal(false)} />
