@@ -198,19 +198,22 @@ describe('GroupCard — title beside the badge, time and place', () => {
     expect(screen.getByText('Bar‑Hopping')).toHaveClass('card-title--word');
   });
 
-  it('the place\'s first part under the member count — two meetups of one name differ', () => {
+  // Tina 02.12.2026: the district, not the address — the card is read by
+  // people outside the group.
+  it('the area under the member count — district or city, never street or venue', () => {
     const a = { ...baseGroup, id: 3, name: 'Weihnachtsfeier', date: '2026-12-03T00:00:00.000Z', location: 'Obere Augartenstraße 46, 1020 Wien, Österreich' };
     const b = { ...a, id: 5, location: 'Café Kriemhild, Mariahilfer Straße 21, 1060 Wien' };
     const { container } = render(<MemoryRouter><GroupCard group={a} /><GroupCard group={b} /></MemoryRouter>);
     const lines = [...container.querySelectorAll('.card-where-when')].map((n) => n.textContent);
-    // A meetup stores only its day: no time, the place alone.
-    expect(lines).toEqual(['Obere Augartenstraße 46', 'Café Kriemhild']);
+    // A meetup stores only its day: no time, the area alone.
+    expect(lines).toEqual(['Wien, 2. Bezirk', 'Wien, 6. Bezirk']);
+    expect(container.textContent).not.toMatch(/Augartenstraße|Kriemhild/);
   });
 
-  it('a club event with a time: „18:00 · place“', () => {
+  it('a club event with a time: „18:00 · area“', () => {
     const ev = { ...baseGroup, type: 'event', parent_club_id: 7, date: '2026-12-03T18:00:00.000Z', location: 'Pratersauna, Waldsteingartenstraße 135, 1020 Wien' };
     const { container } = render(<MemoryRouter><GroupCard group={ev} /></MemoryRouter>);
-    expect(container.querySelector('.card-where-when').textContent).toBe('18:00 · Pratersauna');
+    expect(container.querySelector('.card-where-when').textContent).toBe('18:00 · Wien, 2. Bezirk');
   });
 
   it('no line without time and place — and none on a club card', () => {

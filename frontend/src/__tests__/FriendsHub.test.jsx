@@ -452,14 +452,15 @@ describe('Friends page — „Wo gehen deine Freunde hin? 🎉“', () => {
   });
 
   // Test video 30.11.2026: two „Weihnachtsfeier“, both „Do“ — identical.
-  it('the place\'s first part under day and time; no line where the server sends none', async () => {
+  // Tina 02.12.2026: the district, not the address.
+  it('the area under day and time; no line where the server sends none', async () => {
     await renderHub({ going: [
       goingCard({ id: 3, name: 'Weihnachtsfeier', location: 'Obere Augartenstraße 46, 1020 Wien, Österreich' }),
       goingCard({ id: 4, name: 'Weihnachtsfeier', location: 'Café Kriemhild, Mariahilfer Straße 21, 1060 Wien' }),
       goingCard({ id: 6, name: 'Picknick' }),
     ] });
     expect([...document.querySelectorAll('.fh-going-place')].map((n) => n.textContent))
-      .toEqual(['Obere Augartenstraße 46', 'Café Kriemhild']);
+      .toEqual(['Wien, 2. Bezirk', 'Wien, 6. Bezirk']);
     expect(cardOf('Picknick').querySelector('.fh-going-place')).toBeNull();
   });
 

@@ -116,10 +116,11 @@ export const GroupCard = memo(({
   // One word that does not fit the line ends in „…" instead of being cut off
   // hard at the card's edge (test video 30.11.2026: „Weihnachtsf").
   const singleWord = !/\s/.test(title.trim());
-  // Time (where the meetup has one) and the place's first part — two cards of
-  // the same name on the same day were indistinguishable (test video
-  // 30.11.2026: two „Weihnachtsfeier" on 3 Dec). Clubs show their place in
-  // the row above already.
+  // Time (where the meetup has one) and the AREA — district or city, never
+  // the address: the card is read by people outside the group (Tina
+  // 02.12.2026). Two cards of the same name on the same day were
+  // indistinguishable (test video 30.11.2026: two „Weihnachtsfeier" on
+  // 3 Dec). Clubs show their place in the row above already.
   const whereWhen = isClub ? '' : timeAndPlace(displayDate, group.location, locale);
 
   return (
