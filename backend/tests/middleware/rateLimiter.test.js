@@ -47,6 +47,8 @@ describe('rate limiters', () => {
       const blocked = () => resolve({ allowed: false, status: res._status });
       const res = {
         set: vi.fn(), setHeader: vi.fn(), getHeader: vi.fn(), end: vi.fn(),
+        // skipFailedRequests (pollCreateLimiter) hängt Listener an die Antwort
+        once: vi.fn(), on: vi.fn(), removeListener: vi.fn(),
         status: vi.fn(function (c) { res._status = c; return res; }),
         send: vi.fn(blocked), json: vi.fn(blocked),
       };

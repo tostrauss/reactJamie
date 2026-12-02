@@ -270,8 +270,11 @@ export function FriendsTab({ reloadKey = 0 }) {
   }, [focusRequests, ready, setSearchParams]);
 
   let body;
-  if (friendList === null) {
-    body = <div className="explore-loading"><div className="explore-spinner" /></div>;
+  // Wait for the „Wo gehen deine Freunde hin?“ strip too: it used to pop in
+  // above the list a moment later and push everything down (test video
+  // 02.12.2026). loadGoing always settles — a failure is an empty list.
+  if (friendList === null || going === null) {
+    body =<div className="explore-loading"><div className="explore-spinner" /></div>;
   } else if (showAll) {
     // The whole list — the page as it was before 17.11.2026.
     body = friendList.length === 0 ? <EmptyFriends /> : (

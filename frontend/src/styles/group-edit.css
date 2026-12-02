@@ -10,9 +10,10 @@
   overflow-x: hidden;
 }
 
-.ge-loading {
-  align-items: center;
+.ge-loading-body {
+  display: flex;
   justify-content: center;
+  padding-top: 72px;
 }
 
 .ge-spinner {

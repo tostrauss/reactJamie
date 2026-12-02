@@ -654,7 +654,9 @@ export const ChatPage = () => {
         setMessageList(prev =>
           prev.map(m => (m.id === tempId ? { ...m, _pending: false, _failed: true } : m))
         );
-        toast.error(t('chat.page.toast.sendError'));
+        // The server's reason where it gave one („Du sendest zu schnell“, the
+        // moderation sentence) — the generic line hid why.
+        toast.error(serverErrorMessage(error, t, 'chat.page.toast.sendError'));
       }
     } finally {
       if (!media) isSendingRef.current = false;
@@ -980,7 +982,7 @@ export const ChatPage = () => {
           no hover, and an always-visible icon on every bubble is noise. */}
       {actionMsg && (
         <div
-          className="msg-sheet-backdrop"
+          className="msg-sheet-backdrop no-swipe-back"
           onClick={() => setActionMsg(null)}
           role="presentation"
         >
@@ -1085,7 +1087,7 @@ export const ChatPage = () => {
       )}
 
       {peekSender && (
-        <div className="msg-sheet-backdrop" onClick={() => setPeekSender(null)} role="presentation">
+        <div className="msg-sheet-backdrop no-swipe-back" onClick={() => setPeekSender(null)} role="presentation">
           <div className="msg-sheet" role="dialog" aria-label={peekSender.user_name || ''} onClick={(e) => e.stopPropagation()}>
             <div className="sender-peek">
               {peekSender.avatar_url
@@ -1109,7 +1111,7 @@ export const ChatPage = () => {
       )}
 
       {infoMsg && (
-        <div className="msg-sheet-backdrop" onClick={() => { setInfoMsg(null); setInfo(null); }} role="presentation">
+        <div className="msg-sheet-backdrop no-swipe-back" onClick={() => { setInfoMsg(null); setInfo(null); }} role="presentation">
           <div className="msg-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="msg-sheet-preview">{t('chat.receipts.infoTitle')}</div>
             {info?.loading ? (

@@ -48,11 +48,12 @@ describe('ClubDetail — „Club boosten“ is gone for every owner', () => {
     ['a Pro owner', { isPro: true, allowed: true }],
     ['a non-Pro owner where Pro may not be advertised (iOS without a purchase path)', { isPro: false, allowed: false }],
     ['a Pro owner on iOS', { isPro: true, allowed: false }],
-  ])('%s: no boost button, no Pro card — „Club löschen“ and „Club melden“ as before', async (_who, { isPro, allowed }) => {
+  ])('%s: no boost button, no Pro card — „Club löschen“ stays, no „Club melden“ for the owner', async (_who, { isPro, allowed }) => {
     upsell.allowed = allowed;
     await renderAsOwner({ isPro });
     expect(await screen.findByRole('button', { name: 'Club löschen' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Club melden' })).toBeTruthy();
+    // Reporting your own club made no sense (test video 02.12.2026).
+    expect(screen.queryByRole('button', { name: 'Club melden' })).toBeNull();
     expect(screen.queryByRole('button', { name: /boost/i })).toBeNull();
     expect(screen.queryByText(/Club boosten/)).toBeNull();
     expect(document.querySelector('.cd-boost-btn')).toBeNull();

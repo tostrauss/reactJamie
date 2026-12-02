@@ -99,6 +99,7 @@ export const createClub = async (req, res) => {
     is_private,
     skill_level,
     events_owner_only,
+    chat_only_owner,
     club_type
   } = req.body;
   const userId = req.userId;
@@ -225,9 +226,10 @@ export const createClub = async (req, res) => {
         lng,
         approval_status,
         events_owner_only,
-        club_type
+        club_type,
+        chat_only_owner
       )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
        RETURNING *`,
       [
         name,
@@ -246,7 +248,11 @@ export const createClub = async (req, res) => {
         coords?.lng ?? null,
         approval,
         events_owner_only || false,
-        clubTypeValue
+        clubTypeValue,
+        // The create form has offered „Chat-Schreibrechte“ all along, but the
+        // value was dropped here — it only took effect from the edit screen
+        // (found 02.12.2026).
+        chat_only_owner === true
       ],
       userId
     );

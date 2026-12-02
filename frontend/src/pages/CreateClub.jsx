@@ -5,7 +5,7 @@ import { clubs, upload, map as mapApi } from '../utils/api';
 import { useToast } from '../context/ToastContext';
 import { CATEGORY_HIERARCHY } from '../utils/categories';
 import { loadGoogleMaps, onGoogleMapsReady, createPlacesAutocomplete } from '../utils/googleMaps';
-import { ALLOWED_COUNTRIES } from '../utils/regions';
+import { ALLOWED_COUNTRIES, MARKET_PLACES_OPTIONS } from '../utils/regions';
 import { ImageCropModal } from '../components/ImageCropModal';
 import { CreateStepsHeader } from '../components/CreateStepsHeader';
 import '../styles/create.css';
@@ -86,6 +86,7 @@ export const CreateClub = () => {
         // in 6 (utils/regions.js), so the 6-country list could break the whole
         // dropdown. The country is checked when a place is PICKED instead.
         fields: ['formatted_address', 'name', 'address_components'],
+        ...MARKET_PLACES_OPTIONS,
       });
       const ac = handle.autocomplete;
       ac.addListener('place_changed', () => {
@@ -332,14 +333,34 @@ export const CreateClub = () => {
                 {t('createClub.step1.subCategoryLabel')}
                 {' '}<span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>({formData.categories.length}/3)</span>
               </label>
-              <div className="category-grid">
+              {/* Same wrapping chips + removable summary row as „Treffen
+                  erstellen“. This used an unstyled .category-grid, so 17
+                  sub-categories stacked in one column and pushed description
+                  and image off the screen (test video 02.12.2026). */}
+              {formData.categories.length > 0 && (
+                <div className="cat-selected-row">
+                  {formData.categories.map((cat, i) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      className={`cat-selected-chip${i === 0 ? ' is-primary' : ''}`}
+                      onClick={() => setFormData(prev => ({ ...prev, categories: prev.categories.filter(c => c !== cat) }))}
+                    >
+                      {i === 0 && <span className="cat-selected-chip__dot" aria-hidden="true" />}
+                      <span>{cat}</span>
+                      <span className="cat-selected-chip__x" aria-hidden="true">✕</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="activity-grid">
                 {CATEGORY_HIERARCHY.find(c => c.id === formData.mainCategory)?.subs.map(sub => {
                   const selected = formData.categories.includes(sub.name);
                   return (
                     <button
                       key={sub.name}
                       type="button"
-                      className={`category-chip ${selected ? 'active' : ''}`}
+                      className={`activity-chip ${selected ? 'active' : ''}`}
                       onClick={() => setFormData(prev => {
                         // Toggle; cap at 3. Selections persist across main categories.
                         if (selected) return { ...prev, categories: prev.categories.filter(c => c !== sub.name) };
@@ -347,8 +368,7 @@ export const CreateClub = () => {
                         return { ...prev, categories: [...prev.categories, sub.name] };
                       })}
                     >
-                      <span className="chip-icon">{sub.icon}</span>
-                      <span>{sub.name}</span>
+                      {sub.icon} {sub.name}
                     </button>
                   );
                 })}

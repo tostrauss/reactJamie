@@ -3,7 +3,7 @@ import { lazyWithReload } from './utils/lazyRetry';
 import { loadOnboardingClubs } from './utils/onboardingClubsChunk';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { safeStorage } from './utils/safeStorage';
 import { AuthContext, AuthProvider } from './context/AuthContext';
@@ -47,6 +47,13 @@ const SettingsPage = lazyWithReload(() => import('./pages/SettingsPage'));
 const ChatList = lazyWithReload(() => import('./pages/ChatList'));
 const ChatPage = lazyWithReload(() => import('./pages/ChatPage'));
 const DirectMessagePage = lazyWithReload(() => import('./pages/DirectMessagePage'));
+
+// One instance per conversation. Tapping a push for another chat while one is
+// open navigates in-app and React reused the page: the „nur der Gründer
+// schreibt“ lock, the typed draft and — in DMs — the partner's read mark
+// (false blue ticks) carried over into the new chat (audit 02.12.2026).
+const KeyedChatPage = () => { const { groupId } = useParams(); return <ChatPage key={groupId} />; };
+const KeyedDirectMessagePage = () => { const { userId } = useParams(); return <DirectMessagePage key={userId} />; };
 const GroupDetail = lazyWithReload(() => import('./pages/GroupDetail'));
 const ClubDetail = lazyWithReload(() => import('./pages/ClubDetail'));
 const PublicPreview = lazyWithReload(() => import('./pages/PublicPreview'));
@@ -726,8 +733,8 @@ function AppRoutes() {
 
           {/* Chats */}
           <Route path="/chats" element={<ProtectedRoute><ChatList /></ProtectedRoute>} />
-          <Route path="/chat/:groupId" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
-          <Route path="/dm/:userId" element={<ProtectedRoute><DirectMessagePage /></ProtectedRoute>} />
+          <Route path="/chat/:groupId" element={<ProtectedRoute><KeyedChatPage /></ProtectedRoute>} />
+          <Route path="/dm/:userId" element={<ProtectedRoute><KeyedDirectMessagePage /></ProtectedRoute>} />
 
           {/* Groups */}
           <Route path="/group/:id" element={<PublicOrProtected kind="group"><GroupDetail /></PublicOrProtected>} />

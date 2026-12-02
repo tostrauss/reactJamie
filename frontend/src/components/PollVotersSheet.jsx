@@ -154,7 +154,7 @@ export function PollVotersSheet({ groupId, messageId, poll, locale = 'de-DE', on
   }
 
   return (
-    <div className="pv-backdrop" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="pv-backdrop no-swipe-back" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div
         ref={sheetRef}
         className="pv-sheet"

@@ -467,6 +467,33 @@ select:focus-visible {
   z-index: 3000;
   border-radius: 12px;
   margin-top: 4px;
+  /* Dark like the app — Google's default is a white sheet (test video
+     02.12.2026). */
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  font-family: inherit;
+}
+.pac-item {
+  padding: 8px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.pac-item:first-child { border-top: none; }
+.pac-item:hover,
+.pac-item-selected,
+.pac-item-selected:hover { background: var(--bg-hover); }
+.pac-item-query { color: var(--text-white); font-size: 14px; }
+.pac-matched { color: var(--accent-coral); }
+/* Google's attribution strip: keep it (required), on a light chip so the
+   coloured logo stays legible. */
+.pac-container.pac-logo::after {
+  background-color: rgba(255, 255, 255, 0.92);
+  background-position: right 8px center;
+  margin: 6px 8px;
+  border-radius: 6px;
 }
 /* Google shows the dropdown before its suggestions arrive; when they never
    do (billing off, REQUEST_DENIED) only its 1px top border stays — a stray
@@ -1598,10 +1625,13 @@ select:focus {
   border: 1px solid rgba(234, 179, 8, 0.3);
 }
 
+/* A plain notice in the app's own colours — it was a bright blue bar, the
+   only blue in the app (test video 02.12.2026). */
 .toast-info {
-  background: rgba(59, 130, 246, 0.9);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: var(--bg-card);
+  border: 1px solid color-mix(in srgb, var(--accent-coral) 45%, transparent);
 }
+.toast-info .toast-icon { color: var(--accent-coral); }
 
 /* ========================================
    Offline Banner

@@ -2094,7 +2094,7 @@
       "chatAll": "All members can post",
       "eventsTitle": "Who can create events?",
       "eventsOwnerOnly": "Only you as founder",
-      "eventsAll": "All club members"
+      "eventsAll": "All members"
     },
     "step3": {
       "title": "Preview",
@@ -2165,10 +2165,10 @@
       "targetAgeToPlaceholder": "to",
       "chatPermissions": "Chat permissions",
       "chatOwnerOnly": "Only you as founder can post",
-      "chatAll": "All club members can post",
+      "chatAll": "All members can post",
       "eventPermissions": "Who can create events?",
       "eventsOwnerOnly": "Only you as founder",
-      "eventsAll": "All club members",
+      "eventsAll": "All members",
       "visibility": "Visibility",
       "visibilityPrivate": "Private — by request only",
       "visibilityPublic": "Public — anyone can join",

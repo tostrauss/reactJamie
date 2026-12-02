@@ -15,7 +15,7 @@ import StarIcon from '../components/StarIcon';
 import GroupDetailPills from '../components/GroupDetailPills';
 import EventDealRow from '../components/EventDealRow';
 import DetailSkeleton from '../components/DetailSkeleton';
-import { markLoaded } from '../utils/images';
+import { markLoaded, thumbUrl, chatImageUrl } from '../utils/images';
 import { AttendanceTierBadge } from '../components/AttendanceTierBadge';
 import { EventReviewModal } from '../components/EventReviewModal';
 import AvatarGateModal from '../components/AvatarGateModal';
@@ -228,18 +228,24 @@ export const GroupDetail = () => {
       try {
         let groupRes, membersRes;
         try {
-          groupRes = await groups.getById(id);
-          membersRes = await groups.getMembers(id).catch(() => ({ data: [] }));
+          // Both at once, and no favourites list on top: the three calls ran
+          // one after another and the placeholders stood for ~4.5 s (test
+          // video 02.12.2026). The server already answers is_favorite on the
+          // entity itself.
+          [groupRes, membersRes] = await Promise.all([
+            groups.getById(id),
+            groups.getMembers(id).catch(() => ({ data: [] })),
+          ]);
         } catch {
-          groupRes = await clubs.getById(id);
-          membersRes = await clubs.getMembers(id).catch(() => ({ data: [] }));
+          [groupRes, membersRes] = await Promise.all([
+            clubs.getById(id),
+            clubs.getMembers(id).catch(() => ({ data: [] })),
+          ]);
         }
         if (controller.signal.aborted) return;
         const entity = groupRes.data;
         const isClubType = entity.type === 'club';
-        const favRes = await (isClubType ? clubs.getFavorites() : groups.getFavorites()).catch(() => ({ data: [] }));
-        if (controller.signal.aborted) return;
-        setIsFavorited((favRes.data || []).some(f => f.id === parseInt(id, 10)));
+        setIsFavorited(!!entity.is_favorite);
         setGroup(entity);
         setIsJoined(!!entity.is_member);
         setJoinRequestStatus(entity.join_request_status || null);
@@ -703,7 +709,7 @@ export const GroupDetail = () => {
                   onClick={() => navigate(`/user/${member.id}`)}
                 >
                   {member.avatar_url
-                    ? <img src={member.avatar_url} alt={member.name} loading="lazy"
+                    ? <img src={chatImageUrl(member.avatar_url)} alt={member.name} loading="lazy" decoding="async"
                         className="img-shimmer" onLoad={markLoaded} onError={markLoaded} />
                     : <div className="gd-photo-placeholder">{(member.name || '?')[0].toUpperCase()}</div>
                   }
@@ -911,7 +917,7 @@ export const GroupDetail = () => {
               <span className="gd-members-teaser-bubbles" aria-hidden="true">
                 {bubbleMembers.map(m =>
                   m.avatar_url ? (
-                    <img key={m.id} src={m.avatar_url} alt="" className="gd-members-teaser-bubble img-shimmer" loading="lazy"
+                    <img key={m.id} src={thumbUrl(m.avatar_url)} alt="" className="gd-members-teaser-bubble img-shimmer" loading="lazy"
                       onLoad={markLoaded} onError={markLoaded} />
                   ) : (
                     <span key={m.id} className="gd-members-teaser-bubble gd-members-teaser-bubble--ph">
@@ -1068,9 +1074,13 @@ export const GroupDetail = () => {
                 )
             )}
 
-            <button className="gd-report-btn" onClick={() => setShowReportModal(true)}>
-              {isClub ? t('groups.detail.report.club') : t('groups.detail.report.group')}
-            </button>
+            {/* Not for the owner — reporting your own group right under
+                „Gruppe löschen“ made no sense (test video 02.12.2026). */}
+            {!isOwner && (
+              <button className="gd-report-btn" onClick={() => setShowReportModal(true)}>
+                {isClub ? t('groups.detail.report.club') : t('groups.detail.report.group')}
+              </button>
+            )}
 
             {/* Platform-admin moderation. Deliberately OUTSIDE the owner-actions
                 block above, which only renders for members — an admin acting on

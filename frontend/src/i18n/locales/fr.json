@@ -2094,7 +2094,7 @@
       "chatAll": "Tous les membres peuvent écrire",
       "eventsTitle": "Qui peut créer des événements ?",
       "eventsOwnerOnly": "Toi seul·e en tant que fondateur·rice",
-      "eventsAll": "Tous les membres du club"
+      "eventsAll": "Tous les membres"
     },
     "step3": {
       "title": "Aperçu",
@@ -2165,10 +2165,10 @@
       "targetAgeToPlaceholder": "à",
       "chatPermissions": "Droits d'écriture dans le chat",
       "chatOwnerOnly": "Toi seul·e en tant que fondateur·rice peux écrire",
-      "chatAll": "Tous les membres du club peuvent écrire",
+      "chatAll": "Tous les membres peuvent écrire",
       "eventPermissions": "Qui peut créer des événements ?",
       "eventsOwnerOnly": "Toi seul·e en tant que fondateur·rice",
-      "eventsAll": "Tous les membres du club",
+      "eventsAll": "Tous les membres",
       "visibility": "Visibilité",
       "visibilityPrivate": "Privé — sur demande uniquement",
       "visibilityPublic": "Public — tout le monde peut rejoindre",

@@ -2094,7 +2094,7 @@
       "chatAll": "Alle Mitglieder können schreiben",
       "eventsTitle": "Wer darf Events erstellen?",
       "eventsOwnerOnly": "Nur du als Gründer",
-      "eventsAll": "Alle Clubmitglieder"
+      "eventsAll": "Alle Mitglieder"
     },
     "step3": {
       "title": "Vorschau",
@@ -2165,10 +2165,10 @@
       "targetAgeToPlaceholder": "bis",
       "chatPermissions": "Chat-Schreibrechte",
       "chatOwnerOnly": "Nur du als Gründer kannst schreiben",
-      "chatAll": "Alle Clubmitglieder können schreiben",
+      "chatAll": "Alle Mitglieder können schreiben",
       "eventPermissions": "Wer darf Events erstellen?",
       "eventsOwnerOnly": "Nur du als Gründer",
-      "eventsAll": "Alle Clubmitglieder",
+      "eventsAll": "Alle Mitglieder",
       "visibility": "Sichtbarkeit",
       "visibilityPrivate": "Privat — nur auf Anfrage",
       "visibilityPublic": "Öffentlich — jeder kann beitreten",

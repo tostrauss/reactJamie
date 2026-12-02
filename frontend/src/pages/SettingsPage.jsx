@@ -5,6 +5,8 @@ import { switchLanguage } from '../i18n';
 import { AuthContext } from '../context/AuthContext';
 import { auth, groups as groupsApi, clubs as clubsApi, subscription as subscriptionApi, boost as boostApi, push as pushApi } from '../utils/api';
 import { useToast } from '../context/ToastContext';
+import { thumbUrl, markLoaded } from '../utils/images';
+import { placeArea } from '../utils/place';
 import {
   isPushSupported,
   getPushPermission,
@@ -899,7 +901,7 @@ export const SettingsPage = () => {
           <div style={{ padding: '16px 20px', color: 'rgba(255,255,255,0.3)', fontSize: 14 }}>{t('common.loading')}</div>
         ) : (() => {
           const list = favTab === 'groups' ? favGroups : favClubs;
-          const path = favTab === 'groups' ? '/group/' : '/group/';
+          const path = favTab === 'groups' ? '/group/' : '/club/';
           if (!list.length) {
             return (
               <div style={{ padding: '16px 20px', color: 'rgba(255,255,255,0.3)', fontSize: 14, textAlign: 'center' }}>
@@ -920,13 +922,18 @@ export const SettingsPage = () => {
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
                   {item.image_url
-                    ? <img src={item.image_url} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ? <img src={thumbUrl(item.image_url)} alt="" loading="lazy" decoding="async"
+                        className="img-shimmer" onLoad={markLoaded} onError={markLoaded}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     : <span style={{ fontSize: 18 }}>{favTab === 'clubs' ? '🏆' : '📅'}</span>
                   }
                 </div>
                 <div className="settings-row-stacked">
                   <span>{item.name}</span>
-                  {item.location && <span className="settings-row-detail">{item.location}</span>}
+                  {/* District or city only, like the feed cards (Tina 02.12.2026)
+                      — a favourite is no membership. Clubs are public venues
+                      and keep their line when placeArea has nothing. */}
+                  {item.location && <span className="settings-row-detail">{placeArea(item.location) || item.location}</span>}
                 </div>
               </div>
               {chevron}

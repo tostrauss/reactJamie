@@ -18,10 +18,10 @@ import { shareLink } from '../utils/share';
 import { serverErrorMessage } from '../utils/apiError';
 import { openCalendar } from '../utils/calendarExport';
 import { loadGoogleMaps, onGoogleMapsReady, createPlacesAutocomplete } from '../utils/googleMaps';
-import { ALLOWED_COUNTRIES } from '../utils/regions';
+import { ALLOWED_COUNTRIES, MARKET_PLACES_OPTIONS } from '../utils/regions';
 import { proUpsellAllowed } from '../utils/platform';
 import { usePaymentsConfig } from '../utils/paymentsConfig';
-import { markLoaded } from '../utils/images';
+import { markLoaded, thumbUrl } from '../utils/images';
 import { glueTrailingEmoji } from '../utils/emoji';
 import '../styles/club-detail.css';
 
@@ -143,6 +143,7 @@ export const ClubDetail = () => {
         // in 6 (utils/regions.js), so the 6-country list could break the whole
         // dropdown. The country is checked when a place is PICKED instead.
         fields: ['formatted_address', 'name', 'address_components'],
+        ...MARKET_PLACES_OPTIONS,
       });
       const ac = handle.autocomplete;
       ac.addListener('place_changed', () => {
@@ -631,7 +632,7 @@ export const ClubDetail = () => {
                   aria-label={t('clubDetail.members.openListAria')}
                 >
                   {m.avatar_url ? (
-                    <img src={m.avatar_url} alt={m.name || ''} loading="lazy" decoding="async"
+                    <img src={thumbUrl(m.avatar_url)} alt={m.name || ''} loading="lazy" decoding="async"
                       className="img-shimmer" onLoad={markLoaded} onError={markLoaded} />
                   ) : (
                     <div className="cd-member-placeholder">
@@ -1071,10 +1072,12 @@ export const ClubDetail = () => {
             </div>
           )}
 
-          {/* Report */}
-          <button className="cd-report-link" onClick={() => setShowReportModal(true)}>
-            {typed('clubDetail.actions.report', 'report')}
-          </button>
+          {/* Report — not for the owner (co-managers keep it). */}
+          {!isOwner && (
+            <button className="cd-report-link" onClick={() => setShowReportModal(true)}>
+              {typed('clubDetail.actions.report', 'report')}
+            </button>
+          )}
         </div>
       </div>
 

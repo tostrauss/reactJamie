@@ -2,6 +2,7 @@ import { useState, useEffect, useContext, useCallback, useRef, memo } from 'reac
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { groups, upload as uploadApi } from '../utils/api';
+import { thumbUrl, coverCardUrl, markLoaded } from '../utils/images';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { UserName } from '../components/UserName';
@@ -32,11 +33,23 @@ const formatTimeAgo = (dateStr, t) => {
   return t('explore.timeAgo.daysAgo', { count: Math.floor(hrs / 24) });
 };
 
-const formatCameraDate = (dateStr) => {
+// The stamp on a Memories card: „30.11.2026“ or „30.11.2026 18:00“.
+// `wallClock` = groups.date, the Vienna wall clock tagged UTC (contract in
+// utils/recurrence.js) — read with UTC getters, and a meetup without a time
+// (stored at midnight) gets none. Local getters showed every event an hour
+// late in winter, two in summer: „30/11/2026 01:00“ for a meetup with no time
+// (test video 02.12.2026). created_at is a real instant and stays local.
+const formatCameraDate = (dateStr, wallClock) => {
   if (!dateStr) return '';
   const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return '';
   const p = (n) => String(n).padStart(2, '0');
-  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  if (wallClock) {
+    const day = `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
+    const hasTime = d.getUTCHours() !== 0 || d.getUTCMinutes() !== 0;
+    return hasTime ? `${day} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}` : day;
+  }
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
 
@@ -122,7 +135,8 @@ const HofCard = memo(({ item, isOwner, liked, likeCount, onToggleLike, onAddPhot
       {/* Photo */}
       <div className="ef-media">
         {displayPhoto ? (
-          <img src={displayPhoto} alt={item.name} loading="lazy" decoding="async" className="ef-media-img" />
+          <img src={coverCardUrl(displayPhoto)} alt={item.name} loading="lazy" decoding="async"
+            className="ef-media-img img-shimmer" onLoad={markLoaded} onError={markLoaded} />
         ) : (
           <div className="ef-media-placeholder">
             <span className="ef-ph-icon">{icon}</span>
@@ -178,7 +192,7 @@ const HofCard = memo(({ item, isOwner, liked, likeCount, onToggleLike, onAddPhot
         />
 
         {/* Bottom-left: timestamp (the "polaroid" date stamp) */}
-        <span className="ef-timestamp">{formatCameraDate(item.date || item.created_at)}</span>
+        <span className="ef-timestamp">{formatCameraDate(item.date || item.created_at, !!item.date)}</span>
 
         {/* Bottom-right: stacked member avatars */}
         <div className="ef-avatars">
@@ -186,7 +200,7 @@ const HofCard = memo(({ item, isOwner, liked, likeCount, onToggleLike, onAddPhot
           <div className="ef-av" style={{ background: seedColor(item.id, 3) }} />
           <div className="ef-av ef-av--front">
             {item.owner_avatar
-              ? <img src={item.owner_avatar} alt="" loading="lazy" decoding="async" />
+              ? <img src={thumbUrl(item.owner_avatar)} alt="" loading="lazy" decoding="async" />
               : (item.owner_name || '?')[0].toUpperCase()}
           </div>
         </div>
@@ -206,7 +220,7 @@ const HofCard = memo(({ item, isOwner, liked, likeCount, onToggleLike, onAddPhot
         >
           <div className="ef-user-av">
             {item.owner_avatar
-              ? <img src={item.owner_avatar} alt={item.owner_name} loading="lazy" decoding="async" />
+              ? <img src={thumbUrl(item.owner_avatar)} alt={item.owner_name} loading="lazy" decoding="async" />
               : <span style={{ background: seedColor(item.id) }}>{(item.owner_name || '?')[0].toUpperCase()}</span>}
           </div>
           <div className="ef-user-meta">

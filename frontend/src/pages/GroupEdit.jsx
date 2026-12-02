@@ -9,6 +9,7 @@ import { ImageCropModal } from '../components/ImageCropModal';
 import EventDealEditor from '../components/EventDealEditor';
 import { CATEGORY_HIERARCHY } from '../utils/categories';
 import { shareLink } from '../utils/share';
+import { thumbUrl, markLoaded } from '../utils/images';
 import '../styles/group-edit.css';
 
 // Which main category contains a given subcategory name (for pre-selecting the
@@ -114,12 +115,9 @@ export const GroupEdit = () => {
         is_recurring_weekly: !!g.is_recurring_weekly,
         is_private: !!g.is_private,
       });
-      // Load favorite status from the API that matches the entity type so
-      // the heart in the header reflects the user's current state on mount.
-      const isClubType = g.type === 'club';
-      const favRes = await (isClubType ? clubs.getFavorites() : groups.getFavorites())
-        .catch(() => ({ data: [] }));
-      setIsFavorited((favRes.data || []).some(f => f.id === parseInt(id, 10)));
+      // The entity carries is_favorite itself — no second, sequential call for
+      // the whole favourites list (it held the page on a bare spinner).
+      setIsFavorited(!!g.is_favorite);
     } catch {
       toast.error(t('groupEdit.loadError'));
       navigate(-1);
@@ -291,8 +289,22 @@ export const GroupEdit = () => {
 
   if (loading) {
     return (
-      <div className="ge-page ge-loading">
-        <div className="ge-spinner" />
+      // Cover band + back button stay while loading — a blank page with only
+      // a spinner left no way out for ~2 s (test video 02.12.2026).
+      <div className="ge-page">
+        <div className="ge-cover">
+          <div className="ge-cover-placeholder" />
+          <div className="ge-header">
+            <button className="ge-back-btn" onClick={() => navigate(-1)} aria-label={t('common.back', { defaultValue: 'Zurück' })}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M15 18l-6-6 6-6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div className="ge-loading-body">
+          <div className="ge-spinner" />
+        </div>
       </div>
     );
   }
@@ -408,7 +420,8 @@ export const GroupEdit = () => {
                     onClick={() => !isSelf && navigate(`/user/${mid}`)}
                   >
                     {member.avatar_url
-                      ? <img src={member.avatar_url} alt={member.name} loading="lazy" decoding="async" />
+                      ? <img src={thumbUrl(member.avatar_url)} alt={member.name} loading="lazy" decoding="async"
+                          className="img-shimmer" onLoad={markLoaded} onError={markLoaded} />
                       : <span>{(member.name || '?')[0].toUpperCase()}</span>
                     }
                   </div>
@@ -476,7 +489,8 @@ export const GroupEdit = () => {
                 >
                   <div className="ge-avatar ge-avatar-lg">
                     {friend.avatar_url
-                      ? <img src={friend.avatar_url} alt={friend.name} loading="lazy" decoding="async" />
+                      ? <img src={thumbUrl(friend.avatar_url)} alt={friend.name} loading="lazy" decoding="async"
+                          className="img-shimmer" onLoad={markLoaded} onError={markLoaded} />
                       : <span>{(friend.name || '?')[0].toUpperCase()}</span>
                     }
                   </div>

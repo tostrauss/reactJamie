@@ -6,7 +6,7 @@ import { useToast } from '../context/ToastContext';
 import DailyLimitModal from '../components/DailyLimitModal';
 import { CATEGORY_HIERARCHY } from '../utils/categories';
 import { loadGoogleMaps, onGoogleMapsReady, createPlacesAutocomplete } from '../utils/googleMaps';
-import { ALLOWED_COUNTRIES } from '../utils/regions';
+import { ALLOWED_COUNTRIES, MARKET_PLACES_OPTIONS } from '../utils/regions';
 import { ImageCropModal } from '../components/ImageCropModal';
 import { CreateStepsHeader } from '../components/CreateStepsHeader';
 import '../styles/create.css';
@@ -105,6 +105,7 @@ export const CreateGroup = () => {
         // in 6 (utils/regions.js), so the 6-country list could break the whole
         // dropdown. The country is checked when a place is PICKED instead.
         fields: ['formatted_address', 'name', 'address_components'],
+        ...MARKET_PLACES_OPTIONS,
       });
       const ac = handle.autocomplete;
       ac.addListener('place_changed', () => {

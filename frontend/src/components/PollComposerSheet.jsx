@@ -50,6 +50,15 @@ export function PollComposerSheet({ locale = 'de-DE', today = todayIso(), onSubm
     onClose?.();
   };
 
+  // Take the focus out of the chat composer underneath: on iOS a tap on the
+  // poll button does not blur the textarea, so with the keyboard up the typing
+  // went on into the hidden chat field.
+  const sheetRef = useRef(null);
+  useEffect(() => {
+    const active = document.activeElement;
+    if (active && active !== document.body && !sheetRef.current?.contains(active)) active.blur?.();
+  }, []);
+
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') requestClose(); };
     window.addEventListener('keydown', onKey);
@@ -115,6 +124,7 @@ export function PollComposerSheet({ locale = 'de-DE', today = todayIso(), onSubm
     <div className="poll-sheet-backdrop no-swipe-back" role="presentation" onClick={requestClose}>
       <div
         className="poll-sheet"
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="poll-sheet-title"

@@ -99,8 +99,8 @@ describe('CreateClub — what reaches the server', () => {
     // Step 1: a name plus at least one sub-category.
     fireEvent.change(container.querySelector('input[name="title"]'), { target: { value: 'Laufclub Prater' } });
     fireEvent.click(container.querySelector('.main-category-chip'));
-    await waitFor(() => expect(container.querySelector('.category-chip')).toBeTruthy());
-    fireEvent.click(container.querySelector('.category-chip'));
+    await waitFor(() => expect(container.querySelector('.activity-chip')).toBeTruthy());
+    fireEvent.click(container.querySelector('.activity-chip'));
     fireEvent.click(getByText('createClub.next').closest('button'));
 
     // Step 2: a location. Places never shows a dropdown in jsdom, so the page

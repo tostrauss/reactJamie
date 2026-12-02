@@ -146,7 +146,11 @@ export const DirectMessagePage = () => {
     // An admin took this message down (DELETE /api/dm/message/:id) — drop it
     // live, and null out any quote of it, or the removed text stays on screen
     // inside every reply's quote bar until the page unmounts.
-    const handleDmDeleted = ({ id }) => {
+    // Never destructure a socket payload in the parameter list — a null one
+    // throws inside the listener (release audit 04.09.2026).
+    const handleDmDeleted = (data) => {
+      const id = data?.id;
+      if (id == null) return;
       setMessagesList(prev => prev
         .filter(m => String(m.id) !== String(id))
         .map(m => (m.reply_to && String(m.reply_to.id) === String(id)
@@ -166,7 +170,10 @@ export const DirectMessagePage = () => {
 
     // Listen for incoming messages
     // Full summary per event, not a delta — see ChatPage.handleReaction.
-    const handleDmReaction = ({ messageId, reactions }) => {
+    const handleDmReaction = (data) => {
+      const messageId = data?.messageId;
+      const reactions = data?.reactions;
+      if (messageId == null) return;
       setMessagesList(prev => prev.map(m =>
         String(m.id) === String(messageId) ? { ...m, reactions: reactions ?? [] } : m));
     };
@@ -367,7 +374,7 @@ export const DirectMessagePage = () => {
         setMessagesList(prev =>
           prev.map(m => (m.id === tempId ? { ...m, _pending: false, _failed: true } : m))
         );
-        toast.error(t('chat.dm.errorSend'));
+        toast.error(serverErrorMessage(err, t, 'chat.dm.errorSend'));
       }
     }
   };
@@ -602,7 +609,7 @@ export const DirectMessagePage = () => {
       />
 
       {actionMsg && (
-        <div className="msg-sheet-backdrop" onClick={() => setActionMsg(null)} role="presentation">
+        <div className="msg-sheet-backdrop no-swipe-back" onClick={() => setActionMsg(null)} role="presentation">
           <div className="msg-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="msg-sheet-preview">
               {actionMsg.message_type === 'voice' ? t('chat.voice.label')

@@ -281,11 +281,19 @@
   font-size: 16px;
   font-weight: 600;
   color: var(--text-white);
+  /* A long one-word name („Weihnachtsmarkt“) ran under the „Bearbeiten“ pill
+     and lost its last letters without a trace (test video 02.12.2026). */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chat-time {
   font-size: 12px;
   color: var(--text-muted);
+  flex-shrink: 0;
+  margin-left: 8px;
 }
 
 .chat-bottom-row {

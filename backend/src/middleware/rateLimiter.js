@@ -261,6 +261,10 @@ export const pollCreateLimiter = rateLimit({
   keyGenerator: (req) => `pollnew:${req.userId}`,
   validate: { keyGeneratorIpFallback: false },
   store: makeStore('rl:pollnew:'),
+  // Only polls that were actually created count: a few rejected attempts
+  // (validation, moderation) used to lock someone out for the hour. Probing
+  // stays capped by the shared 60/min chat bucket.
+  skipFailedRequests: true,
   message: { error: 'Zu viele Umfragen. Bitte versuche es später erneut.' }
 });
 
