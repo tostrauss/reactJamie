@@ -18,7 +18,7 @@ Ist-Zustand (belegt): `jobs/analyticsRollup.js` schreibt täglich DAU/WAU/MAU, n
 Vorgehen:
 1. Schritte aus **vorhandenen Tabellen** ableiten statt neuer Events (Mitgliedschaften, Nachrichten, Teilnahme-/Bewertungsdaten, Profilfelder). Nur wo nötig ein serverseitiges Ereignis ergänzen.
 2. Wöchentliche Kohorten (Registrierungswoche) mit Anteil je Schritt und Median-Zeit bis zum Schritt. Berechnung im Nacht-Rollup (vor dem 03:00-Purge), nicht live; Ergebnis in eigener Tabelle per `migrate()`.
-3. Admin-Karte „Aktivierung“: Trichter für die letzten 8 Kohorten, größter Absprung markiert. Fünf Locales. Wenn B08 existiert: Filter nach Quelle.
+3. Admin-Karte „Aktivierung“: Trichter für die letzten 8 Kohorten, größter Absprung markiert. Fünf Locales. B08 existiert (`users.signup_source`): Filter nach Quelle.
 4. Tests mit gemockter DB im Stil von `tests/jobs/`, plus ein Smoke-Fall gegen echtes Postgres, falls SQL komplex ist.
 5. Im PR: die drei größten Absprünge aus Testdaten erklären und vorschlagen, wie man sie produktseitig misst (ohne zu bauen).
 

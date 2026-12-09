@@ -2935,6 +2935,18 @@
         "FRONTEND_URL_MISSING": "Manca FRONTEND_URL.",
         "BACKUP_OFF": "Il backup non è configurato."
       }
+    },
+    "signupSources": {
+      "title": "Da dove arrivano gli utenti",
+      "days": "{{count}} giorni",
+      "export": "CSV",
+      "error": "Impossibile caricare.",
+      "empty": "Nessuna registrazione in questo periodo.",
+      "source": "Fonte",
+      "medium": "Mezzo",
+      "campaign": "Campagna",
+      "signups": "Registrazioni",
+      "total": "Totale"
     }
   },
   "imageUpload": {

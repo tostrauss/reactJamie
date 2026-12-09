@@ -8,7 +8,9 @@ from qrcode.constants import ERROR_CORRECT_H
 from PIL import Image, ImageDraw, ImageFont
 
 # --- config -------------------------------------------------------------
-URL = "https://app.jamie-app.com/?utm_source=flyer&utm_medium=print&utm_campaign=liberi-beerpong"
+# B08: utm_campaign = Name der Aktion (Kleinbuchstaben), erscheint im Admin „Woher kommen Nutzer“.
+CAMPAIGN = "liberi-beerpong"
+URL = f"https://app.jamie-app.com/?utm_source=flyer&utm_medium=print&utm_campaign={CAMPAIGN}"
 NAVY = (35, 27, 67)      # #231B43  brand dark
 CORAL = (253, 118, 102)  # #FD7666  brand coral
 WHITE = (255, 255, 255)

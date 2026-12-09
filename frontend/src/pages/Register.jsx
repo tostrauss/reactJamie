@@ -3,7 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
 import { serverErrorMessage } from '../utils/apiError';
 import { AuthContext } from '../context/AuthContext';
-import { auth } from '../utils/api';
+import { auth, analytics } from '../utils/api';
+import { readAttribution } from '../utils/attribution';
 import { safeStorage, safeSession } from '../utils/safeStorage';
 import { readReferral, clearReferral } from '../utils/referral';
 import { PasswordInput } from '../components/PasswordInput';
@@ -200,6 +201,11 @@ export const Register = () => {
       safeStorage.removeItem(NEW_REG_KEY);
       setError(serverErrorMessage(err, t, 'auth.register.validation.registerFailed'));
       return;
+    }
+    // B04/B08 (Tobi, 09.12.2026): Registrierung aus geteiltem Link zählen —
+    // nur mit Analytics-Zustimmung (readAttribution ist sonst null), ohne Pfad.
+    if (peekPendingTarget() && readAttribution()) {
+      analytics.trackEvent('signup_from_shared_link', 'Register').catch(() => {});
     }
     clearReferral();
     // Nothing may be awaited between register() and this navigate: AuthRoute

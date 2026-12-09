@@ -540,6 +540,33 @@ export const getGrowth = async (req, res) => {
 };
 
 // ==========================================
+// SIGNUP SOURCES — „Woher kommen Nutzer“ (B08, Tobi 09.12.2026)
+// ==========================================
+// Registrierungen je Quelle/Kampagne für 7/30/90 Tage. NULL = Konto ohne
+// Zuordnung (Altkonto oder keine Zustimmung) → 'unbekannt'. Nur Zählungen.
+export const getSignupSources = async (req, res) => {
+  const days = [7, 30, 90].includes(parseInt(req.query.days, 10)) ? parseInt(req.query.days, 10) : 30;
+  try {
+    const result = await db.query(
+      `/* admin:signup-sources */
+       SELECT COALESCE(signup_source, 'unbekannt') AS source,
+              COALESCE(signup_medium, '') AS medium,
+              COALESCE(signup_campaign, '') AS campaign,
+              COUNT(*)::int AS signups
+       FROM users
+       WHERE created_at >= NOW() - ($1::int * INTERVAL '1 day')
+       GROUP BY 1, 2, 3
+       ORDER BY signups DESC, source ASC
+       LIMIT 200`,
+      [days]
+    );
+    res.json({ days, rows: result.rows });
+  } catch (err) {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+// ==========================================
 // USER ORIGINS — Länder-/Städte-Verteilung
 // ==========================================
 // "Im Dashboard → Statistik woher die User sind" (Tobi 2026-08-05, u. a. für

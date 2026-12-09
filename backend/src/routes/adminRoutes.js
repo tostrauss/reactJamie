@@ -17,6 +17,7 @@ import {
   getTopClubs,
   getOnlineUsers,
   getGrowth,
+  getSignupSources,
   getUserOrigins,
   getUserDetail,
   getIpDiagnostics,
@@ -66,6 +67,7 @@ router.get('/screen-time', getScreenTime);
 router.get('/top-clubs',   getTopClubs);
 router.get('/online-users', getOnlineUsers);
 router.get('/growth',      getGrowth);
+router.get('/signup-sources', getSignupSources);
 router.get('/user-origins', getUserOrigins);
 router.get('/ip-diagnostics', getIpDiagnostics);
 // Insurance audit trail: is there a recent, successful backup? (backup_runs)

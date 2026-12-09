@@ -2,6 +2,7 @@ import axios from 'axios';
 import i18n from '../i18n';
 import { isNative, isNativeIOS, isTWA, NATIVE_API_ORIGIN } from './platform';
 import { clearAllOnboardingDrafts } from './onboardingDraft';
+import { readAttribution } from './attribution';
 
 // ==========================================
 // AXIOS INSTANCE SETUP
@@ -244,6 +245,13 @@ axiosInstance.interceptors.response.use(
 // AUTH API
 // ==========================================
 
+// B08 (Tobi, 09.12.2026): Herkunft der Registrierung (erste Berührung). Leer
+// ohne Analytics-Zustimmung; der Server speichert sie nur bei neuen Konten.
+const withAttribution = () => {
+  const attribution = readAttribution();
+  return attribution ? { attribution } : {};
+};
+
 export const auth = {
   // `gender` (optional, trailing so every older caller keeps its exact body):
   // Register asks it since the 11.10.2026 rework. Sent only when chosen — an
@@ -253,6 +261,7 @@ export const auth = {
       email, password, name, date_of_birth,
       ...(referral_code ? { referral_code } : {}),
       ...(gender ? { gender } : {}),
+      ...withAttribution(),
     }),
   
   login: (email, password) => 
@@ -300,19 +309,19 @@ export const auth = {
     axiosInstance.post('/auth/verify-email-code', { email, code }),
 
   googleLogin: (credential) =>
-    axiosInstance.post('/auth/google', { credential }),
+    axiosInstance.post('/auth/google', { credential, ...withAttribution() }),
 
   // Auth-code redirect flow (no popup — works in the Android TWA/installed
   // PWA where the implicit popup flow dead-ended). redirectUri must be the
   // EXACT value the authorize request was sent with.
   googleLoginCode: (code, redirectUri) =>
-    axiosInstance.post('/auth/google/code', { code, redirectUri }),
+    axiosInstance.post('/auth/google/code', { code, redirectUri, ...withAttribution() }),
 
   // Apple Sign-In. `identity_token` is the JWS from Apple; `user` is
   // populated only on the very first authorization (first-name/last-name) —
   // Apple never sends it again, so we forward it once for account creation.
   appleLogin: (identity_token, user) =>
-    axiosInstance.post('/auth/apple', { identity_token, user }),
+    axiosInstance.post('/auth/apple', { identity_token, user, ...withAttribution() }),
 
   refresh: () =>
     axiosInstance.post('/auth/refresh', {}, { _isRefresh: true }),
@@ -1018,6 +1027,9 @@ export const admin = {
   getTopClubs: (days = 30, limit = 20) =>
     axiosInstance.get('/admin/top-clubs', { params: { days, limit } }),
   // Permanent daily growth rollup (DAU/MAU, retention cohorts, engagement).
+  // B08: Registrierungen je Quelle/Kampagne (7, 30 oder 90 Tage).
+  getSignupSources: (days = 30) =>
+    axiosInstance.get('/admin/signup-sources', { params: { days } }),
   getGrowth: (days = 90) =>
     axiosInstance.get('/admin/growth', { params: { days } }),
 

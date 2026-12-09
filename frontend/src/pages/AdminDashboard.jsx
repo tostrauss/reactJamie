@@ -5,6 +5,7 @@ import { admin } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
 import { AdminDealsSection } from '../components/AdminDealsSection';
 import { AdminGrowthSection } from '../components/AdminGrowthSection';
+import { AdminSignupSourcesSection } from '../components/AdminSignupSourcesSection';
 import { AdminTodoSection } from '../components/AdminTodoSection';
 import { AdminOpsSection } from '../components/AdminOpsSection';
 import { AdminFeedbackSection } from '../components/AdminFeedbackSection';
@@ -331,6 +332,9 @@ export const AdminDashboard = () => {
             engagement over time). Self-loading + tolerant of a missing route
             on old backends, so it renders independently of the stats payload. */}
         <AdminGrowthSection />
+
+        {/* B08 (Tobi, 09.12.2026): Registrierungen je Quelle/Kampagne */}
+        <AdminSignupSourcesSection />
 
         {/* Cooperation redemption KPIs — sales-facing performance read at a
             glance. Sits above the deals CRUD list so opening /admin shows

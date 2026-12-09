@@ -45,7 +45,7 @@ echter Stand nur in Railway, App Store Connect oder bei Tobi sichtbar.
 
 | ID | Was | Warum für 10.000 | Beleg | Aufwand |
 |---|---|---|---|---|
-| [B08](bausessions/B08-herkunft-messen.md) | Herkunft messen: UTM/Quelle/QR-Flyer/Einladungscode beim ersten Besuch festhalten, im Admin-Dashboard „Woher kommen Nutzer“ | Marketing (Flyer, TV, Instagram) ohne Zuordnung ist Raten | ✅ kein `utm` im Code; Dashboard zeigt nur Land | M |
+| ~~B08~~ | ~~Herkunft messen: UTM/Quelle/Einladung beim ersten Besuch, Admin „Woher kommen Nutzer“~~ ([PR](https://github.com/tostrauss/reactJamie/pull/43), 09.12.2026) | | | |
 | [B09](bausessions/B09-aktivierungs-funnel.md) | Aktivierungs-Funnel im Admin: Registrierung → Onboarding fertig → erstes Treffen beigetreten → erste Nachricht → wiedergekommen (D7) | 10.000 Registrierungen bringen nichts, wenn 70 % nach Tag 1 weg sind. DAU/Retention gibt es schon, den Weg dazwischen nicht | ✅ `analyticsRollup.js` hat DAU/WAU/MAU + D1/D7/D30, keine Schritte | M |
 
 ## P2 — Härten für 10.000
