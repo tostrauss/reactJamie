@@ -72,3 +72,27 @@ export const getPublicPreview = (kind) => asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'public, max-age=60');
   res.json(body);
 });
+
+// sitemap.xml: nur freigegebene, öffentliche, aktive Clubs (Tobi 09.12.2026, B07;
+// Treffen sind zeitlich begrenzt und gehören nicht hinein). 1 h im Cache, max.
+// 5000 Einträge (Sitemap-Grenze 50.000). Nur IDs, nie Namen.
+const SITEMAP_LIMIT = 5000;
+export const buildSitemap = (base, ids) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
+  + ids.map((id) => `  <url><loc>${base}/club/${id}</loc></url>\n`).join('')
+  + '</urlset>\n';
+
+export const getSitemap = (base) => asyncHandler(async (_req, res) => {
+  let xml = getCached('public-preview:sitemap');
+  if (xml === null) {
+    const { rows } = await db.query(
+      `/* public:sitemap */ SELECT id FROM groups
+        WHERE type = 'club' AND is_active = TRUE AND deleted_at IS NULL
+          AND is_private = FALSE AND approval_status = 'approved'
+        ORDER BY id LIMIT ${SITEMAP_LIMIT}`,
+    );
+    xml = buildSitemap(base, rows.map((r) => r.id));
+    setCached('public-preview:sitemap', xml, 60 * 60_000);
+  }
+  res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(xml);
+});

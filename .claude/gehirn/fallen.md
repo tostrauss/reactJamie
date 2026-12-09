@@ -95,6 +95,6 @@ in `App.jsx` zeigt Gästen `PublicPreview`, Eingeloggten die volle Seite. Daten
 kommen aus `GET /api/public/groups|clubs/:id` (eigener Limiter 120/min/IP, 2 min
 Cache); neue Felder gehören nur dann in `toPublicPreview`, wenn sie auch im
 Gruppenchat öffentlich sein dürfen. `noindex` setzt nur das Frontend (Meta per JS);
-`robots.txt` und `sitemap.xml` gibt es noch nicht (Tobi fragen). Aus dem
+`robots.txt` (statisch, `frontend/public`, Domain fest eingetragen) und `/sitemap.xml` (dynamisch, nur freigegebene öffentliche Clubs, 1 h Cache) gibt es seit Tobis Ja vom 09.12.2026. Aus dem
 Vorschau-Knopf „Mitmachen“ führt `savePendingTarget` (B04) zurück zum Treffen.
 

@@ -17,10 +17,11 @@ import cron from 'node-cron';
 import { initSentry, Sentry } from './config/sentry.js';
 import { redisClient, redisSubscriber, REDIS_REQUIRED } from './config/redis.js';
 import { createAdapter } from '@socket.io/redis-adapter';
-import { generalLimiter, authLimiter } from './middleware/rateLimiter.js';
+import { generalLimiter, authLimiter, publicPreviewLimiter } from './middleware/rateLimiter.js';
 import { sanitizeInputs } from './middleware/sanitize.js';
 import { finalErrorHandler } from './middleware/errors.js';
 import publicRoutes from './routes/publicRoutes.js';
+import { getSitemap } from './controllers/publicPreviewController.js';
 import { renderIndexFor } from './utils/linkPreview.js';
 
 // Fix for __dirname in ES Modules
@@ -477,6 +478,8 @@ app.use('/api/suggestions', suggestionRoutes);
 app.use('/api/feature-interest', featureInterestRoutes);
 app.use('/api/feedback', feedbackRoutes);
 app.use('/api/public', publicRoutes);
+// Tobi 09.12.2026 (B07): Sitemap der öffentlichen Clubs; robots.txt liegt in frontend/public.
+app.get('/sitemap.xml', publicPreviewLimiter, getSitemap((process.env.FRONTEND_URL || 'https://app.jamie-app.com').split(',')[0].trim().replace(/\/$/, '')));
 // Same-origin image proxy (R2 passthrough) — deliberately OUTSIDE /api so the
 // general API rate limiter never throttles image loads (a feed page renders
 // dozens of them). Mounted before the SPA fallback so GET /media/* never

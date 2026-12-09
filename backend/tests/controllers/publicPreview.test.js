@@ -14,12 +14,13 @@ vi.mock('../../src/middleware/rateLimiter.js', () => ({
 }));
 
 import publicRoutes from '../../src/routes/publicRoutes.js';
-import { toPublicPreview } from '../../src/controllers/publicPreviewController.js';
+import { toPublicPreview, buildSitemap, getSitemap } from '../../src/controllers/publicPreviewController.js';
 import { finalErrorHandler } from '../../src/middleware/errors.js';
 import { invalidatePrefix } from '../../src/utils/cache.js';
 
 const app = express();
 app.use('/api/public', publicRoutes);
+app.get('/sitemap.xml', getSitemap('https://app.test'));
 app.use(finalErrorHandler);
 
 let nextId = 100;
@@ -111,5 +112,22 @@ describe('GET /api/public/…', () => {
     expect(res.status).toBe(400);
     expect(res.body.code).toBe('INVALID_ID');
     expect(query).not.toHaveBeenCalled();
+  });
+});
+
+describe('sitemap.xml', () => {
+  it('listet nur Club-Adressen, nur IDs', async () => {
+    query.mockResolvedValue({ rows: [{ id: 5 }, { id: 9 }] });
+    const res = await request(app).get('/sitemap.xml');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/xml/);
+    expect(res.text).toContain('<loc>https://app.test/club/5</loc>');
+    expect(res.text).toContain('<loc>https://app.test/club/9</loc>');
+    expect(query.mock.calls[0][0]).toMatch(/is_private = FALSE/);
+    expect(query.mock.calls[0][0]).toMatch(/approval_status = 'approved'/);
+  });
+
+  it('leere Liste ergibt gültiges XML', () => {
+    expect(buildSitemap('https://x', [])).toContain('</urlset>');
   });
 });
