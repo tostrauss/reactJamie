@@ -5,6 +5,7 @@ import { serverErrorMessage } from '../utils/apiError';
 import { AuthContext } from '../context/AuthContext';
 import { auth } from '../utils/api';
 import { safeStorage, safeSession } from '../utils/safeStorage';
+import { readReferral, clearReferral } from '../utils/referral';
 import { PasswordInput } from '../components/PasswordInput';
 import { FlowHeader } from '../components/FlowHeader';
 import { StepTitle } from '../components/StepTitle';
@@ -54,7 +55,8 @@ export const Register = () => {
   const [gender, setGender]                   = useState('');
   const [password, setPassword]               = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [referralCode, setReferralCode]       = useState('');
+  // B06 (Tobi, 09.12.2026): Code aus dem Einladungslink /r/<code> vorbelegt, weiter änderbar
+  const [referralCode, setReferralCode]       = useState(() => readReferral());
   const [consentGiven, setConsentGiven]       = useState(false);
   const [error, setError]                     = useState('');
   // Set by the API layer when a guest is bounced here from an account-only
@@ -199,6 +201,7 @@ export const Register = () => {
       setError(serverErrorMessage(err, t, 'auth.register.validation.registerFailed'));
       return;
     }
+    clearReferral();
     // Nothing may be awaited between register() and this navigate: AuthRoute
     // redirects on the same setUser, and both must land on /onboarding
     // (utils/authRedirect.js). replace: the registration wizard must not stay
