@@ -2553,7 +2553,8 @@
       "feedbackFmt": "App feedback ({{count}})",
       "reportsFmt": "Reports ({{count}} open)",
       "pro": "JAMIE Pro",
-      "todo": "To-do until 10,000"
+      "todo": "To-do until 10,000",
+      "ops": "Operations"
     },
     "feedback": {
       "empty": "No feedback yet.",
@@ -2895,6 +2896,44 @@
         "gehirn": "Brain",
         "research-wachstum": "Research growth",
         "research-technik": "Research tech"
+      }
+    },
+    "ops": {
+      "allGood": "All good",
+      "warnFmt": "{{count}} warnings",
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "unknown",
+      "poolFmt": "{{total}} open · {{idle}} idle · {{waiting}} waiting · max {{max}} of {{db}} DB connections",
+      "paymentsOn": "on",
+      "paymentsOff": "off",
+      "loadError": "Operations status unavailable",
+      "rows": {
+        "redis": "Redis connected",
+        "pool": "Database pool",
+        "apns": "iOS push (APNs)",
+        "vapid": "Web push (VAPID)",
+        "imageMod": "Image moderation",
+        "textMod": "Text moderation",
+        "sentry": "Sentry",
+        "resend": "Email (Resend)",
+        "backup": "Backup set up",
+        "payments": "Payments"
+      },
+      "checks": {
+        "REDIS_MISSING": "No Redis: only one replica allowed.",
+        "REDIS_DOWN": "Redis is configured but not connected.",
+        "REDIS_NOT_REQUIRED": "REQUIRE_REDIS is not set: boot would not be blocked without Redis.",
+        "POOL_EXCEEDS_DB": "Pool too large for the database: DB_POOL_MAX × replicas must stay below max_connections − 10.",
+        "POOL_WAITING": "Requests are waiting for a DB connection.",
+        "APNS_OFF": "iOS push is off.",
+        "VAPID_OFF": "Web push is off.",
+        "IMAGE_MODERATION_OFF": "Image moderation is off.",
+        "TEXT_MODERATION_OFF": "Text moderation is off.",
+        "SENTRY_OFF": "Sentry is off: errors stay invisible.",
+        "RESEND_OFF": "No email key: no confirmation or reset emails.",
+        "FRONTEND_URL_MISSING": "FRONTEND_URL is missing.",
+        "BACKUP_OFF": "Backup is not set up."
       }
     }
   },
