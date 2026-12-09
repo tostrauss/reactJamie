@@ -39,7 +39,7 @@ echter Stand nur in Railway, App Store Connect oder bei Tobi sichtbar.
 | ~~B05~~ | ~~Link-Vorschau pro Treffen/Club/Deal~~ ([PR 39](https://github.com/tostrauss/reactJamie/pull/39), 09.12.2026) | | | |
 | ~~B06~~ | ~~Freunde einladen: Einladungslink `/r/<code>` und Code samt Zähler in den Einstellungen~~ ([PR 40](https://github.com/tostrauss/reactJamie/pull/40), 09.12.2026) | | | |
 | [B18](bausessions/B18-einladen-hinweis-abzeichen.md) | Einladen-Hinweis nach dem ersten besuchten Treffen (einmalig, abbestellbar) und Abzeichen ohne Boosts für Einladungen: Tobi hat beides am 09.12.2026 bestätigt | Macht aus B06 eine Schleife statt eines versteckten Menüpunkts | ✅ B06 liefert Link und Zähler; `PostEventPrompts.jsx` kennt den Hinweis nicht | M, nach B06 |
-| ~~B07~~ | ~~Öffentliche Vorschauseite für Treffen/Clubs ohne Login~~ (PR folgt, 09.12.2026) | | | |
+| ~~B07~~ | ~~Öffentliche Vorschauseite für Treffen/Clubs ohne Login~~ ([PR 41](https://github.com/tostrauss/reactJamie/pull/41), 09.12.2026) | | | |
 
 ## P1 — Messen
 
