@@ -1,0 +1,59 @@
+# Fallen — was dich in JAMIE hereinlegt
+
+## Doku, die dem Code widerspricht (Stand 09.12.2026)
+
+Der Code gewinnt immer. Gefundene Abweichungen beim Anfassen gleich mit korrigieren.
+
+| Wo | Was veraltet ist | Was stimmt |
+|---|---|---|
+| `README.md` „Frontend“ | Locales `de`, `en` | Fünf Locales: `de`, `en`, `es`, `fr`, `it` |
+| `README.md` „Maps and group rules“ | Orte nur `country: ['at']` | Sechs Startmärkte (`regions.js`) |
+| `RELEASE-CHECKLIST.md` „Outstanding blockers“, `store/APP-STORE-PLAN-TINA.md` | Stand vor dem iOS-Launch (Team-ID, „Zahlungen aus“) | App ist in beiden Stores; Pro läuft über Apple/RevenueCat. Vor dem Abhaken echten Stand prüfen |
+| `README.md` „Scheduled jobs“ | Vier Cron-Jobs | Elf Jobs, siehe `architektur.md` bzw. `server.js` ab Zeile ~675 |
+| `README.md` iOS | „Apple Team ID ist Platzhalter“ | AASA enthält die echte Team-ID und Bundle-ID `com.jamie-app.app` |
+| `README.md` „Native shell“ | Paket-ID `jamie.app` für beide | iOS `com.jamie-app.app`, Android (TWA) `jamie.app` |
+| `README.md` Android | `versionName 1` / `versionCode 4` | `twa/twa-manifest.json` ist maßgeblich |
+| `README.md` Zahlungen | Stripe für Web und Android | Stripe-Neukäufe aus; iOS über RevenueCat, Android über Play Billing (`features.js`) |
+| `store/STRIPE-MEETING-CHECKLIST.md` §5 | Boost-Preise/-Credits | Backend + `iap.js` + `STOREKIT-SETUP.md`; Einzelkäufe ohnehin aus |
+| `backend/src/config/*_migration.sql`, `schema.sql` | Sehen aus wie das Schema | Nur Schnappschüsse — Wahrheit ist `migrations.js` |
+| „MEMORY.md“-Verweise in alten Docs | Manuelle Migrationsliste | Startup-Migrationen |
+| `.env.example` | `SESSION_SECRET`, `ADMIN_SECRET`, `SMTP_*` | Ungenutzt; dafür fehlen `APNS_*` und `SOCKET_CSP_ORIGIN` |
+
+## Technische Stolpersteine
+
+- **Boot-Reihenfolge**: Der Server nimmt Traffic an, **bevor** die Migrationen fertig
+  sind. Neuer Code muss mit einer noch fehlenden Spalte leben (fail-open lesen,
+  `COALESCE`), sonst 500er im Boot-Fenster.
+- **Lange Locks**: `ALTER TABLE` auf `groups`/`messages`/`users` ohne `lock_timeout`
+  blockiert jeden Feed. Immer kurz sperren, Backfills in Häppchen.
+- **Statement-Timeout 30 s**: große `DELETE`/`UPDATE` in Chunks (siehe `analyticsPurge.js`).
+- **Zwei Railway-Instanzen**: Cron läuft doppelt — atomar beanspruchen oder Advisory-Lock.
+- **iOS-Bundle ist eingefroren**: Alles im Web-Build gilt bis zum nächsten
+  App-Store-Release. Schalter, die schnell umlegbar sein müssen, gehören in Railway-Env
+  und kommen per API. Ältere Bundles beim Verkaufen per `iosClientMaySell` ausschließen.
+- **Rückwärtskompatible API**: Alte iOS-Bundles rufen weiter alte Formen auf
+  (z. B. Club-Anlage ohne `club_type` = Bundle 1.4.1). Felder nie stillschweigend
+  verpflichtend machen.
+- **`npx cap sync ios`** nach jedem neuen Capacitor-Plugin, sonst fehlt es nativ.
+- **Xcode 27** baut eine App, die auf iOS 27 nicht startet — bei Xcode 26 bleiben,
+  bis der UIScene-Umbau gemacht ist.
+- **Overlays unter der Footer-Kapsel**: `-webkit-overflow-scrolling` und Overlays
+  innerhalb von `#root` landen unter der Kapsel → Portal nach `<body>`.
+- **Datumslogik**: Tageslimits, Budgets und Kalendertage rechnen serverseitig in **Wiener Zeit** (`Europe/Vienna`),
+  nicht UTC und nicht Gerätezeit.
+- **Geocoding-Fehler** nicht lange cachen (vorübergehend ≠ „gibt’s nicht“).
+- **Retries**: Der API-Client wiederholt nur, was sicher ist — keine pauschalen
+  Wiederholungen einbauen (früher ein 4×-Lastmultiplikator).
+- **Text-Moderation ist fail-open**: Fällt OpenAI aus, geht die Nachricht durch;
+  die deterministische Blocklist läuft immer.
+- **Öffentliches Repo**: Actions-Logs sieht jeder. Keine Secrets in `echo`, keine
+  Build-Artefakte hochladen.
+
+## Wenn Tests komisch sind
+
+- Frontend-Seitentests rendern ganze Seiten in jsdom; der Timeout ist auf 15 s
+  erhöht. Ein Timeout unter Last ist meist kein echter Fehler — einzeln erneut laufen lassen.
+- Backend-Mocks antworten über SQL-Tags. Ändert sich das Tag oder der SQL-Text,
+  bekommt der Test still `rows: []` — erst den Mock prüfen, dann den Code.
+- Der Smoke-Test braucht Docker (`npm run test:smoke:local`) oder ein
+  `SMOKE_DATABASE_URL`.
