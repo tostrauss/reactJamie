@@ -3,753 +3,341 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>JAMIE – Finde Leute für Aktivitäten in deiner Nähe</title>
-  <meta name="description" content="JAMIE ist deine Social-App für Aktivitäten: Gruppen erstellen oder beitreten, in Echtzeit chatten, Clubs entdecken und lokale Events auf der Karte finden." />
-  <meta name="theme-color" content="#131022" />
+  <title>JAMIE – Leute treffen, was unternehmen</title>
+  <meta name="description" content="JAMIE bringt Menschen für Sport, Kultur und Abende in deiner Stadt zusammen. Gruppe finden, beitreten, hingehen." />
+  <meta name="theme-color" content="#16131F" />
   <link rel="icon" href="https://app.jamie-app.com/apple-touch-icon-180x180.png" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://jamie-app.com/" />
-  <meta property="og:title" content="JAMIE – Social Activity App" />
-  <meta property="og:description" content="Finde Leute für Aktivitäten, tritt Gruppen bei und entdecke Clubs in deiner Nähe." />
+  <meta property="og:title" content="JAMIE – Leute treffen, was unternehmen" />
+  <meta property="og:description" content="JAMIE bringt Menschen für Sport, Kultur und Abende in deiner Stadt zusammen." />
   <meta property="og:image" content="https://app.jamie-app.com/og-image.png" />
   <meta property="og:locale" content="de_AT" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,900;1,900&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,700;0,900;1,900&display=swap" />
+  <link rel="preload" as="image" href="img/jamie-hero.jpg" />
   <style>
-    /* Marketing-Farbwelt (Seite) + ECHTE App-Tokens (Phone-Screens, 1:1 aus
-       frontend/src/styles/global.css): --app-bg #231B43, --app-card #291C4B,
-       --app-input #313154, --app-border #392B58, --app-muted #9BA2B0. */
+    /* Tobi 09.12.2026: „Website schaut zu sehr nach KI aus“ → minimalistisch.
+       Bewusst weg: Verläufe, Glow, Emoji, Phone-Mockups, Live-Ticker,
+       Icon-Chips, 3D-Tilt. Übrig: ein Foto, Schrift, eine Akzentfarbe. */
     :root {
-      --coral: #FD7666; --coral-dark: #e5574a;
-      --bg: #131022; --bg-soft: #181430;
-      --app-bg: #231B43; --app-card: #291C4B; --app-input: #313154;
-      --app-border: #392B58; --app-muted: #9BA2B0;
-      --card: rgba(255,255,255,0.04); --border: rgba(255,255,255,0.08);
-      --text: #fff; --muted: rgba(255,255,255,0.6); --faint: rgba(255,255,255,0.35);
-      --green: #4ade80;
-      --ease: cubic-bezier(.22,.61,.36,1);
+      --ink: #16131F;
+      --paper: #F5F3EE;
+      --line: rgba(22,19,31,0.14);
+      --muted: rgba(22,19,31,0.62);
+      --coral: #FD7666;
+      --coral-dark: #e5574a;
+      --placeholder: #231B43; /* App-Hintergrund, solange kein Foto da ist */
+      --p: 0;                 /* Fortschritt Shrinking Hero, 0 … 1, setzt das Script */
+      --inset-x: 6vw;
+      --inset-y: 9svh;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body { font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
-    .wordmark { font-style: italic; font-weight: 900; letter-spacing: -0.02em; color: var(--coral); }
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
-    .accent { color: var(--coral); }
+    body { font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--paper); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wordmark { font-style: italic; font-weight: 900; letter-spacing: -0.02em; color: var(--coral); text-decoration: none; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
 
-    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
-    .reveal.in { opacity: 1; transform: none; }
-
-    /* ── Nav ─────────────────────────────────────────── */
-    nav { position: sticky; top: 0; z-index: 50; background: rgba(19,16,34,0.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; max-width: 1140px; margin: 0 auto; }
-    .nav-logo { font-size: 25px; text-decoration: none; }
-    .nav-links { display: flex; align-items: center; gap: 28px; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 600; transition: color .15s; }
-    .nav-links a:hover { color: #fff; }
-    .nav-links a.nav-cta { background: var(--coral); color: #fff; padding: 10px 22px; border-radius: 12px; transition: background .15s; }
-    .nav-links a.nav-cta:hover { background: var(--coral-dark); }
-    @media (max-width: 680px) { .nav-links a:not(.nav-cta) { display: none; } }
-
-    /* ── Phone-Rahmen ────────────────────────────────── */
-    .phone-wrap { display: flex; justify-content: center; perspective: 1200px; }
-    .phone {
-      width: min(312px, 80vw); aspect-ratio: 9 / 18.8;
-      border-radius: 46px; border: 11px solid #08070f; background: var(--app-bg);
-      box-shadow: 0 34px 90px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.07);
-      overflow: hidden; flex-shrink: 0; position: relative;
-      display: flex; flex-direction: column;
-      transition: transform .3s var(--ease);
-      animation: float 9s ease-in-out infinite;
+    /* ── Shrinking Hero ───────────────────────────────
+       .hero ist höher als der Bildschirm; .hero-stage klebt oben. Beim
+       Scrollen läuft --p von 0 nach 1 und das Foto zieht sich per clip-path
+       auf einen gerahmten Ausschnitt zusammen. Ohne JS oder mit
+       „Bewegung reduzieren“ bleibt es ein normales Vollbild. */
+    .hero { position: relative; height: 175svh; background: var(--paper); }
+    .hero-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    .hero-media {
+      position: absolute; inset: 0; background: var(--placeholder); color: #fff;
+      clip-path: inset(calc(var(--p) * var(--inset-y)) calc(var(--p) * var(--inset-x)) round calc(var(--p) * 22px));
+      will-change: clip-path;
     }
-    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-
-    /* Statusleiste + App-Chrome — wie die echte App */
-    .s-status { display: flex; justify-content: space-between; padding: 12px 20px 2px; font-size: 11px; font-weight: 700; color: #fff; }
-    .s-status .r { color: var(--app-muted); letter-spacing: 1px; }
-    .screen { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-    .s-appbar { text-align: center; font-size: 21px; padding: 6px 0 4px; }
-    .s-tabs { display: flex; justify-content: center; gap: 26px; font-size: 13px; font-weight: 700; color: var(--app-muted); padding-bottom: 10px; }
-    .s-tabs b { position: relative; font-weight: 700; }
-    .s-tabs b.on { color: #fff; }
-    .s-tabs b.on::after { content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); width: 24px; height: 3px; background: var(--coral); border-radius: 99px; }
-    .s-search { display: flex; align-items: center; justify-content: space-between; background: var(--app-input); border-radius: 12px; padding: 9px 13px; font-size: 12px; color: var(--app-muted); margin: 2px 14px 12px; }
-    .s-search svg { opacity: .8; }
-    .s-body { flex: 1; min-height: 0; overflow: hidden; padding: 0 14px; }
-
-    /* Echte Bottom-Nav: Icons aus App.jsx, Plus = Quadrat #313154 r18 */
-    .s-nav { flex-shrink: 0; display: flex; align-items: flex-end; justify-content: space-around; background: var(--app-bg); border-top: 1px solid rgba(255,255,255,0.08); padding: 7px 10px 10px; }
-    .s-nav .ni { display: flex; align-items: center; justify-content: center; width: 34px; height: 30px; }
-    .s-nav .ni svg { width: 22px; height: 22px; }
-    .s-add { width: 44px; height: 44px; margin-top: -16px; background: var(--app-input); border: 1px solid var(--app-border); border-radius: 15px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 25px; font-weight: 400; line-height: 1; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
-
-    /* Gruppen-Karten: echtes Layout (Titel-Header + 2×2-Foto-Grid + Datums-Pill) */
-    .s-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; height: 100%; }
-    .g-card { background: var(--app-card); border: 1px solid var(--app-border); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
-    .g-head { padding: 9px 10px 6px; }
-    .g-head h4 { color: var(--coral); font-size: 13.5px; font-weight: 700; line-height: 1.15; }
-    .g-head span { font-size: 9.5px; color: var(--app-muted); font-weight: 600; }
-    .g-photos { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; margin: 0 8px 8px; border-radius: 10px; overflow: hidden; min-height: 0; }
-    .ph { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: rgba(255,255,255,0.92); min-height: 34px; }
-    .ph-1 { background: linear-gradient(135deg, #FD7666, #b34437); }
-    .ph-2 { background: linear-gradient(135deg, #8b7cf6, #4c3fa8); }
-    .ph-3 { background: linear-gradient(135deg, #2fb789, #10655f); }
-    .ph-4 { background: linear-gradient(135deg, #f0a63a, #b06612); }
-    .ph-5 { background: linear-gradient(135deg, #ef6a9e, #a12a5e); }
-    .ph-6 { background: linear-gradient(135deg, #46a0dd, #1f5a94); }
-    .ph-plus { background: var(--app-input); color: var(--app-muted); font-size: 17px; font-weight: 400; }
-    .g-date { position: absolute; top: 6px; left: 6px; background: var(--coral); color: #fff; font-size: 8.5px; font-weight: 600; padding: 3px 8px; border-radius: 99px; z-index: 2; }
-    .g-card.boosted { border-color: rgba(253,118,102,0.6); }
-    .g-card.boosted .g-head h4::after { content: ' ⚡'; font-size: 10px; }
-    /* Live-Join: Avatar ploppt ins Grid, Zähler springt hoch */
-    .ph-join { position: relative; }
-    .ph-join .joiner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #46a0dd, #1f5a94); font-size: 13px; font-weight: 800; opacity: 0; transform: scale(.4); transition: opacity .35s var(--ease), transform .45s cubic-bezier(.34,1.56,.64,1); }
-    .ph-join.joined .joiner { opacity: 1; transform: scale(1); }
-
-    /* Karte */
-    .s-pills { display: flex; gap: 6px; margin: 0 14px 10px; }
-    .s-pills span { font-size: 10px; font-weight: 700; padding: 5px 12px; border-radius: 99px; background: var(--app-input); color: var(--app-muted); border: 1px solid var(--app-border); }
-    .s-pills span.on { background: var(--coral); color: #fff; border-color: var(--coral); }
-    .s-map { position: relative; height: 100%; border-radius: 14px; overflow: hidden;
-      background:
-        repeating-linear-gradient(65deg, transparent 0 34px, rgba(255,255,255,0.035) 34px 35px),
-        repeating-linear-gradient(-25deg, transparent 0 46px, rgba(255,255,255,0.03) 46px 47px),
-        radial-gradient(140px 100px at 68% 30%, rgba(139,124,246,0.13), transparent 70%),
-        radial-gradient(160px 120px at 25% 65%, rgba(253,118,102,0.11), transparent 70%),
-        var(--app-card);
+    .hero-media img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%;
+      transform: scale(calc(1.12 - var(--p) * 0.12)); will-change: transform;
     }
-    .pin { position: absolute; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--app-bg); border: 2px solid var(--coral); box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
-    .pin span { font-size: 13px; }
-    .pin::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(253,118,102,0.45); animation: ping 2.6s ease-out infinite; }
-    .pin.p2 { border-color: #8b7cf6; } .pin.p2::after { border-color: rgba(139,124,246,0.45); animation-delay: .6s; }
-    .pin.p3 { border-color: #2fb789; } .pin.p3::after { border-color: rgba(47,183,137,0.45); animation-delay: 1.2s; }
-    .pin.p4 { border-color: #f0a63a; } .pin.p4::after { border-color: rgba(240,166,58,0.4); animation-delay: 1.8s; }
-    @keyframes ping { 0% { transform: scale(.55); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
-    .map-card { position: absolute; left: 10px; right: 10px; bottom: 10px; background: var(--app-card); border: 1px solid var(--app-border); border-radius: 14px; padding: 10px 12px; transition: opacity .4s var(--ease), transform .4s var(--ease); }
-    .map-card.swap { opacity: 0; transform: translateY(10px); }
-    .map-card h5 { color: var(--coral); font-size: 12.5px; font-weight: 700; }
-    .map-card span { font-size: 10px; color: var(--app-muted); font-weight: 600; }
+    .hero-media::after { content: ''; position: absolute; inset: 0; background: rgba(10,8,16,0.38); }
+    .hero-top {
+      position: absolute; z-index: 2; left: 0; right: 0; top: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px calc(28px + var(--p) * var(--inset-x)) 0;
+      transform: translateY(calc(var(--p) * var(--inset-y)));
+      color: #fff;
+    }
+    .hero-top .wordmark { font-size: 26px; color: #fff; }
+    .hero-top a.app-link { font-size: 15px; font-weight: 700; text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: 1px; }
+    .hero-copy {
+      position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; color: #fff;
+      padding: 0 calc(28px + var(--p) * var(--inset-x)) calc(48px + var(--p) * var(--inset-y));
+    }
+    .hero-copy h1 { font-size: clamp(44px, 8.4vw, 112px); font-weight: 900; line-height: 0.98; letter-spacing: -0.03em; max-width: 11ch; }
+    .hero-copy p { margin-top: 18px; font-size: clamp(17px, 1.6vw, 20px); max-width: 34ch; color: rgba(255,255,255,0.88); }
+    .hero-actions { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
+    .hero-actions .text-link { color: #fff; font-weight: 700; font-size: 15.5px; text-decoration: none; border-bottom: 2px solid rgba(255,255,255,0.6); padding-bottom: 1px; }
 
-    /* Chat: echte Bubble-Optik (sent = coral, received = bg-card) */
-    .s-chat-head { display: flex; align-items: center; gap: 10px; padding: 6px 14px 11px; border-bottom: 1px solid var(--app-border); }
-    .s-chat-head .back { color: var(--app-muted); font-size: 17px; }
-    .s-chat-head .cav { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #8b7cf6, #4c3fa8); display: flex; align-items: center; justify-content: center; font-size: 14px; }
-    .s-chat-head h5 { font-size: 13px; font-weight: 800; line-height: 1.15; }
-    .s-chat-head h5 span { display: block; font-size: 9px; color: var(--app-muted); font-weight: 600; }
-    .s-chat-body { flex: 1; display: flex; flex-direction: column; gap: 7px; overflow: hidden; justify-content: flex-end; min-height: 0; padding: 10px 14px; }
-    .bub { max-width: 80%; border-radius: 16px; padding: 8px 12px; font-size: 11.5px; line-height: 1.4; opacity: 0; transform: translateY(8px) scale(.97); animation: msgIn .4s var(--ease) forwards; }
-    @keyframes msgIn { to { opacity: 1; transform: none; } }
-    .bub small { display: block; font-size: 8.5px; font-weight: 800; color: var(--coral); margin-bottom: 1px; }
-    .bub.in { background: var(--app-card); border: 1px solid var(--app-border); align-self: flex-start; border-bottom-left-radius: 6px; }
-    .bub.out { background: var(--coral); color: #fff; align-self: flex-end; border-bottom-right-radius: 6px; }
-    .bub.sys { align-self: center; background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3); color: var(--green); font-size: 10px; font-weight: 700; padding: 6px 12px; border-radius: 99px; }
-    .typing { display: inline-flex; gap: 4px; align-items: center; padding: 2px 0; }
-    .typing u { width: 5px; height: 5px; border-radius: 50%; background: var(--app-muted); animation: tdot 1.1s infinite; }
-    .typing u:nth-child(2) { animation-delay: .15s; } .typing u:nth-child(3) { animation-delay: .3s; }
-    @keyframes tdot { 0%,60%,100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
-    .s-chat-inputrow { display: flex; gap: 8px; align-items: center; padding: 0 14px 4px; }
-    .s-chat-input { flex: 1; background: var(--app-input); border-radius: 99px; padding: 9px 14px; font-size: 11px; color: var(--app-muted); }
-    .s-send { width: 32px; height: 32px; border-radius: 50%; background: var(--coral); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .s-send svg { width: 14px; height: 14px; }
+    .btn { display: inline-block; background: var(--coral); color: #fff; border: 0; border-radius: 10px; padding: 14px 24px; font-family: inherit; font-weight: 700; font-size: 15.5px; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background .15s; }
+    .btn:hover { background: var(--coral-dark); }
+    .btn:disabled { opacity: .55; cursor: wait; }
 
-    /* Club-Screen */
-    .club-cover { height: 76px; border-radius: 14px; margin: 2px 14px 30px; position: relative; background: radial-gradient(90px 60px at 75% 20%, rgba(253,118,102,0.45), transparent 70%), linear-gradient(135deg, #34285f, var(--app-bg)); }
-    .club-badge { position: absolute; left: 13px; bottom: -22px; width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, var(--coral), var(--coral-dark)); display: flex; align-items: center; justify-content: center; font-size: 21px; border: 3px solid var(--app-bg); }
-    .club-info { padding: 0 16px; }
-    .club-name { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
-    .club-name em { font-style: normal; color: var(--green); font-size: 13px; }
-    .club-sub { font-size: 10px; color: var(--app-muted); font-weight: 600; margin-bottom: 12px; }
-    .ev-row { display: flex; align-items: center; gap: 10px; background: var(--app-card); border: 1px solid var(--app-border); border-radius: 14px; padding: 9px 11px; margin: 0 14px 8px; }
-    .ev-day { font-size: 8.5px; font-weight: 800; color: var(--coral); background: rgba(253,118,102,0.12); border: 1px solid rgba(253,118,102,0.25); border-radius: 9px; padding: 5px 8px; text-align: center; line-height: 1.25; }
-    .ev-row h6 { font-size: 11.5px; font-weight: 700; flex: 1; }
-    .ev-row h6 span { display: block; font-size: 9px; color: var(--app-muted); font-weight: 500; }
-    .ev-cal { color: var(--app-muted); }
-    .ev-live { display: inline-flex; align-items: center; gap: 5px; font-size: 8.5px; font-weight: 800; color: var(--green); }
-    .ev-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: livePulse 1.6s infinite; }
-    @keyframes livePulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
-    .club-join { margin: auto 14px 12px; background: var(--coral); color: #fff; text-align: center; font-size: 12.5px; font-weight: 800; border-radius: 13px; padding: 11px; }
+    /* ── Inhalt ───────────────────────────────────── */
+    section { padding: 96px 0; border-top: 1px solid var(--line); }
+    section:first-of-type { border-top: 0; }
+    .label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 36px; }
+    .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+    .steps h3 { font-size: 24px; font-weight: 900; letter-spacing: -0.015em; margin-bottom: 10px; }
+    .steps p { color: var(--muted); font-size: 16.5px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+    .two h2 { font-size: 24px; font-weight: 900; letter-spacing: -0.015em; margin-bottom: 10px; }
+    .two p { color: var(--muted); font-size: 16.5px; max-width: 46ch; }
+    @media (max-width: 820px) {
+      section { padding: 64px 0; }
+      .steps, .two { grid-template-columns: 1fr; gap: 36px; }
+    }
 
-    /* ── Live-Ticker ─────────────────────────────────── */
-    .ticker-band { padding: 26px 0 28px; overflow: hidden; position: relative; background: rgba(255,255,255,0.02); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    .ticker-head { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 11.5px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--faint); margin-bottom: 16px; }
-    .ticker-head .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: livePulse 1.6s infinite; }
-    .ticker-rail { display: flex; width: max-content; gap: 12px; animation: tick 45s linear infinite; }
-    .ticker-rail:hover { animation-play-state: paused; }
-    @keyframes tick { to { transform: translateX(-50%); } }
-    .chip { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 10px 18px; font-size: 13.5px; color: var(--muted); }
-    .chip b { color: #fff; font-weight: 700; }
-    .chip .when { color: var(--coral); font-weight: 700; font-size: 12.5px; }
-    .ticker-band::before, .ticker-band::after { content: ''; position: absolute; top: 0; bottom: 0; width: 90px; z-index: 2; pointer-events: none; }
-    .ticker-band::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
-    .ticker-band::after { right: 0; background: linear-gradient(-90deg, var(--bg), transparent); }
+    .waitlist h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; max-width: 18ch; }
+    .waitlist > .wrap > p { color: var(--muted); font-size: 17px; margin: 14px 0 28px; max-width: 46ch; }
+    form.row { display: flex; gap: 10px; max-width: 480px; }
+    @media (max-width: 520px) { form.row { flex-direction: column; } }
+    input, textarea { width: 100%; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 15px; font: inherit; font-size: 16px; color: var(--ink); outline: none; transition: border-color .15s; resize: vertical; }
+    input:focus, textarea:focus { border-color: var(--ink); }
+    input::placeholder, textarea::placeholder { color: rgba(22,19,31,0.4); }
+    .form-msg { margin-top: 12px; font-size: 14.5px; font-weight: 500; min-height: 22px; }
+    .form-msg.ok { color: #1f7a4d; }
+    .form-msg.err { color: #b3261e; }
 
-    /* ── Hero + Sektionen + Formulare + Footer ───────── */
-    .hero { padding: 84px 0 96px; background: linear-gradient(180deg, var(--bg-soft), var(--bg) 55%); }
-    .hero-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 56px; align-items: center; }
-    .hero h1 { font-size: clamp(38px, 5.4vw, 60px); font-weight: 900; line-height: 1.08; letter-spacing: -0.015em; margin-bottom: 22px; }
-    .hero .sub { font-size: 17.5px; color: var(--muted); max-width: 480px; margin-bottom: 34px; }
-    .store-note { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--faint); border: 1px solid var(--border); border-radius: 24px; padding: 7px 16px; margin-bottom: 26px; }
-    .store-note .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
-    @media (max-width: 880px) { .hero { padding: 56px 0 72px; } .hero-grid { grid-template-columns: 1fr; gap: 48px; } .hero .phone-wrap { order: 2; } }
-    .waitlist-form { display: flex; gap: 10px; max-width: 460px; }
-    .waitlist-form input[type="email"] { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 15px 17px; color: #fff; font-size: 16px; font-family: inherit; outline: none; transition: border-color .15s; }
-    .waitlist-form input[type="email"]:focus { border-color: rgba(253,118,102,0.55); }
-    .waitlist-form input::placeholder { color: var(--faint); }
-    .btn-coral { background: var(--coral); color: #fff; border: none; border-radius: 13px; padding: 15px 24px; font-size: 15.5px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; transition: background .15s, opacity .15s; }
-    .btn-coral:hover { background: var(--coral-dark); }
-    .btn-coral:disabled { opacity: .55; cursor: wait; }
-    .btn-block { width: 100%; }
-    .btn-link { text-decoration: none; display: inline-block; }
-    .form-msg { margin-top: 12px; font-size: 14px; font-weight: 600; min-height: 21px; }
-    .form-msg.ok { color: var(--green); }
-    .form-msg.err { color: #ff8a8a; }
-    .waitlist-hint { margin-top: 6px; font-size: 12.5px; color: var(--faint); }
-    @media (max-width: 520px) { .waitlist-form { flex-direction: column; } }
+    .contact { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; }
+    .contact h2 { font-size: 24px; font-weight: 900; letter-spacing: -0.015em; margin-bottom: 10px; }
+    .contact p { color: var(--muted); font-size: 16.5px; max-width: 36ch; }
+    .contact address { font-style: normal; margin-top: 24px; font-size: 14.5px; color: var(--muted); line-height: 1.7; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .fields .full { grid-column: 1 / -1; }
+    .fields label { display: block; font-size: 13.5px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    @media (max-width: 820px) { .contact { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } }
 
-    .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 88px 0; }
-    .feature h2 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 900; line-height: 1.12; letter-spacing: -0.015em; margin-bottom: 18px; }
-    .feature p { font-size: 16.5px; color: var(--muted); max-width: 440px; }
-    .feature .mini { margin-top: 18px; font-size: 14px; color: var(--faint); }
-    @media (max-width: 880px) { .feature { grid-template-columns: 1fr; gap: 44px; padding: 60px 0; } .feature .phone-wrap { order: 2; } .feature .text-col { order: 1; } }
-    .divider { height: 1px; background: var(--border); max-width: 1140px; margin: 0 auto; }
-
-    .trust-band { text-align: center; padding: 76px 0; }
-    .trust-band h2 { font-size: clamp(26px, 3.8vw, 38px); font-weight: 900; letter-spacing: -0.015em; margin-bottom: 12px; }
-    .trust-band > .container > p { color: var(--muted); max-width: 520px; margin: 0 auto 30px; }
-    .trust-chips { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-    .trust-chips span { display: inline-flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 10px 18px; font-size: 14px; font-weight: 600; color: var(--muted); }
-
-    .cta-band { text-align: center; padding: 96px 0; background: linear-gradient(180deg, var(--bg), var(--bg-soft)); border-top: 1px solid var(--border); }
-    .cta-band h2 { font-size: clamp(30px, 4.4vw, 44px); font-weight: 900; letter-spacing: -0.015em; margin-bottom: 14px; }
-    .cta-band p { color: var(--muted); max-width: 480px; margin: 0 auto 30px; }
-    .cta-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-    .btn-ghost { display: inline-block; text-decoration: none; color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 13px; padding: 15px 26px; font-size: 15.5px; font-weight: 700; transition: border-color .15s, background .15s; }
-    .btn-ghost:hover { border-color: rgba(255,255,255,0.45); background: rgba(255,255,255,0.04); }
-
-    footer { padding: 76px 0 40px; background: #0e0b1c; border-top: 1px solid var(--border); }
-    .footer-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 60px; margin-bottom: 56px; }
-    @media (max-width: 820px) { .footer-grid { grid-template-columns: 1fr; } }
-    .footer-brand .nav-logo { font-size: 28px; }
-    .footer-brand p { color: var(--muted); font-size: 14.5px; margin-top: 14px; max-width: 340px; }
-    .footer-company { margin-top: 26px; font-size: 13px; color: var(--faint); line-height: 1.7; }
-    .footer-company a { color: var(--coral); text-decoration: none; }
-    .contact-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 30px; }
-    .contact-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-    .contact-card .contact-sub { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
-    .contact-row { display: flex; gap: 12px; }
-    @media (max-width: 520px) { .contact-row { flex-direction: column; gap: 0; } }
-    .field { flex: 1; margin-bottom: 14px; }
-    .field label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-    .field input, .field textarea { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; color: #fff; font-size: 15px; font-family: inherit; outline: none; transition: border-color .15s; resize: vertical; }
-    .field input:focus, .field textarea:focus { border-color: rgba(253,118,102,0.55); }
-    .field input::placeholder, .field textarea::placeholder { color: var(--faint); }
-    .hp-field { position: absolute; left: -9999px; opacity: 0; height: 0; overflow: hidden; }
-    .footer-legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-top: 28px; border-top: 1px solid var(--border); font-size: 13px; color: var(--faint); }
-    .footer-legal .links { display: flex; flex-wrap: wrap; gap: 20px; }
-    .footer-legal a { color: var(--faint); text-decoration: none; transition: color .15s; }
-    .footer-legal a:hover { color: #fff; }
+    footer { border-top: 1px solid var(--line); padding: 32px 0 48px; font-size: 14px; color: var(--muted); }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; align-items: center; }
+    footer nav, .langs { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    footer a { text-decoration: none; }
+    footer a:hover { color: var(--ink); }
+    .langs button { background: none; border: 0; font: inherit; color: var(--muted); cursor: pointer; padding: 0; }
+    .langs button[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
 
     @media (prefers-reduced-motion: reduce) {
-      .phone, .pin::after, .ev-live::before, .ticker-rail, .ticker-head .live-dot { animation: none; }
-      .reveal { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+      .hero { height: 100svh; }
     }
   </style>
 </head>
 <body>
 
-  <nav>
-    <div class="nav-inner">
-      <a class="wordmark nav-logo" href="#top">JAMIE</a>
-      <div class="nav-links">
-        <a href="#karte">Features</a>
-        <a href="#kontakt">Kontakt</a>
-        <a class="nav-cta" href="https://app.jamie-app.com">Zur App</a>
-      </div>
-    </div>
-  </nav>
-
-  <!-- ── Hero: Gruppen-Feed, 1:1 wie die App ────────── -->
   <header class="hero" id="top">
-    <div class="container hero-grid">
-      <div>
-        <div class="store-note"><span class="dot"></span> Jetzt als Web-App verfügbar · Bald im App&nbsp;Store &amp; bei Google&nbsp;Play</div>
-        <h1>Finde <span class="accent">Leute</span> und Aktivitäten in deiner Nähe.</h1>
-        <p class="sub">Neues ausprobieren, mit einer Gruppe, die denselben Vibe hat — Sport, Kultur, Ausgehen und mehr.</p>
-        <form class="waitlist-form" id="waitlist-form" novalidate>
-          <input type="email" id="waitlist-email" placeholder="deine@email.com" autocomplete="email" required />
-          <button type="submit" class="btn-coral" id="waitlist-btn">Auf die Waitlist</button>
-        </form>
-        <div class="form-msg" id="waitlist-msg" role="status"></div>
-        <p class="waitlist-hint">Wir informieren dich zum App-Launch — kein Spam, versprochen.</p>
+    <div class="hero-stage">
+      <div class="hero-media">
+        <!-- Foto: website/img/jamie-hero.jpg (Querformat, mind. 2400 px breit).
+             Fehlt die Datei, bleibt die Fläche in App-Farbe. -->
+        <img src="img/jamie-hero.jpg" alt="Eine Gruppe auf einem JAMIE-Treffen" data-i18n-alt="hero.imageAlt"
+             fetchpriority="high" decoding="async" onerror="this.remove()" />
       </div>
-      <div class="phone-wrap">
-        <div class="phone" aria-hidden="true">
-          <div class="s-status"><span>21:11</span><span class="r">●●● ▲ ▮</span></div>
-          <div class="screen">
-            <div class="s-appbar"><span class="wordmark">JAMIE</span></div>
-            <div class="s-tabs"><b class="on">Gruppen</b><b>Clubs</b><b>Karte</b></div>
-            <div class="s-search"><span>Suchen</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9BA2B0" stroke-width="2.4"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-            </div>
-            <div class="s-body">
-              <div class="s-grid">
-                <div class="g-card boosted">
-                  <div class="g-head"><h4>Beachvolleyball</h4><span id="join-count">7/12 Mitglieder</span></div>
-                  <div class="g-photos">
-                    <span class="g-date">Heute</span>
-                    <div class="ph ph-1">L</div><div class="ph ph-3">M</div>
-                    <div class="ph ph-4">S</div>
-                    <div class="ph ph-plus ph-join" id="join-slot">+<div class="joiner">T</div></div>
-                  </div>
-                </div>
-                <div class="g-card">
-                  <div class="g-head"><h4>Bar-Hopping</h4><span>4/15 Mitglieder</span></div>
-                  <div class="g-photos">
-                    <span class="g-date">09. Aug.</span>
-                    <div class="ph ph-2">A</div><div class="ph ph-5">J</div>
-                    <div class="ph ph-6">R</div><div class="ph ph-plus">+</div>
-                  </div>
-                </div>
-                <div class="g-card">
-                  <div class="g-head"><h4>Lauftreff Prater</h4><span>9/20 Mitglieder</span></div>
-                  <div class="g-photos">
-                    <span class="g-date">Morgen</span>
-                    <div class="ph ph-3">T</div><div class="ph ph-1">N</div>
-                    <div class="ph ph-2">E</div><div class="ph ph-plus">+</div>
-                  </div>
-                </div>
-                <div class="g-card">
-                  <div class="g-head"><h4>Museums-Brunch</h4><span>3/8 Mitglieder</span></div>
-                  <div class="g-photos">
-                    <span class="g-date">Sa.</span>
-                    <div class="ph ph-4">K</div><div class="ph ph-5">P</div>
-                    <div class="ph ph-6">C</div><div class="ph ph-plus">+</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="s-nav">
-              <span class="ni"><svg viewBox="0 0 26 24" fill="none" stroke="#FD7666" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.5"/><path d="M1 20c0-4 3.5-7 8-7s8 3 8 7"/><circle cx="20" cy="8" r="2.5"/><path d="M15 20c0-2.8 2-5 5-5s5 2.2 5 5"/></svg></span>
-              <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="#9BA2B0" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24,7.76 14.12,14.12 7.76,16.24 9.88,9.88"/></svg></span>
-              <span class="s-add">+</span>
-              <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="#9BA2B0" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
-              <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="#9BA2B0" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-            </div>
-          </div>
+      <div class="hero-top">
+        <a class="wordmark" href="#top">JAMIE</a>
+        <a class="app-link" href="https://app.jamie-app.com" data-i18n="nav.app">Zur App</a>
+      </div>
+      <div class="hero-copy">
+        <h1 data-i18n="hero.title">Leute treffen. Was unternehmen.</h1>
+        <p data-i18n="hero.sub">JAMIE bringt Menschen in Wien für Sport, Kultur und Abende zusammen.</p>
+        <div class="hero-actions">
+          <a class="btn" href="https://app.jamie-app.com" data-i18n="hero.cta">App öffnen</a>
+          <a class="text-link" href="#vormerken" data-i18n="hero.waitlist">Für den Launch vormerken</a>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- ── Live-Ticker ────────────────────────────────── -->
-  <div class="ticker-band" aria-hidden="true">
-    <div class="ticker-head"><span class="live-dot"></span> <span id="ticker-label">Gerade los auf JAMIE</span></div>
-    <div class="ticker-rail" id="ticker-rail"></div>
-  </div>
-
-  <!-- ── Karte ──────────────────────────────────────── -->
-  <section class="feature container reveal" id="karte">
-    <div class="phone-wrap">
-      <div class="phone" aria-hidden="true">
-        <div class="s-status"><span>21:12</span><span class="r">●●● ▲ ▮</span></div>
-        <div class="screen">
-          <div class="s-appbar"><span class="wordmark">JAMIE</span></div>
-          <div class="s-tabs"><b>Gruppen</b><b>Clubs</b><b class="on">Karte</b></div>
-          <div class="s-pills"><span class="on">Alle</span><span>Heute</span><span>Morgen</span><span>Kategorien</span></div>
-          <div class="s-body" style="padding-bottom: 12px;">
-            <div class="s-map">
-              <div class="pin" style="left: 24%; top: 20%;"><span>🏐</span></div>
-              <div class="pin p2" style="left: 62%; top: 32%;"><span>🎳</span></div>
-              <div class="pin p3" style="left: 38%; top: 54%;"><span>🏃</span></div>
-              <div class="pin p4" style="left: 72%; top: 64%;"><span>🍸</span></div>
-              <div class="map-card" id="map-card">
-                <h5 id="map-title">Beachvolleyball · Donauinsel</h5>
-                <span id="map-sub">Heute 18:00 · 7/12 Mitglieder</span>
-              </div>
-            </div>
-          </div>
-          <div class="s-nav">
-            <span class="ni"><svg viewBox="0 0 26 24" fill="none" stroke="#FD7666" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3.5"/><path d="M1 20c0-4 3.5-7 8-7s8 3 8 7"/><circle cx="20" cy="8" r="2.5"/><path d="M15 20c0-2.8 2-5 5-5s5 2.2 5 5"/></svg></span>
-            <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="#9BA2B0" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24,7.76 14.12,14.12 7.76,16.24 9.88,9.88"/></svg></span>
-            <span class="s-add">+</span>
-            <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="#9BA2B0" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
-            <span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="#9BA2B0" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-          </div>
-        </div>
+  <main>
+    <section>
+      <div class="wrap">
+        <p class="label" data-i18n="how.label">So geht’s</p>
+        <ol class="steps">
+          <li><h3 data-i18n="how.1.title">Gruppe finden</h3><p data-i18n="how.1.text">Volleyball am Donaukanal, Brunch am Samstag, ein Lauf im Prater. Was in deiner Nähe ansteht, siehst du als Liste oder auf der Karte.</p></li>
+          <li><h3 data-i18n="how.2.title">Beitreten und absprechen</h3><p data-i18n="how.2.text">Im Gruppenchat klärt ihr Uhrzeit und Treffpunkt.</p></li>
+          <li><h3 data-i18n="how.3.title">Hingehen</h3><p data-i18n="how.3.text">Der Rest passiert offline.</p></li>
+        </ol>
       </div>
-    </div>
-    <div class="text-col">
-      <h2>Entdecke Aktivitäten auf der <span class="accent">Karte</span>.</h2>
-      <p>Sieh auf einen Blick, was gerade in deiner Nähe stattfindet. Neue Gruppen, spontane Treffen und Events — direkt auf der interaktiven Karte.</p>
-    </div>
-  </section>
+    </section>
 
-  <div class="divider"></div>
-
-  <!-- ── Chat ───────────────────────────────────────── -->
-  <section class="feature container reveal">
-    <div class="text-col">
-      <h2>Plane alles im <span class="accent">Echtzeit-Chat</span>.</h2>
-      <p>Gruppenchats und private Nachrichten, ohne die App zu verlassen. Absprechen, verabreden, hingehen — so einfach ist das.</p>
-      <p class="mini">Der Chat hier tippt übrigens gerade wirklich. 😉</p>
-    </div>
-    <div class="phone-wrap">
-      <div class="phone" aria-hidden="true">
-        <div class="s-status"><span>21:14</span><span class="r">●●● ▲ ▮</span></div>
-        <div class="screen">
-          <div class="s-chat-head">
-            <span class="back">‹</span>
-            <div class="cav">🏐</div>
-            <div><h5>Beachvolleyball<span>8 Mitglieder · 3 online</span></h5></div>
-          </div>
-          <div class="s-chat-body" id="chat-body"></div>
-          <div class="s-chat-inputrow">
-            <div class="s-chat-input">Nachricht schreiben …</div>
-            <span class="s-send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span>
-          </div>
-        </div>
+    <section>
+      <div class="wrap two">
+        <div><h2 data-i18n="clubs.title">Clubs</h2><p data-i18n="clubs.text">Für alles, was regelmäßig stattfindet: Vereine und Lokale haben auf JAMIE eigene Termine, Mitglieder und Chats. Du willst einen Club anlegen? Schreib uns.</p></div>
+        <div><h2 data-i18n="safety.title">Miteinander</h2><p data-i18n="safety.text">Profile mit Trusted-Badge, aktive Moderation, Melden und Blockieren, private Gruppen für den engeren Kreis.</p></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="divider"></div>
-
-  <!-- ── Clubs ──────────────────────────────────────── -->
-  <section class="feature container reveal">
-    <div class="phone-wrap">
-      <div class="phone" aria-hidden="true">
-        <div class="s-status"><span>21:15</span><span class="r">●●● ▲ ▮</span></div>
-        <div class="screen">
-          <div class="s-appbar"><span class="wordmark">JAMIE</span></div>
-          <div class="club-cover"><div class="club-badge">🎶</div></div>
-          <div class="club-info">
-            <div class="club-name">Café Concerto Club <em>✓</em></div>
-            <div class="club-sub">142 Mitglieder · Musik &amp; Kultur · Wien</div>
-          </div>
-          <div class="ev-row"><div class="ev-day">DO<br />HEUTE</div><h6>Open-Mic-Abend<span>19:30 · Lerchenfelder Gürtel</span></h6><span class="ev-live">LIVE</span></div>
-          <div class="ev-row"><div class="ev-day">SA</div><h6>Jazz-Session<span>20:00 · wöchentlich</span></h6><span class="ev-cal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div>
-          <div class="ev-row"><div class="ev-day">SO</div><h6>Brunch &amp; Vinyl<span>11:00 · wöchentlich</span></h6><span class="ev-cal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div>
-          <div class="club-join">Club beitreten</div>
-        </div>
+    <section class="waitlist" id="vormerken">
+      <div class="wrap">
+        <h2 data-i18n="waitlist.title">Bald im App Store und bei Google Play.</h2>
+        <p data-i18n="waitlist.text">Bis dahin läuft JAMIE im Browser. Trag dich ein, dann sagen wir dir zum Launch Bescheid.</p>
+        <form class="row" id="waitlist-form" novalidate>
+          <input type="email" id="waitlist-email" placeholder="deine@email.com" data-i18n-placeholder="waitlist.placeholder" autocomplete="email" required maxlength="254" aria-label="E-Mail" data-i18n-aria="contact.email" />
+          <button type="submit" class="btn" id="waitlist-btn" data-i18n="waitlist.button">Vormerken</button>
+        </form>
+        <div class="form-msg" id="waitlist-msg" role="status"></div>
       </div>
-    </div>
-    <div class="text-col">
-      <h2><span class="accent">Clubs</span> für alles, was regelmäßig stattfindet.</h2>
-      <p>Vom Laufverein bis zur Konzertreihe: Clubs haben eigene Events, Mitglieder und Chats — deine Community an einem Ort.</p>
-      <p class="mini">Für Vereine &amp; Locations: Schreib uns für ein eigenes Club-Profil.</p>
-    </div>
-  </section>
+    </section>
 
-  <!-- ── Sicherheit ─────────────────────────────────── -->
-  <section class="trust-band reveal">
-    <div class="container">
-      <h2>Gebaut auf gutes <span class="accent">Miteinander</span>.</h2>
-      <p>Echte Profile und Werkzeuge, die deine Community schützen — online wie offline.</p>
-      <div class="trust-chips">
-        <span>✓ Trusted-Badges</span>
-        <span>🛡️ Aktive Moderation</span>
-        <span>🚩 Melden &amp; Blockieren</span>
-        <span>🔒 Private Gruppen</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── CTA ────────────────────────────────────────── -->
-  <section class="cta-band">
-    <div class="container">
-      <h2>Bereit, was zu <span class="accent">erleben</span>?</h2>
-      <p>Probier JAMIE jetzt als Web-App aus — oder trag dich in die Waitlist ein und erfahre als Erste:r vom App-Launch.</p>
-      <div class="cta-actions">
-        <a class="btn-coral btn-link" href="https://app.jamie-app.com">JAMIE ausprobieren</a>
-        <a class="btn-ghost" href="#top">Auf die Waitlist</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Footer ─────────────────────────────────────── -->
-  <footer id="kontakt">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <span class="wordmark nav-logo">JAMIE</span>
-          <p>Die Social-App für gemeinsame Aktivitäten. Gemacht in Wien — für alle, die lieber draußen was erleben als endlos zu scrollen.</p>
-          <div class="footer-company">
+    <section id="kontakt">
+      <div class="wrap contact">
+        <div>
+          <h2 data-i18n="contact.title">Kontakt</h2>
+          <p data-i18n="contact.text">Fragen, Feedback oder ein Club für deinen Verein? Wir antworten meist innerhalb eines Tages.</p>
+          <address>
             IMPIBAG e.U.<br />
             Witthauergasse 6/1<br />
             1180 Wien, Österreich<br />
             <a href="mailto:office@jamie-app.com">office@jamie-app.com</a>
+          </address>
+        </div>
+        <form id="contact-form" novalidate>
+          <div class="fields">
+            <div><label for="c-first" data-i18n="contact.first">Vorname</label><input type="text" id="c-first" autocomplete="given-name" required maxlength="100" /></div>
+            <div><label for="c-last" data-i18n="contact.last">Nachname</label><input type="text" id="c-last" autocomplete="family-name" required maxlength="100" /></div>
+            <div class="full"><label for="c-email" data-i18n="contact.email">E-Mail</label><input type="email" id="c-email" autocomplete="email" required maxlength="254" /></div>
+            <div class="full"><label for="c-msg" data-i18n="contact.message">Nachricht</label><textarea id="c-msg" rows="5" required maxlength="5000"></textarea></div>
+            <div class="hp-field" aria-hidden="true"><label for="c-website">Website</label><input type="text" id="c-website" tabindex="-1" autocomplete="off" /></div>
+            <div class="full"><button type="submit" class="btn" id="contact-btn" data-i18n="contact.button">Senden</button></div>
           </div>
-        </div>
-        <div class="contact-card">
-          <h3>Schreib uns</h3>
-          <p class="contact-sub">Fragen, Feedback oder Kooperationsideen? Wir antworten in der Regel innerhalb von 24&nbsp;Stunden.</p>
-          <form id="contact-form" novalidate>
-            <div class="contact-row">
-              <div class="field">
-                <label for="c-first">Vorname</label>
-                <input type="text" id="c-first" placeholder="Max" autocomplete="given-name" required maxlength="100" />
-              </div>
-              <div class="field">
-                <label for="c-last">Nachname</label>
-                <input type="text" id="c-last" placeholder="Mustermann" autocomplete="family-name" required maxlength="100" />
-              </div>
-            </div>
-            <div class="field">
-              <label for="c-email">E-Mail</label>
-              <input type="email" id="c-email" placeholder="max@beispiel.com" autocomplete="email" required maxlength="254" />
-            </div>
-            <div class="field">
-              <label for="c-msg">Nachricht</label>
-              <textarea id="c-msg" rows="4" placeholder="Deine Nachricht an uns …" required maxlength="5000"></textarea>
-            </div>
-            <div class="hp-field" aria-hidden="true">
-              <label for="c-website">Website</label>
-              <input type="text" id="c-website" tabindex="-1" autocomplete="off" />
-            </div>
-            <button type="submit" class="btn-coral btn-block" id="contact-btn">Nachricht senden</button>
-            <div class="form-msg" id="contact-msg" role="status"></div>
-          </form>
-        </div>
+          <div class="form-msg" id="contact-msg" role="status"></div>
+        </form>
       </div>
-      <div class="footer-legal">
-        <span>© <span id="year"></span> IMPIBAG e.U. — JAMIE</span>
-        <div class="links">
-          <a href="https://app.jamie-app.com/privacy">Datenschutz</a>
-          <a href="https://app.jamie-app.com/terms">AGB</a>
-          <a href="https://app.jamie-app.com/impressum">Impressum</a>
-          <a href="https://app.jamie-app.com/guidelines">Community-Richtlinien</a>
-        </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© <span id="year"></span> IMPIBAG e.U. · <span data-i18n="footer.made">Gemacht in Wien.</span></span>
+      <nav>
+        <a href="https://app.jamie-app.com/privacy" data-i18n="footer.privacy">Datenschutz</a>
+        <a href="https://app.jamie-app.com/terms" data-i18n="footer.terms">AGB</a>
+        <a href="https://app.jamie-app.com/impressum" data-i18n="footer.imprint">Impressum</a>
+        <a href="https://app.jamie-app.com/guidelines" data-i18n="footer.guidelines">Community-Richtlinien</a>
+      </nav>
+      <div class="langs" id="langs">
+        <button type="button" data-lang="de">DE</button>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="es">ES</button>
+        <button type="button" data-lang="fr">FR</button>
+        <button type="button" data-lang="it">IT</button>
       </div>
     </div>
   </footer>
 
+  <script src="i18n.js"></script>
   <script>
-    var API = 'https://api.jamie-app.com/api';
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (function () {
+      var API = 'https://api.jamie-app.com/api';
+      var I18N = window.JAMIE_SITE_I18N || {};
+      var LANGS = ['de', 'en', 'es', 'fr', 'it'];
+      var lang = 'de';
 
-    document.getElementById('year').textContent = new Date().getFullYear();
+      document.getElementById('year').textContent = new Date().getFullYear();
 
-    /* Scroll-Reveal */
-    if ('IntersectionObserver' in window && !reduceMotion) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-      }, { threshold: 0.15 });
-      document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
-    } else {
-      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
-    }
-
-    /* 3D-Tilt (nur Desktop-Pointer) */
-    if (window.matchMedia('(pointer: fine)').matches && !reduceMotion) {
-      document.querySelectorAll('.phone-wrap').forEach(function (wrap) {
-        var phone = wrap.querySelector('.phone');
-        wrap.addEventListener('pointermove', function (e) {
-          var r = wrap.getBoundingClientRect();
-          var x = (e.clientX - r.left) / r.width - 0.5;
-          var y = (e.clientY - r.top) / r.height - 0.5;
-          phone.style.animation = 'none';
-          phone.style.transform = 'rotateY(' + (x * 7) + 'deg) rotateX(' + (-y * 5) + 'deg)';
+      /* ── Sprache: ?lang= → gespeicherte Wahl → Browser → Deutsch ── */
+      function pickLang() {
+        var q = (location.search.match(/[?&]lang=([a-z]{2})/) || [])[1];
+        if (q && LANGS.indexOf(q) !== -1) return q;
+        try { var s = localStorage.getItem('jamie-site-lang'); if (s && LANGS.indexOf(s) !== -1) return s; } catch (e) { /* privater Modus */ }
+        var nav = navigator.languages || [navigator.language || 'de'];
+        for (var i = 0; i < nav.length; i++) {
+          var code = String(nav[i]).slice(0, 2).toLowerCase();
+          if (LANGS.indexOf(code) !== -1) return code;
+        }
+        return 'de';
+      }
+      function t(key) { return (I18N[lang] && I18N[lang][key]) || (I18N.de && I18N.de[key]) || ''; }
+      function applyLang(next) {
+        lang = next;
+        document.documentElement.lang = lang;
+        document.title = t('meta.title');
+        document.querySelector('meta[name="description"]').setAttribute('content', t('meta.description'));
+        [['data-i18n', null], ['data-i18n-placeholder', 'placeholder'], ['data-i18n-alt', 'alt'], ['data-i18n-aria', 'aria-label']].forEach(function (pair) {
+          document.querySelectorAll('[' + pair[0] + ']').forEach(function (el) {
+            var v = t(el.getAttribute(pair[0]));
+            if (!v) return;
+            if (pair[1]) el.setAttribute(pair[1], v); else el.textContent = v;
+          });
         });
-        wrap.addEventListener('pointerleave', function () { phone.style.transform = ''; phone.style.animation = ''; });
+        document.querySelectorAll('#langs button').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+        });
+      }
+      document.getElementById('langs').addEventListener('click', function (e) {
+        var code = e.target.getAttribute && e.target.getAttribute('data-lang');
+        if (!code) return;
+        try { localStorage.setItem('jamie-site-lang', code); } catch (err) { /* privater Modus */ }
+        applyLang(code);
       });
-    }
+      applyLang(pickLang());
 
-    /* Live-Join im Hero: Avatar ploppt ins Grid, Zähler 7/12 → 8/12 */
-    (function () {
-      var slot = document.getElementById('join-slot');
-      var count = document.getElementById('join-count');
-      if (!slot || reduceMotion) return;
-      var joined = false;
-      setInterval(function () {
-        joined = !joined;
-        slot.classList.toggle('joined', joined);
-        count.textContent = (joined ? '8/12' : '7/12') + ' Mitglieder';
-      }, 4200);
+      /* ── Shrinking Hero: --p = Scroll-Anteil über die Hero-Strecke ── */
+      var hero = document.querySelector('.hero');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var ticking = false;
+      function update() {
+        ticking = false;
+        if (reduce.matches) { hero.style.setProperty('--p', 0); return; }
+        var span = hero.offsetHeight - window.innerHeight;
+        var p = span > 0 ? Math.min(1, Math.max(0, window.scrollY / span)) : 0;
+        hero.style.setProperty('--p', p.toFixed(4));
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      update();
+
+      /* ── Formulare → JAMIE-Backend. Eigene Texte je Sprache, weil das
+         Backend hier noch deutsche Fehlersätze ohne code liefert. ── */
+      var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      function setMsg(el, key, ok) { el.textContent = t(key); el.className = 'form-msg ' + (ok ? 'ok' : 'err'); }
+      function post(path, body) {
+        return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+          .then(function (r) { return r.ok; });
+      }
+      function busy(btn, on, key) { btn.disabled = on; btn.textContent = t(on ? 'form.sending' : key); }
+
+      document.getElementById('waitlist-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var input = document.getElementById('waitlist-email');
+        var btn = document.getElementById('waitlist-btn');
+        var msg = document.getElementById('waitlist-msg');
+        var email = input.value.trim();
+        if (!EMAIL.test(email)) { setMsg(msg, 'form.invalidEmail', false); return; }
+        busy(btn, true);
+        post('/waitlist', { email: email })
+          .then(function (ok) { if (ok) { setMsg(msg, 'waitlist.ok', true); input.value = ''; } else { setMsg(msg, 'form.failed', false); } })
+          .catch(function () { setMsg(msg, 'form.offline', false); })
+          .then(function () { busy(btn, false, 'waitlist.button'); });
+      });
+
+      document.getElementById('contact-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var form = e.target;
+        var btn = document.getElementById('contact-btn');
+        var msg = document.getElementById('contact-msg');
+        var first = document.getElementById('c-first').value.trim();
+        var last = document.getElementById('c-last').value.trim();
+        var email = document.getElementById('c-email').value.trim();
+        var text = document.getElementById('c-msg').value.trim();
+        if (!first || !last) { setMsg(msg, 'form.missingName', false); return; }
+        if (!EMAIL.test(email)) { setMsg(msg, 'form.invalidEmail', false); return; }
+        if (text.length < 5) { setMsg(msg, 'form.shortMessage', false); return; }
+        busy(btn, true);
+        post('/contact', { first_name: first, last_name: last, email: email, message: text, website: document.getElementById('c-website').value })
+          .then(function (ok) { if (ok) { setMsg(msg, 'contact.ok', true); form.reset(); } else { setMsg(msg, 'form.failed', false); } })
+          .catch(function () { setMsg(msg, 'form.offline', false); })
+          .then(function () { busy(btn, false, 'contact.button'); });
+      });
     })();
-
-    /* Live-Ticker: ECHTE Gruppen aus der App */
-    (function () {
-      var rail = document.getElementById('ticker-rail');
-      if (!rail) return;
-      var CAT_EMOJI = {
-        'Fußball': '⚽', 'Tennis': '🎾', 'Volleyball': '🏐', 'Beachvolleyball': '🏐',
-        'Laufen': '🏃', 'Fitness': '🏋️', 'Wandern': '🥾', 'Radfahren': '🚴',
-        'Clubbing': '🪩', 'Ausgehen': '🍸', 'Bar': '🍻', 'Kultur': '🎭',
-        'Musik': '🎶', 'Essen': '🍕', 'Brunch': '🥐', 'Kaffee': '☕',
-        'Spiele': '🎲', 'Kino': '🎬', 'Schwimmen': '🏊', 'Basketball': '🏀'
-      };
-      function emojiFor(cat) {
-        if (!cat) return '📍';
-        for (var k in CAT_EMOJI) { if (cat.indexOf(k) !== -1) return CAT_EMOJI[k]; }
-        return '📍';
-      }
-      function whenLabel(d) {
-        if (!d) return 'Regelmäßig';
-        var date = new Date(d); if (isNaN(date)) return '';
-        var now = new Date();
-        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        var day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-        var diff = Math.round((day - today) / 86400000);
-        if (diff === 0) return 'Heute';
-        if (diff === 1) return 'Morgen';
-        if (diff > 1 && diff < 7) return ['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.'][date.getDay()];
-        return date.getDate() + '.' + (date.getMonth() + 1) + '.';
-      }
-      function cityOf(loc) {
-        if (!loc) return '';
-        var parts = loc.split(',');
-        return parts.length > 1 ? parts[parts.length - 1].trim().replace(/^\d+\s*/, '') : loc;
-      }
-      var fallback = [
-        { name: 'Beachvolleyball', category: 'Volleyball', date: null, location: 'Wien' },
-        { name: 'Lauftreff Prater', category: 'Laufen', date: null, location: 'Wien' },
-        { name: 'Bar-Hopping Neubau', category: 'Ausgehen', date: null, location: 'Wien' },
-        { name: 'Jazz-Session', category: 'Musik', date: null, location: 'Wien' },
-        { name: 'Wandern Kahlenberg', category: 'Wandern', date: null, location: 'Wien' }
-      ];
-      function render(groups, live) {
-        var upcoming = groups.filter(function (g) {
-          return g && g.name && (!g.date || new Date(g.date) >= new Date(Date.now() - 86400000));
-        }).slice(0, 12);
-        if (upcoming.length < 3) { upcoming = fallback; live = false; }
-        var html = upcoming.map(function (g) {
-          var when = whenLabel(g.date);
-          var city = cityOf(g.location);
-          return '<span class="chip">' + emojiFor(g.category) + ' <b></b>' +
-                 (when ? ' <span class="when"></span>' : '') + (city ? ' <span class="city"></span>' : '') + '</span>';
-        }).join('');
-        rail.innerHTML = html + html; /* doppelt → nahtloser Loop bei -50% */
-        var chips = rail.querySelectorAll('.chip');
-        for (var i = 0; i < chips.length; i++) {
-          var g = upcoming[i % upcoming.length];
-          chips[i].querySelector('b').textContent = g.name;
-          var w = chips[i].querySelector('.when'); if (w) w.textContent = whenLabel(g.date);
-          var c = chips[i].querySelector('.city'); if (c) c.textContent = '· ' + cityOf(g.location);
-        }
-        if (!live) document.getElementById('ticker-label').textContent = 'Auf JAMIE zum Beispiel';
-      }
-      fetch(API + '/groups')
-        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-        .then(function (data) { render(Array.isArray(data) ? data : [], true); })
-        .catch(function () { render(fallback, false); });
-    })();
-
-    /* Karte: wechselnde Event-Karte */
-    (function () {
-      var events = [
-        ['Beachvolleyball · Donauinsel', 'Heute 18:00 · 7/12 Mitglieder'],
-        ['Bowling-Abend · 1070 Wien', 'Morgen 20:00 · 5/8 Mitglieder'],
-        ['Lauftreff · Prater Hauptallee', 'Sa. 09:00 · 9/20 Mitglieder'],
-        ['Cocktail-Tasting · Neubau', 'Sa. 21:00 · 3/6 Mitglieder']
-      ];
-      var i = 0, card = document.getElementById('map-card');
-      if (!card || reduceMotion) return;
-      setInterval(function () {
-        card.classList.add('swap');
-        setTimeout(function () {
-          i = (i + 1) % events.length;
-          document.getElementById('map-title').textContent = events[i][0];
-          document.getElementById('map-sub').textContent = events[i][1];
-          card.classList.remove('swap');
-        }, 400);
-      }, 3600);
-    })();
-
-    /* Chat: schreibt sich selbst, im Loop */
-    (function () {
-      var body = document.getElementById('chat-body');
-      if (!body) return;
-      var script = [
-        { t: 'in',  n: 'Lena',   x: 'Wer ist heute dabei? 🏐' },
-        { t: 'out',              x: 'Ich! 18 Uhr Donauinsel?' },
-        { t: 'in',  n: 'Moritz', x: 'Bin dabei — ich nehm den Ball mit 💪' },
-        { t: 'in',  n: 'Ayşe',   x: 'Same! Danach noch was trinken?' },
-        { t: 'out',              x: 'Immer. 😄' },
-        { t: 'sys',              x: '📅 Event im Kalender gespeichert' }
-      ];
-      function bubble(m) {
-        var d = document.createElement('div');
-        d.className = 'bub ' + m.t;
-        d.innerHTML = (m.n ? '<small></small>' : '') + '<span></span>';
-        if (m.n) d.querySelector('small').textContent = m.n;
-        d.querySelector('span').textContent = m.x;
-        return d;
-      }
-      function typingBubble() {
-        var d = document.createElement('div');
-        d.className = 'bub in';
-        d.innerHTML = '<span class="typing"><u></u><u></u><u></u></span>';
-        return d;
-      }
-      if (reduceMotion) { script.forEach(function (m) { body.appendChild(bubble(m)); }); return; }
-      var idx = 0;
-      function step() {
-        if (idx >= script.length) {
-          setTimeout(function () { body.innerHTML = ''; idx = 0; step(); }, 4600);
-          return;
-        }
-        var m = script[idx];
-        if (m.t === 'in') {
-          var tp = typingBubble();
-          body.appendChild(tp);
-          setTimeout(function () { tp.replaceWith(bubble(m)); idx++; setTimeout(step, 950); }, 1000);
-        } else {
-          body.appendChild(bubble(m));
-          idx++; setTimeout(step, m.t === 'sys' ? 1300 : 1050);
-        }
-        while (body.children.length > 6) body.removeChild(body.firstChild);
-      }
-      step();
-    })();
-
-    /* Formulare → JAMIE-Backend */
-    function setMsg(el, text, ok) { el.textContent = text; el.className = 'form-msg ' + (ok ? 'ok' : 'err'); }
-
-    document.getElementById('waitlist-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var input = document.getElementById('waitlist-email');
-      var btn = document.getElementById('waitlist-btn');
-      var msg = document.getElementById('waitlist-msg');
-      var email = input.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg(msg, 'Bitte gib eine gültige E-Mail-Adresse ein.', false); return; }
-      btn.disabled = true; btn.textContent = 'Einen Moment …';
-      fetch(API + '/waitlist', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email })
-      })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-        .then(function (res) {
-          if (res.ok) { setMsg(msg, '🎉 Du bist auf der Liste! Wir melden uns zum Launch.', true); input.value = ''; }
-          else { setMsg(msg, res.d && res.d.error ? res.d.error : 'Das hat nicht geklappt. Bitte versuch es später erneut.', false); }
-        })
-        .catch(function () { setMsg(msg, 'Verbindung fehlgeschlagen. Bitte versuch es später erneut.', false); })
-        .finally(function () { btn.disabled = false; btn.textContent = 'Auf die Waitlist'; });
-    });
-
-    document.getElementById('contact-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var btn = document.getElementById('contact-btn');
-      var msg = document.getElementById('contact-msg');
-      var first = document.getElementById('c-first').value.trim();
-      var last = document.getElementById('c-last').value.trim();
-      var email = document.getElementById('c-email').value.trim();
-      var text = document.getElementById('c-msg').value.trim();
-      if (!first || !last) { setMsg(msg, 'Bitte Vor- und Nachnamen angeben.', false); return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setMsg(msg, 'Bitte gib eine gültige E-Mail-Adresse ein.', false); return; }
-      if (text.length < 5) { setMsg(msg, 'Deine Nachricht ist etwas kurz — magst du sie ausführen?', false); return; }
-      btn.disabled = true; btn.textContent = 'Wird gesendet …';
-      fetch(API + '/contact', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ first_name: first, last_name: last, email: email, message: text, website: document.getElementById('c-website').value })
-      })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-        .then(function (res) {
-          if (res.ok) { setMsg(msg, '✅ Danke! Deine Nachricht ist angekommen — wir melden uns bald.', true); document.getElementById('contact-form').reset(); }
-          else { setMsg(msg, res.d && res.d.error ? res.d.error : 'Senden fehlgeschlagen. Bitte versuch es später erneut.', false); }
-        })
-        .catch(function () { setMsg(msg, 'Verbindung fehlgeschlagen. Bitte versuch es später erneut.', false); })
-        .finally(function () { btn.disabled = false; btn.textContent = 'Nachricht senden'; });
-    });
   </script>
 </body>
 </html>
