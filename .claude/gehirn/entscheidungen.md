@@ -1,0 +1,38 @@
+# Entscheidungen — was bewusst so ist
+
+Bevor du etwas „reparierst“, das hier steht: Es ist Absicht. Ändern nur nach
+Tobis ausdrücklichem Ja, und dann diese Liste im selben PR nachziehen.
+Neueste oben. Quelle im Code mit `rg "<Stichwort>"` finden.
+
+| Datum | Wer | Entscheidung | Wo im Code |
+|---|---|---|---|
+| 02.12.2026 | Tina | Karten und „Demnächst dabei“ zeigen nur Bezirk/Stadt, nie Straße oder Lokal. | `frontend/src/utils/place.js` |
+| 01.12.2026 | Tobi | Fremdes Profil: nur die Hauptaktion im Fuß, alles Destruktive im ⋯-Menü. Bottom-Sheets per Wischen schließbar. | `UserProfile.jsx`, `FriendMenuSheet.jsx`, `useSheetSwipeDown.js` |
+| 30.11.2026 | Tobi | Profilbilder mittig zuschneiden, neue Vorschaubilder unter `thumbs-c/` (`?size=thumb&v=2`). | `imageVariants.js`, `utils/images.js` |
+| 30.11.2026 | Tobi | „Stimmen ansehen“ bei Umfragen nur für den Ersteller; die Anzeige „… sieht, wer wie abstimmt“ hängt an einem Railway-Schalter, den Tobi erst nach dem passenden iOS-Build einschaltet. | `backend/src/utils/polls.js` |
+| 18.11.2026 | Tobi | Partner-Anfragen werden nach 12 Monaten gelöscht (`PARTNER_LEADS_RETENTION_MONTHS`) und mit dem Konto entfernt. | `jobs/partnerLeadsPurge.js` |
+| 17.11.2026 | Tina, Tobi entschied | Stern (pastellgelb) hat jeder Club; der Verified-Haken nur bezahlte Partner-Clubs. | `ProfileClubBubbles.jsx`, `frontend/src/utils/paidPartner.js` |
+| 17.11.2026 | Tobi | Wöchentliche Club-Serien laufen weiter; das Umschalten „wöchentlich wiederholen“ wird nicht geprüft. | `clubController.js` |
+| 17.11.2026 | Tina | Automatische Club-Nachrichten (Cron :10/:25/:40/:55). | `jobs/clubEventMessages.js` |
+| 16.11.2026 | Tina | Ein Admin kann **einen** Deal an ein Event hängen (auch Treffen ohne Club). | `EventDealEditor.jsx`, `dealController.js` |
+| 08.11.2026 | Tina | Benachrichtigungskonzept: Foto-Push am Tag nach dem Event (ab 17 Uhr) an alle Teilnehmer; Live-Push während des Events aus (`EVENT_LIVE_PUSH`). | `jobs/engagementNudges.js` |
+| 07.11.2026 | Tina | Kategorie-Pushes höchstens 2× im Monat (Budget), Rest als Abend-Digest 18:00. | `backend/src/utils/categoryPushBudget.js`, `server.js` |
+| 07.11.2026 | Tina | Gratis-Konten: 5 Freundschaftsanfragen pro Wiener Tag; Pro unbegrenzt. | `friendshipController.js` |
+| 07.11.2026 | Tina | Melder bekommen Rückmeldung, wenn ihre Meldung **erledigt** wird (nicht bei „abgewiesen“). | `reportController.js` |
+| 26.10.2026 | Tobi | **Keine Stripe-Abo-Neukäufe** mehr — Abos nur über Apple (bzw. Play). Bestandskunden behalten Portal, Kündigung, Widerruf. Rückkehr braucht die §18-FAGG-Checkbox im ProModal. | `features.js` `STRIPE_SUBSCRIPTION_PURCHASES_ENABLED` |
+| 22.10.2026 | Tina | Aufteilung **Community** (sofort live) / **Club** (offiziell, Freigabe nötig), beide `groups.type='club'`, Unterscheidung `club_type`. | `migrations.js`, `clubController.js`, `CreateClub.jsx` |
+| 21.09.2026 | Tina + Tobi | **Keine Boost-Einzelkäufe** auf allen Kanälen; Boosten ist Pro-Feature (0 Credits für Pro). Gekaufte Credits bleiben einlösbar. | `features.js` `BOOST_SINGLE_PURCHASES_ENABLED` |
+| 21.09.2026 | — | Pro-Preise 6,99 €/Monat, 29,99 €/6 Monate, 49,99 €/Jahr; Backend ist maßgeblich, App Store Connect muss passen. | `subscriptionController.js`, `README.md` |
+| 03.09.2026 | Tina + Tobi | Bezahl-Events nur als externer Ticket-Link — JAMIE fasst nie Geld an. Pro-Schalter bzw. Partner-Club. | `backend/src/utils/clubGate.js` |
+| 05.08.2026 | Tobi | Zahlungen nur, wenn `PAYMENTS_ENABLED=true` in Railway (fail-closed). iOS/Play zusätzlich `IOS_IAP_ENABLED` / `PLAY_BILLING_ENABLED`; ältere iOS-Bundles dürfen nicht verkaufen (`IOS_IAP_FIRST_FIXED_CLIENT`). | `features.js`, `platform.js` |
+| 24.06.2026 | Tina | Empfehlungscodes vergeben **keine** Gratis-Boosts mehr (nur Tracking). | `features.js` `REFERRAL_CREDITS_ENABLED` |
+| 09.06.2026 | — | Deals sind für **alle** sichtbar (kein Pro-Gate), Sichtbarkeit über `visible_until`, eine Einlösung pro Person (`UNIQUE(deal_id, user_id)`). | `dealController.js` |
+| — | — | Treffen wiederholen sich nie wöchentlich (`is_recurring_weekly: false`); nur Club-Events dürfen das. | `CreateGroup.jsx` |
+| — | — | Orte nur in Österreich (Places `country: ['at']`, Prüfung `country === 'AT'`). | `CreateGroup.jsx` |
+| — | — | Kein Admin-Secret; Admin = `users.is_admin` in der DB. | `middleware/auth.js` |
+| — | — | Schema nur über Startup-Migrationen, nie per Hand. | `config/migrations.js` |
+
+## Offene Punkte, die auf Tobi warten
+
+- Stripe Customer Portal: laut README noch im Stripe-Dashboard zu aktivieren (sonst 503 in `subscriptionController.js`). Stand bei Tobi erfragen, bevor du daran arbeitest.
+- Nächster Restore-Drill bis Ende Februar 2027.
