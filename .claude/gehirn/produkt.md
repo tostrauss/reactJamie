@@ -1,6 +1,6 @@
 # Produkt — was JAMIE ist und wer entscheidet
 
-JAMIE ist eine Social-Activity-App für **Österreich** (Schwerpunkt Wien): Leute
+JAMIE ist eine Social-Activity-App mit Schwerpunkt **Wien/Österreich**; offen sind sechs Startmärkte (AT, DE, CH, IT, FR, ES): Leute
 finden Aktivitäten, treten bei, chatten und lernen sich im echten Leben kennen.
 Ausgeliefert als PWA (`app.jamie-app.com`), als iOS-App (Capacitor, Bundle-ID
 `com.jamie-app.app`) und als Android-App (Trusted Web Activity, Paket `jamie.app`).
@@ -45,7 +45,8 @@ danach in `entscheidungen.md` festhalten.
 - **Ort ist Privatsache**: Feed-Karten und „Demnächst dabei“ zeigen „Wien, 6. Bezirk“
   oder die Stadt — nie Straße oder Lokal (`frontend/src/utils/place.js`). Die volle
   Adresse gibt es erst im Detail.
-- **Nur Österreich**: Orte in `CreateGroup.jsx` sind auf `country: ['at']` beschränkt.
+- **Nur Startmärkte**: Registrierung und Orte sind auf AT, DE, CH, IT, FR, ES beschränkt
+  (`frontend/src/utils/regions.js`, Backend `ALLOWED_COUNTRIES` in `middleware/geofence.js`). Beide Listen synchron halten.
 - **Mobile zuerst**: Bottom-Sheets mit Wisch-zu (`useSheetSwipeDown`), Footer-Kapsel,
   Safe-Areas, Skeletons statt Kreisel.
 - **Sicherheit**: Text-Moderation (Blocklist + OpenAI Moderation, fail-open) und

@@ -7,6 +7,8 @@ Der Code gewinnt immer. Gefundene Abweichungen beim Anfassen gleich mit korrigie
 | Wo | Was veraltet ist | Was stimmt |
 |---|---|---|
 | `README.md` „Frontend“ | Locales `de`, `en` | Fünf Locales: `de`, `en`, `es`, `fr`, `it` |
+| `README.md` „Maps and group rules“ | Orte nur `country: ['at']` | Sechs Startmärkte (`regions.js`) |
+| `RELEASE-CHECKLIST.md` „Outstanding blockers“, `store/APP-STORE-PLAN-TINA.md` | Stand vor dem iOS-Launch (Team-ID, „Zahlungen aus“) | App ist in beiden Stores; Pro läuft über Apple/RevenueCat. Vor dem Abhaken echten Stand prüfen |
 | `README.md` „Scheduled jobs“ | Vier Cron-Jobs | Elf Jobs, siehe `architektur.md` bzw. `server.js` ab Zeile ~675 |
 | `README.md` iOS | „Apple Team ID ist Platzhalter“ | AASA enthält die echte Team-ID und Bundle-ID `com.jamie-app.app` |
 | `README.md` „Native shell“ | Paket-ID `jamie.app` für beide | iOS `com.jamie-app.app`, Android (TWA) `jamie.app` |

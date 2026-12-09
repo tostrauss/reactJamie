@@ -9,7 +9,7 @@ Neueste oben. Quelle im Code mit `rg "<Stichwort>"` finden.
 | 02.12.2026 | Tina | Karten und „Demnächst dabei“ zeigen nur Bezirk/Stadt, nie Straße oder Lokal. | `frontend/src/utils/place.js` |
 | 01.12.2026 | Tobi | Fremdes Profil: nur die Hauptaktion im Fuß, alles Destruktive im ⋯-Menü. Bottom-Sheets per Wischen schließbar. | `UserProfile.jsx`, `FriendMenuSheet.jsx`, `useSheetSwipeDown.js` |
 | 30.11.2026 | Tobi | Profilbilder mittig zuschneiden, neue Vorschaubilder unter `thumbs-c/` (`?size=thumb&v=2`). | `imageVariants.js`, `utils/images.js` |
-| 30.11.2026 | Tobi | „Stimmen ansehen“ bei Umfragen nur für den Ersteller; die Anzeige „… sieht, wer wie abstimmt“ hängt an einem Railway-Schalter, den Tobi erst nach dem passenden iOS-Build einschaltet. | `backend/src/utils/polls.js` |
+| 30.11.2026 | Tobi | „Stimmen ansehen“ bei Umfragen nur für den Ersteller; die Anzeige „… sieht, wer wie abstimmt“ hängt am Railway-Schalter `POLL_VOTERS_VISIBLE`, den Tobi erst nach dem passenden iOS-Build einschaltet. | `pollController.js`, `backend/src/utils/polls.js` |
 | 18.11.2026 | Tobi | Partner-Anfragen werden nach 12 Monaten gelöscht (`PARTNER_LEADS_RETENTION_MONTHS`) und mit dem Konto entfernt. | `jobs/partnerLeadsPurge.js` |
 | 17.11.2026 | Tina, Tobi entschied | Stern (pastellgelb) hat jeder Club; der Verified-Haken nur bezahlte Partner-Clubs. | `ProfileClubBubbles.jsx`, `frontend/src/utils/paidPartner.js` |
 | 17.11.2026 | Tobi | Wöchentliche Club-Serien laufen weiter; das Umschalten „wöchentlich wiederholen“ wird nicht geprüft. | `clubController.js` |
@@ -25,10 +25,10 @@ Neueste oben. Quelle im Code mit `rg "<Stichwort>"` finden.
 | 21.09.2026 | — | Pro-Preise 6,99 €/Monat, 29,99 €/6 Monate, 49,99 €/Jahr; Backend ist maßgeblich, App Store Connect muss passen. | `subscriptionController.js`, `README.md` |
 | 03.09.2026 | Tina + Tobi | Bezahl-Events nur als externer Ticket-Link — JAMIE fasst nie Geld an. Pro-Schalter bzw. Partner-Club. | `backend/src/utils/clubGate.js` |
 | 05.08.2026 | Tobi | Zahlungen nur, wenn `PAYMENTS_ENABLED=true` in Railway (fail-closed). iOS/Play zusätzlich `IOS_IAP_ENABLED` / `PLAY_BILLING_ENABLED`; ältere iOS-Bundles dürfen nicht verkaufen (`IOS_IAP_FIRST_FIXED_CLIENT`). | `features.js`, `platform.js` |
+| 04.08.2026 | Tobi/Tina | Startmärkte AT, DE, CH, IT, FR, ES (vorher AT-only, dann AT/DE/CH/IT). Ort wird beim Auswählen gegen die Liste geprüft. | `frontend/src/utils/regions.js`, `backend/src/middleware/geofence.js` |
 | 24.06.2026 | Tina | Empfehlungscodes vergeben **keine** Gratis-Boosts mehr (nur Tracking). | `features.js` `REFERRAL_CREDITS_ENABLED` |
 | 09.06.2026 | — | Deals sind für **alle** sichtbar (kein Pro-Gate), Sichtbarkeit über `visible_until`, eine Einlösung pro Person (`UNIQUE(deal_id, user_id)`). | `dealController.js` |
 | — | — | Treffen wiederholen sich nie wöchentlich (`is_recurring_weekly: false`); nur Club-Events dürfen das. | `CreateGroup.jsx` |
-| — | — | Orte nur in Österreich (Places `country: ['at']`, Prüfung `country === 'AT'`). | `CreateGroup.jsx` |
 | — | — | Kein Admin-Secret; Admin = `users.is_admin` in der DB. | `middleware/auth.js` |
 | — | — | Schema nur über Startup-Migrationen, nie per Hand. | `config/migrations.js` |
 

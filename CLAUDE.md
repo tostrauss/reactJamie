@@ -16,9 +16,18 @@ Aufgabe passt, **bevor** du Code anfasst:
 | `.claude/gehirn/ablaeufe.md` | ein Tester-Befund, ein Release, ein Deploy, ein Backup oder ein Audit ansteht |
 | `.claude/gehirn/entscheidungen.md` | du etwas ändern willst, das nach Absicht aussieht (Zahlungen aus, kein Wochen-Rhythmus …) |
 | `.claude/gehirn/fallen.md` | etwas komisch wirkt oder eine Doku der anderen widerspricht |
+| `.claude/gehirn/offen.md` | du wissen willst, was bis **10.000 Nutzer** noch fehlt, oder eine neue Aufgabe einordnest |
+| `.claude/gehirn/bausessions/` | du eine offene Aufgabe startest: je Punkt eine fertige Startnachricht zum Kopieren |
 
-Fertige Abläufe als Slash-Befehle: `/befund`, `/code-lead-review`, `/release-check`,
-`/gehirn-update`. Für unabhängige Prüfungen gibt es den Agenten `code-lead`.
+Fertige Abläufe als Slash-Befehle: `/bausession`, `/befund`, `/code-lead-review`,
+`/release-check`, `/gehirn-update`. Für unabhängige Prüfungen gibt es den Agenten `code-lead`.
+
+## Ziel
+
+**10.000 Nutzer auf JAMIE.** Was dafür offen ist, steht priorisiert in
+`.claude/gehirn/offen.md`. Wenn du etwas Neues findest, das diesem Ziel im Weg
+steht, trag es dort mit der nächsten freien `B..`-Nummer ein und leg die
+Startnachricht unter `.claude/gehirn/bausessions/` an.
 
 ## Rolle
 
