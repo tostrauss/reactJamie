@@ -26,6 +26,11 @@ vi.mock('../utils/api', () => ({
 const { clubs } = await import('../utils/api');
 const { default: EventDealEditor } = await import('../components/EventDealEditor');
 
+// Tobi 09.12.2026: das feste Datum '2026-12-05' lag seit dem 05.12. in der
+// Vergangenheit — „Sichtbar bis“ hat min=heute, das Formular ließ sich nicht
+// mehr absenden (3 Tests rot). Darum immer ein Tag in der nahen Zukunft.
+const EVENT_DATE = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+
 const DEAL = {
   id: 42, name: 'Café Soleá', deal_label: '1 Punsch gratis', description: null, address: 'Wien', booking_url: null,
   photos: [], visible_until: '2026-12-31T22:59:59.000Z', max_redemptions: 100, redeem_interval: 'once', redeem_days: null,
@@ -36,7 +41,7 @@ const extras = (over = {}) => ({
 });
 const renderEditor = async (data) => {
   if (data !== undefined) partner.getEventExtras.mockResolvedValue({ data });
-  const view = render(<EventDealEditor clubId={7} eventId={90} eventDate="2026-12-05" />);
+  const view = render(<EventDealEditor clubId={7} eventId={90} eventDate={EVENT_DATE} />);
   await act(async () => {});
   return view;
 };
@@ -90,7 +95,7 @@ describe('EventDealEditor — the deal', () => {
     fireEvent.click(screen.getByRole('button', { name: '+ Deal anlegen' }));
     expect(screen.getByRole('form', { name: 'Neuer Deal' })).toBeInTheDocument();
     expect(screen.getByLabelText(/^Name auf der Karte/)).toHaveValue('Café Soleá');
-    expect(screen.getByLabelText(/^Sichtbar bis/)).toHaveValue('2026-12-05');
+    expect(screen.getByLabelText(/^Sichtbar bis/)).toHaveValue(EVENT_DATE);
 
     fireEvent.change(screen.getByLabelText(/^Angebot \(2 Wörter\)/), { target: { value: '1 Punsch gratis' } });
     partner.getEventExtras.mockResolvedValue({ data: extras({ deal: DEAL }) });
@@ -99,7 +104,7 @@ describe('EventDealEditor — the deal', () => {
     expect(partner.saveEventDeal).toHaveBeenCalledTimes(1);
     const [clubId, eventId, payload] = partner.saveEventDeal.mock.calls[0];
     expect([clubId, eventId]).toEqual([7, 90]);
-    expect(payload).toMatchObject({ name: 'Café Soleá', deal_label: '1 Punsch gratis', visible_until: '2026-12-05' });
+    expect(payload).toMatchObject({ name: 'Café Soleá', deal_label: '1 Punsch gratis', visible_until: EVENT_DATE });
     expect(toast.success).toHaveBeenCalledWith('Deal gespeichert');
     // the form is closed and the page shows what the server has now
     expect(screen.queryByRole('form')).not.toBeInTheDocument();

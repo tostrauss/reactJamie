@@ -80,7 +80,20 @@ export default [
     languageOptions: { globals: { ...globals.serviceworker, ...globals.worker } },
   },
 
-  // ── Vitest tests (config has globals: true) ───────────────────────────
+  // ── Node-Werkzeuge (CommonJS) ─────────────────────────────────────────
+  // Tobi 09.12.2026: shot/run.cjs (Puppeteer, Paywall-Screenshots für App Store
+  // Connect) lief mit Browser-Globals → 19 × no-undef, CI rot seit 02.12.
+  // Eigener Block statt Ignore, damit echte Fehler im Skript sichtbar bleiben.
+  // `document` kommt dazu, weil page.evaluate()-Callbacks im Browser laufen.
+  {
+    files: ['shot/**/*.cjs'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { ...globals.node, document: 'readonly' },
+    },
+  },
+
+  // ── Vitest tests (config has globals: true)───────────────────────────
   {
     files: ['**/*.{test,spec}.{js,jsx}', '**/__tests__/**'],
     languageOptions: {
