@@ -55,6 +55,9 @@ Der Code gewinnt immer. Gefundene Abweichungen beim Anfassen gleich mit korrigie
   erhöht. Ein Timeout unter Last ist meist kein echter Fehler — einzeln erneut laufen lassen.
 - Backend-Mocks antworten über SQL-Tags. Ändert sich das Tag oder der SQL-Text,
   bekommt der Test still `rows: []` — erst den Mock prüfen, dann den Code.
+- Tests mit festem Datum faulen: `EventDealEditor.test.jsx` nutzte `2026-12-05`
+  als Event-Datum; ab dem 05.12. verbot `min=heute` am „Sichtbar bis“-Feld das
+  Absenden (3 Tests rot, Tobi 09.12.2026). Immer relativ zu `Date.now()` rechnen.
 - Der Smoke-Test braucht Docker (`npm run test:smoke:local`) oder ein
   `SMOKE_DATABASE_URL`.
 

@@ -76,5 +76,8 @@
     "cap:add:android": "npx cap add android",
     "cap:open:android": "npx cap open android",
     "cap:build:android": "vite build && npx cap sync android"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
   }
 }
