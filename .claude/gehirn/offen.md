@@ -29,7 +29,7 @@ echter Stand nur in Railway, App Store Connect oder bei Tobi sichtbar.
 | ~~B01~~ | ~~CI wieder grün~~ ([PR 35](https://github.com/tostrauss/reactJamie/pull/35), 09.12.2026) | | | |
 | ~~B02~~ | ~~Backend-`npm audit`: high/critical geschlossen~~ ([PR 34](https://github.com/tostrauss/reactJamie/pull/34), 09.12.2026) | | | |
 | ~~B17~~ | ~~Frontend `npm audit`: high/critical geschlossen~~ ([PR 35](https://github.com/tostrauss/reactJamie/pull/35), 09.12.2026) | | | |
-| ~~B03~~ | ~~Produktionsbetrieb prüfen: Karte „Betrieb“ in `/admin`, `betrieb.md`~~ (PR_LINK, 09.12.2026) | | | |
+| ~~B03~~ | ~~Produktionsbetrieb prüfen: Karte „Betrieb“ in `/admin`, `betrieb.md`~~ ([PR 38](https://github.com/tostrauss/reactJamie/pull/38), 09.12.2026) | | | |
 
 ## P1 — Wachstumsschleife (größter Hebel)
 
