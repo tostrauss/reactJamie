@@ -20,6 +20,7 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import { generalLimiter, authLimiter } from './middleware/rateLimiter.js';
 import { sanitizeInputs } from './middleware/sanitize.js';
 import { finalErrorHandler } from './middleware/errors.js';
+import publicRoutes from './routes/publicRoutes.js';
 import { renderIndexFor } from './utils/linkPreview.js';
 
 // Fix for __dirname in ES Modules
@@ -475,6 +476,7 @@ app.use('/api/deals', dealRoutes);
 app.use('/api/suggestions', suggestionRoutes);
 app.use('/api/feature-interest', featureInterestRoutes);
 app.use('/api/feedback', feedbackRoutes);
+app.use('/api/public', publicRoutes);
 // Same-origin image proxy (R2 passthrough) — deliberately OUTSIDE /api so the
 // general API rate limiter never throttles image loads (a feed page renders
 // dozens of them). Mounted before the SPA fallback so GET /media/* never
