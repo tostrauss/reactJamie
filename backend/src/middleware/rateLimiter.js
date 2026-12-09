@@ -185,6 +185,20 @@ export const publicFormLimiter = rateLimit({
   message: { error: 'Zu viele Anfragen. Bitte versuche es später erneut.' }
 });
 
+// Öffentliche Vorschau ohne Login (B07, Tobi 09.12.2026): eigener Eimer pro IP,
+// damit ein Link, der im Gruppenchat viral geht, weder den allgemeinen Eimer
+// noch Login/Registrierung hinter derselben Mobilfunk-NAT verbraucht. Die
+// Antworten sind 2 Minuten im Server-Cache, die DB sieht davon wenig.
+export const publicPreviewLimiter = rateLimit({
+  ...SHARED,
+  windowMs: 60 * 1000,
+  max: disabled ? 10000 : 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: makeStore('rl:pubpreview:'),
+  message: { error: 'Zu viele Anfragen. Bitte versuche es gleich erneut.' }
+});
+
 // Registration flow: 600 attempts/hour per IP (raised from 200 for the 2M2M
 // TV-spike scenario, 2026-08-04: thousands of viewers behind a handful of
 // carrier-NAT IPv4s signing up in the ~30min after airing; a full signup

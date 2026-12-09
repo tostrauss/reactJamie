@@ -2968,7 +2968,28 @@
     "textBrowser": "You're missing messages and join requests. In the address bar, tap the icon in front of the address › Permissions › Notifications › Allow.",
     "later": "Later"
   },
+  "publicPreview": {
+    "join": "Join in",
+    "login": "I already have an account",
+    "spotsLeft_one": "{{count}} spot left",
+    "spotsLeft_other": "{{count}} spots left",
+    "full": "Fully booked",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "going_one": "{{count}} person going",
+    "going_other": "{{count}} people going",
+    "byClub": "By {{club}}",
+    "privateGroup": "This meetup is private",
+    "privateClub": "This club is private",
+    "privateHint": "Sign in to see whether you can join.",
+    "cancelled": "This meetup was cancelled",
+    "gone": "This listing no longer exists",
+    "discover": "Discover JAMIE",
+    "privacy": "Privacy",
+    "imprint": "Legal notice"
+  },
   "errors": {
+    "PUBLIC_NOT_FOUND": "This listing no longer exists.",
     "generic": "That did not work. Please try again.",
     "network": "No connection. Check your internet and try again.",
     "EMAIL_TAKEN": "This email address is already registered.",

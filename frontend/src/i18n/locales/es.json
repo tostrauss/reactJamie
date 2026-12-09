@@ -2968,7 +2968,28 @@
     "textBrowser": "Te pierdes mensajes y solicitudes de ingreso. En la barra de direcciones, toca el icono delante de la dirección › Permisos › Notificaciones › Permitir.",
     "later": "Más tarde"
   },
+  "publicPreview": {
+    "join": "Unirme",
+    "login": "Ya tengo una cuenta",
+    "spotsLeft_one": "Queda {{count}} plaza",
+    "spotsLeft_other": "Quedan {{count}} plazas",
+    "full": "Completo",
+    "members_one": "{{count}} miembro",
+    "members_other": "{{count}} miembros",
+    "going_one": "{{count}} persona se apunta",
+    "going_other": "{{count}} personas se apuntan",
+    "byClub": "De {{club}}",
+    "privateGroup": "Este encuentro es privado",
+    "privateClub": "Este club es privado",
+    "privateHint": "Inicia sesión para ver si puedes unirte.",
+    "cancelled": "Este encuentro se ha cancelado",
+    "gone": "Esta entrada ya no existe",
+    "discover": "Descubrir JAMIE",
+    "privacy": "Privacidad",
+    "imprint": "Aviso legal"
+  },
   "errors": {
+    "PUBLIC_NOT_FOUND": "Esta entrada ya no existe.",
     "generic": "No ha funcionado. Inténtalo de nuevo.",
     "network": "Sin conexión. Comprueba tu internet e inténtalo de nuevo.",
     "EMAIL_TAKEN": "Este correo electrónico ya está registrado.",
