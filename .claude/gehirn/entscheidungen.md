@@ -6,6 +6,7 @@ Neueste oben. Quelle im Code mit `rg "<Stichwort>"` finden.
 
 | Datum | Wer | Entscheidung | Wo im Code |
 |---|---|---|---|
+| 09.12.2026 | Tobi | Website jamie-app.com minimalistisch: Shrinking Hero mit Foto (`website/img/jamie-hero.jpg`), keine Verläufe, kein Glow, keine Emoji, keine Phone-Mockups. Texte in fünf Sprachen in `website/i18n.js`. JAMIE ist live im App Store und bei Google Play → Website ohne Waitlist, „App laden“ führt je nach Gerät in den passenden Store. | `website/`, `websiteI18n.test.js` |
 | 09.12.2026 | Tobi | Die To-do-Karte wird von Agenten gefüttert: `research-wachstum` und `research-technik` tragen höchstens 3 belegte Punkte pro Lauf mit Herkunftsmarke ein, `bausession` arbeitet einen Punkt bis zum PR ab. Alle drei laufen mit Sonnet (Tokens sparen); kein Agent merged. | `.claude/agents/`, `utils/planStatus.js` |
 | 09.12.2026 | Tobi | Ganz oben in `/admin` steht „To-do bis 10.000“: nur die offenen Punkte aus `offen.md`; ein heute erledigter Punkt bleibt mit Haken stehen, ab dem nächsten Tag (Wiener Zeit) ist er weg. Keine App-Kennzahlen in dieser Karte. Quelle ist `offen.md` auf `main`, live von GitHub gelesen (10 min Cache). Pro steht direkt darunter. | `AdminTodoSection.jsx`, `adminTodoController.js`, `utils/planStatus.js` |
 | 02.12.2026 | Tina | Karten und „Demnächst dabei“ zeigen nur Bezirk/Stadt, nie Straße oder Lokal. | `frontend/src/utils/place.js` |

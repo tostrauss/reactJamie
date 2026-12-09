@@ -11,7 +11,7 @@ reactJamie/
 ├── twa/                Android Trusted Web Activity (Skripte 1–5, RUNBOOK.md)
 ├── store/              Store-Texte, IAP-/StoreKit-/Play-/Stripe-Anleitungen
 ├── loadtest/           HTTP- und Socket-Lasttests
-├── website/, marketing/ Landingpage und Material
+├── website/, marketing/ Landingpage (statisch: index.html + i18n.js + img/) und Material
 ├── Dockerfile          Multi-Stage: baut Frontend, Express liefert es aus (Railway)
 ├── railway.toml        Deploy-Konfiguration, Healthcheck GET /api/health
 └── .github/workflows/  ci.yml, ios-build.yml (Mac in der Cloud), backup.yml (täglich)
