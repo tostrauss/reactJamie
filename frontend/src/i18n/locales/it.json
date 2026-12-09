@@ -3013,7 +3013,8 @@
     "JOIN_CAP_REACHED": "Hai già raggiunto il limite di due adesioni a questo club.",
     "DAILY_JOIN_LIMIT": "Oggi ti sei già unito a {{limit}} gruppi. Domani potrai unirti di nuovo a un nuovo gruppo.",
     "DAILY_CREATE_LIMIT": "Oggi hai già creato {{limit}} incontri. Da domani potrai crearne di nuovi.",
-    "TODO_UNAVAILABLE": "La lista delle cose da fare non è raggiungibile ora. Riprova tra qualche minuto."
+    "TODO_UNAVAILABLE": "La lista delle cose da fare non è raggiungibile ora. Riprova tra qualche minuto.",
+    "INVITE_HINT_UNAVAILABLE": "Al momento non è possibile. Riprova tra poco."
   },
   "dailyLimit": {
     "title": "Limite giornaliero raggiunto",
@@ -3049,6 +3050,23 @@
     "shareTitle": "Unisciti a JAMIE",
     "shareText": "Sono su JAMIE e vado a incontri vicino a me. Unisciti anche tu!",
     "copied": "Link copiato",
-    "failed": "Condivisione non riuscita"
+    "failed": "Condivisione non riuscita",
+    "badges": {
+      "title": "Badge per gli inviti",
+      "name1": "Primo ospite",
+      "name5": "Cerchia di amici",
+      "name10": "Calamita",
+      "done": "ottenuto",
+      "stepFmt": "da {{n}}",
+      "earnedAria": "Badge {{name}}: ottenuto",
+      "lockedAria": "Badge {{name}}: da {{n}} invitati",
+      "toNext_one": "Ancora {{count}} invito per {{emoji}}",
+      "toNext_other": "Ancora {{count}} inviti per {{emoji}}"
+    }
+  },
+  "inviteHint": {
+    "title": "Era il tuo primo incontro! 🎉",
+    "body": "Con gli amici è più divertente. Condividi il tuo link: gli inviti fanno guadagnare badge.",
+    "never": "Non mostrare più"
   }
 }

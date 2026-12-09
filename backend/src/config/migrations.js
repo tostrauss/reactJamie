@@ -2457,6 +2457,14 @@ const runStartupMigrations = async () => {
     if (marked > 0) console.log(`   [system-kind] marked ${marked} old join/leave lines`);
   });
 
+  // „Freunde einladen“-Hinweis (B18, Tobi 09.12.2026): wer ihn geschlossen hat,
+  // bekommt ihn nie wieder (controllers/inviteHintController.js).
+  await migrate('invite_hint_dismissals (2026-12-09)', () => db.query(`
+    CREATE TABLE IF NOT EXISTS invite_hint_dismissals (
+      user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`));
+
   // ── Post-migration schema assertion ────────────────────────────────────
   // The server accepts traffic BEFORE migrations finish (listen → migrate),
   // so health stays green during the boot window; only a PROVEN-broken

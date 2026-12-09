@@ -3013,7 +3013,8 @@
     "JOIN_CAP_REACHED": "Du bist diesem Club bereits zweimal beigetreten und kannst ihm nicht erneut beitreten.",
     "DAILY_JOIN_LIMIT": "Du bist heute schon {{limit}} Gruppen beigetreten. Morgen kannst du wieder einer neuen Gruppe beitreten.",
     "DAILY_CREATE_LIMIT": "Du hast heute schon {{limit}} Treffen erstellt. Ab morgen kannst du neue erstellen.",
-    "TODO_UNAVAILABLE": "Die To-do-Liste ist gerade nicht erreichbar. Versuch es in ein paar Minuten noch einmal."
+    "TODO_UNAVAILABLE": "Die To-do-Liste ist gerade nicht erreichbar. Versuch es in ein paar Minuten noch einmal.",
+    "INVITE_HINT_UNAVAILABLE": "Das geht gerade nicht – bitte versuch es gleich noch einmal."
   },
   "dailyLimit": {
     "title": "Tageslimit erreicht",
@@ -3049,6 +3050,23 @@
     "shareTitle": "Komm zu JAMIE",
     "shareText": "Ich bin bei JAMIE und gehe dort zu Treffen in der Nähe. Komm doch auch dazu!",
     "copied": "Link kopiert",
-    "failed": "Teilen hat nicht geklappt"
+    "failed": "Teilen hat nicht geklappt",
+    "badges": {
+      "title": "Abzeichen fürs Einladen",
+      "name1": "Erster Gast",
+      "name5": "Freundeskreis",
+      "name10": "Magnet",
+      "done": "erreicht",
+      "stepFmt": "ab {{n}}",
+      "earnedAria": "Abzeichen {{name}}: erreicht",
+      "lockedAria": "Abzeichen {{name}}: ab {{n}} Eingeladenen",
+      "toNext_one": "Noch {{count}} Eingeladener bis {{emoji}}",
+      "toNext_other": "Noch {{count}} Eingeladene bis {{emoji}}"
+    }
+  },
+  "inviteHint": {
+    "title": "Das war dein erstes Treffen! 🎉",
+    "body": "Mit Freunden macht es mehr Spaß. Teile deinen Link – für Einladungen gibt es Abzeichen.",
+    "never": "Nicht mehr zeigen"
   }
 }

@@ -5,6 +5,7 @@ import {
 } from '../controllers/hallOfFameController.js';
 import { setMyClubOrder } from '../controllers/clubController.js';
 import { getMyCommunityNudges, dismissCommunityNudge } from '../controllers/communityNudgeController.js';
+import { getMyInviteHint, dismissInviteHint } from '../controllers/inviteHintController.js';
 import { authenticate } from '../middleware/auth.js';
 import { userSearchLimiter } from '../middleware/rateLimiter.js';
 
@@ -25,6 +26,9 @@ router.put('/me/clubs/order', authenticate, setMyClubOrder);
 // its X. Literal /me paths, registered before /:id.
 router.get('/me/community-nudges', authenticate, getMyCommunityNudges);
 router.post('/me/community-nudges/:clubId/dismiss', authenticate, dismissCommunityNudge);
+// „Freunde einladen“-Hinweis nach dem ersten Treffen (B18, 09.12.2026).
+router.get('/me/invite-hint', authenticate, getMyInviteHint);
+router.post('/me/invite-hint/dismiss', authenticate, dismissInviteHint);
 // Events someone took part in — own (id "me") or another profile's public ones.
 router.get('/:id/hall-of-fame', authenticate, getUserHallOfFame);
 router.get('/:id', authenticate, getUserById);

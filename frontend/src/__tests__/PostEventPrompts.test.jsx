@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
     submitRating: vi.fn(), dismissRating: vi.fn(),
   },
   communityNudgeApi: { getMine: vi.fn(), dismiss: vi.fn() },
+  inviteHintApi: { getMine: vi.fn(), dismiss: vi.fn() },
   friends: { sendRequest: vi.fn(), respondRequest: vi.fn() },
   users: {},
 }));
@@ -64,7 +65,7 @@ const renderAt = async (entry = '/home', props = {}) => {
 const where = () => screen.getByTestId('where').textContent;
 const calls = () => [
   api.reviews.getPending, api.postEventApi.getConnectPending,
-  api.postEventApi.getRatingsPending, api.communityNudgeApi.getMine,
+  api.postEventApi.getRatingsPending, api.communityNudgeApi.getMine, api.inviteHintApi.getMine,
 ].map((fn) => fn.mock.calls.length);
 const comeBack = async () => {
   await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
@@ -79,6 +80,8 @@ beforeEach(() => {
   api.postEventApi.getConnectPending.mockImplementation(() => ok([]));
   api.postEventApi.getRatingsPending.mockImplementation(() => ok([]));
   api.communityNudgeApi.getMine.mockImplementation(() => ok([]));
+  api.inviteHintApi.getMine.mockImplementation(() => ok([]));
+  api.inviteHintApi.dismiss.mockImplementation(() => ok({ success: true }));
   api.postEventApi.dismissConnect.mockImplementation(() => ok({ success: true }));
   api.postEventApi.dismissRating.mockImplementation(() => ok({ success: true }));
   api.postEventApi.submitRating.mockImplementation(() => ok({ success: true }));
@@ -87,19 +90,20 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); });
 
 describe('nextPrompt — one dialog at a time, in a fixed order', () => {
-  const full = { reviews: [1], connect: [1], ratings: [1], community: [1] };
+  const full = { reviews: [1], connect: [1], ratings: [1], community: [1], invite: [1] };
 
   it('review before connect before rating before the community card', () => {
-    expect(PROMPT_ORDER).toEqual(['reviews', 'connect', 'ratings', 'community']);
+    expect(PROMPT_ORDER).toEqual(['reviews', 'connect', 'ratings', 'community', 'invite']);
     expect(nextPrompt(full, { pathname: '/home' })).toBe('reviews');
     expect(nextPrompt({ ...full, reviews: [] }, { pathname: '/home' })).toBe('connect');
     expect(nextPrompt({ ...full, reviews: [], connect: [] }, { pathname: '/home' })).toBe('ratings');
     expect(nextPrompt({ ...full, reviews: [], connect: [], ratings: [] }, { pathname: '/home' })).toBe('community');
-    expect(nextPrompt({ reviews: [], connect: [], ratings: [], community: [] }, { pathname: '/home' })).toBeNull();
+    expect(nextPrompt({ ...full, reviews: [], connect: [], ratings: [], community: [] }, { pathname: '/home' })).toBe('invite');
+    expect(nextPrompt({ reviews: [], connect: [], ratings: [], community: [], invite: [] }, { pathname: '/home' })).toBeNull();
   });
 
   it('the community card only on the home screen, and only one per session', () => {
-    const only = { reviews: [], connect: [], ratings: [], community: [1] };
+    const only = { reviews: [], connect: [], ratings: [], community: [1], invite: [] };
     expect(nextPrompt(only, { pathname: '/home' })).toBe('community');
     expect(nextPrompt(only, { pathname: '/profile' })).toBeNull();
     expect(nextPrompt(only, { pathname: '/group/5' })).toBeNull();
@@ -118,25 +122,25 @@ describe('nextPrompt — one dialog at a time, in a fixed order', () => {
 describe('PostEventPrompts — when the lists are fetched', () => {
   it('once the user is known: all four lists, each exactly once', async () => {
     await renderAt();
-    expect(calls()).toEqual([1, 1, 1, 1]);
+    expect(calls()).toEqual([1, 1, 1, 1, 1]);
   });
 
   it('no user, or a guest: nothing is fetched', async () => {
     await renderAt('/home', { user: null });
     await renderAt('/home', { user: { id: 3, isGuest: true } });
-    expect(calls()).toEqual([0, 0, 0, 0]);
+    expect(calls()).toEqual([0, 0, 0, 0, 0]);
   });
 
   // S4: back in the foreground the questions are looked up again — throttled.
   it('returning to the app within 5 minutes fetches nothing; after 5 minutes it does', async () => {
     await renderAt();
-    expect(calls()).toEqual([1, 1, 1, 1]);
+    expect(calls()).toEqual([1, 1, 1, 1, 1]);
     vi.setSystemTime(new Date(Date.now() + CHECK_EVERY_MS - 1000));
     await comeBack();
-    expect(calls()).toEqual([1, 1, 1, 1]);
+    expect(calls()).toEqual([1, 1, 1, 1, 1]);
     vi.setSystemTime(new Date(Date.now() + 2000));
     await comeBack();
-    expect(calls()).toEqual([2, 2, 2, 2]);
+    expect(calls()).toEqual([2, 2, 2, 2, 2]);
   });
 
   it('a hidden tab does not fetch', async () => {
@@ -144,7 +148,7 @@ describe('PostEventPrompts — when the lists are fetched', () => {
     vi.setSystemTime(new Date(Date.now() + CHECK_EVERY_MS + 1000));
     const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
     await comeBack();
-    expect(calls()).toEqual([1, 1, 1, 1]);
+    expect(calls()).toEqual([1, 1, 1, 1, 1]);
     visibility.mockRestore();
   });
 
@@ -162,13 +166,13 @@ describe('PostEventPrompts — when the lists are fetched', () => {
       </MemoryRouter>,
     );
     await act(async () => {});
-    expect(calls()).toEqual([1, 1, 1, 1]);
+    expect(calls()).toEqual([1, 1, 1, 1, 1]);
     // The creator's question fell due meanwhile; ten seconds later the push is tapped.
     api.reviews.getPending.mockImplementation(() => ok([review(12, 'Spieleabend')]));
     vi.setSystemTime(new Date(Date.now() + 10_000));
     await act(async () => { fireEvent.click(screen.getByText('push')); });
     await act(async () => {});
-    expect(calls()).toEqual([2, 2, 2, 2]);
+    expect(calls()).toEqual([2, 2, 2, 2, 2]);
     expect(where()).toBe('/home?tab=clubs');          // only OUR parameter is removed
     expect(reviewTitle()).toBe('Spieleabend');
   });
@@ -184,7 +188,7 @@ describe('PostEventPrompts — when the lists are fetched', () => {
   it('?connect=1 on an event page fetches at once and cleans the URL too', async () => {
     await renderAt('/group/41?connect=1');
     expect(where()).toBe('/group/41');
-    expect(calls()).toEqual([1, 1, 1, 1]);
+    expect(calls()).toEqual([1, 1, 1, 1, 1]);
   });
 
   it('another parameter is none of our business', async () => {
@@ -460,5 +464,33 @@ describe('PostEventPrompts — each list stands alone', () => {
       api.postEventApi = postEventApi;
       api.communityNudgeApi = communityNudgeApi;
     }
+  });
+});
+
+describe('invite — „Freunde einladen“ nach dem ersten Treffen (B18)', () => {
+  const hint = { referral_code: 'JAMIE-AB12CD34' };
+  const hintTitle = () => screen.queryByTestId('invite-hint')?.querySelector('h2')?.textContent ?? null;
+
+  it('kommt zuletzt: erst die Frage, dann der Hinweis', async () => {
+    api.reviews.getPending.mockImplementation(() => ok([review(12, 'Spieleabend')]));
+    api.inviteHintApi.getMine.mockImplementation(() => ok([hint]));
+    await renderAt('/profile');
+    expect(reviewTitle()).toBe('Spieleabend');
+    expect(hintTitle()).toBeNull();
+  });
+
+  it('zeigt den Hinweis, „Nicht mehr zeigen“ merkt es auf dem Server und schließt', async () => {
+    api.inviteHintApi.getMine.mockImplementation(() => ok([hint]));
+    await renderAt('/profile');
+    expect(hintTitle()).toBe('Das war dein erstes Treffen! 🎉');
+    await act(async () => { fireEvent.click(screen.getByText('Nicht mehr zeigen')); });
+    expect(api.inviteHintApi.dismiss).toHaveBeenCalledTimes(1);
+    expect(hintTitle()).toBeNull();
+  });
+
+  it('ohne Hinweis vom Server (oder bei Fehler) bleibt alles still', async () => {
+    api.inviteHintApi.getMine.mockImplementation(() => Promise.reject(new Error('404')));
+    await renderAt('/profile');
+    expect(hintTitle()).toBeNull();
   });
 });

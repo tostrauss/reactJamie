@@ -3013,7 +3013,8 @@
     "JOIN_CAP_REACHED": "Ya te has unido a este club dos veces y no puedes volver a unirte.",
     "DAILY_JOIN_LIMIT": "Hoy ya te has unido a {{limit}} grupos. Mañana podrás unirte de nuevo a un grupo.",
     "DAILY_CREATE_LIMIT": "Hoy ya has creado {{limit}} encuentros. A partir de mañana podrás crear nuevos.",
-    "TODO_UNAVAILABLE": "La lista de pendientes no está disponible ahora. Inténtalo de nuevo en unos minutos."
+    "TODO_UNAVAILABLE": "La lista de pendientes no está disponible ahora. Inténtalo de nuevo en unos minutos.",
+    "INVITE_HINT_UNAVAILABLE": "Ahora mismo no es posible. Inténtalo de nuevo en un momento."
   },
   "dailyLimit": {
     "title": "Límite diario alcanzado",
@@ -3049,6 +3050,23 @@
     "shareTitle": "Únete a JAMIE",
     "shareText": "Estoy en JAMIE y voy a quedadas cerca de mí. ¡Únete!",
     "copied": "Enlace copiado",
-    "failed": "No se pudo compartir"
+    "failed": "No se pudo compartir",
+    "badges": {
+      "title": "Insignias por invitar",
+      "name1": "Primer invitado",
+      "name5": "Círculo de amigos",
+      "name10": "Imán",
+      "done": "conseguida",
+      "stepFmt": "desde {{n}}",
+      "earnedAria": "Insignia {{name}}: conseguida",
+      "lockedAria": "Insignia {{name}}: desde {{n}} invitados",
+      "toNext_one": "Falta {{count}} invitación para {{emoji}}",
+      "toNext_other": "Faltan {{count}} invitaciones para {{emoji}}"
+    }
+  },
+  "inviteHint": {
+    "title": "¡Ese fue tu primer encuentro! 🎉",
+    "body": "Con amigos es más divertido. Comparte tu enlace: las invitaciones dan insignias.",
+    "never": "No volver a mostrar"
   }
 }
