@@ -73,6 +73,7 @@ const GoogleCallback = lazyWithReload(() => import('./pages/GoogleCallback'));
 const DealDetail     = lazyWithReload(() => import('./pages/DealDetail'));
 const DealRedeem     = lazyWithReload(() => import('./pages/DealRedeem'));
 const Help           = lazyWithReload(() => import('./pages/Help'));
+const ReferralLanding = lazyWithReload(() => import('./pages/ReferralLanding'));
 const BlockedUsers   = lazyWithReload(() => import('./pages/BlockedUsers'));
 
 // Styles
@@ -688,6 +689,7 @@ function AppRoutes() {
         <Routes>
           {/* Auth */}
           <Route path="/login" element={<AuthRoute><Login /></AuthRoute>} />
+          <Route path="/r/:code" element={<ReferralLanding />} />
           <Route path="/register" element={<AuthRoute newUserAware><Register /></AuthRoute>} />
           {/* /welcome removed — AppIntro after login covers the same flow.
               Redirect kept so any cached link / external reference still works. */}

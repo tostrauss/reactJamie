@@ -2978,5 +2978,17 @@
     "joinedBody": "Dis vite bonjour 👋",
     "joinedCta": "Dire bonjour",
     "later": "Plus tard"
+  },
+  "invite": {
+    "title": "Inviter des amis",
+    "intro": "Partage ton lien personnel. Celui qui s’inscrit avec n’a pas besoin de saisir de code.",
+    "codeLabel": "Ton code",
+    "count_one": "{{count}} ami est arrivé grâce à toi",
+    "count_other": "{{count}} amis sont arrivés grâce à toi",
+    "share": "Partager le lien",
+    "shareTitle": "Rejoins JAMIE",
+    "shareText": "Je suis sur JAMIE et je vais à des rencontres près de chez moi. Rejoins-moi !",
+    "copied": "Lien copié",
+    "failed": "Le partage a échoué"
   }
 }

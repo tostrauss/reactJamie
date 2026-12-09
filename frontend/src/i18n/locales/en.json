@@ -2978,5 +2978,17 @@
     "joinedBody": "Say a quick hello 👋",
     "joinedCta": "Say hello",
     "later": "Later"
+  },
+  "invite": {
+    "title": "Invite friends",
+    "intro": "Share your personal link. Anyone who joins through it does not have to type a code.",
+    "codeLabel": "Your code",
+    "count_one": "{{count}} friend joined through you",
+    "count_other": "{{count}} friends joined through you",
+    "share": "Share link",
+    "shareTitle": "Join JAMIE",
+    "shareText": "I am on JAMIE and go to meetups nearby. Come join me!",
+    "copied": "Link copied",
+    "failed": "Sharing did not work"
   }
 }
