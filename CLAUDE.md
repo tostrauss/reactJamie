@@ -13,6 +13,7 @@ Aufgabe passt, **bevor** du Code anfasst:
 | `.claude/gehirn/produkt.md` | du wissen musst, was ein Treffen, Club, Deal, Boost oder Pro ist und wer entscheidet |
 | `.claude/gehirn/architektur.md` | du eine Datei, einen Endpoint, einen Job oder einen Datenfluss suchst |
 | `.claude/gehirn/konventionen.md` | du Code, Tests, Texte oder einen Commit schreibst (also immer) |
+| `.claude/gehirn/betrieb.md` | du prüfen willst, ob Redis, DB-Pool, Push, Moderation, Backup für Wachstum bereit sind (Karte „Betrieb“ in `/admin`) |
 | `.claude/gehirn/ablaeufe.md` | ein Tester-Befund, ein Release, ein Deploy, ein Backup oder ein Audit ansteht |
 | `.claude/gehirn/entscheidungen.md` | du etwas ändern willst, das nach Absicht aussieht (Zahlungen aus, kein Wochen-Rhythmus …) |
 | `.claude/gehirn/fallen.md` | etwas komisch wirkt oder eine Doku der anderen widerspricht |

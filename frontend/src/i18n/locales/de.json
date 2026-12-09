@@ -2553,7 +2553,8 @@
       "feedbackFmt": "App-Feedback ({{count}})",
       "reportsFmt": "Meldungen ({{count}} offen)",
       "pro": "JAMIE Pro",
-      "todo": "To-do bis 10.000"
+      "todo": "To-do bis 10.000",
+      "ops": "Betrieb"
     },
     "feedback": {
       "empty": "Noch kein Feedback eingegangen.",
@@ -2895,6 +2896,44 @@
         "gehirn": "Gehirn",
         "research-wachstum": "Research Wachstum",
         "research-technik": "Research Technik"
+      }
+    },
+    "ops": {
+      "allGood": "Alles in Ordnung",
+      "warnFmt": "{{count}} Hinweise",
+      "yes": "Ja",
+      "no": "Nein",
+      "unknown": "unbekannt",
+      "poolFmt": "{{total}} offen · {{idle}} frei · {{waiting}} wartend · max {{max}} von {{db}} DB-Verbindungen",
+      "paymentsOn": "an",
+      "paymentsOff": "aus",
+      "loadError": "Betriebsstatus nicht erreichbar",
+      "rows": {
+        "redis": "Redis verbunden",
+        "pool": "Datenbank-Pool",
+        "apns": "iOS-Push (APNs)",
+        "vapid": "Web-Push (VAPID)",
+        "imageMod": "Bildmoderation",
+        "textMod": "Textmoderation",
+        "sentry": "Sentry",
+        "resend": "E-Mail (Resend)",
+        "backup": "Backup eingerichtet",
+        "payments": "Zahlungen"
+      },
+      "checks": {
+        "REDIS_MISSING": "Kein Redis: nur eine Replika erlaubt.",
+        "REDIS_DOWN": "Redis ist konfiguriert, aber nicht verbunden.",
+        "REDIS_NOT_REQUIRED": "REQUIRE_REDIS ist nicht gesetzt: der Start würde ohne Redis nicht blockiert.",
+        "POOL_EXCEEDS_DB": "Pool zu groß für die Datenbank: DB_POOL_MAX × Replikas muss unter max_connections − 10 bleiben.",
+        "POOL_WAITING": "Anfragen warten auf eine DB-Verbindung.",
+        "APNS_OFF": "iOS-Push ist aus.",
+        "VAPID_OFF": "Web-Push ist aus.",
+        "IMAGE_MODERATION_OFF": "Bildmoderation ist aus.",
+        "TEXT_MODERATION_OFF": "Textmoderation ist aus.",
+        "SENTRY_OFF": "Sentry ist aus: Fehler bleiben unsichtbar.",
+        "RESEND_OFF": "Kein E-Mail-Schlüssel: keine Bestätigungs- und Reset-Mails.",
+        "FRONTEND_URL_MISSING": "FRONTEND_URL fehlt.",
+        "BACKUP_OFF": "Backup nicht eingerichtet."
       }
     }
   },
