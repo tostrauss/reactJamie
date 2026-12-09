@@ -26,7 +26,7 @@ echter Stand nur in Railway, App Store Connect oder bei Tobi sichtbar.
 
 | ID | Was | Warum für 10.000 | Beleg | Aufwand |
 |---|---|---|---|---|
-| [B01](bausessions/B01-ci-gruen.md) | CI wieder grün: Frontend-Lint scheitert an `frontend/shot/run.cjs` (19 × `no-undef`) | Solange `main` rot ist, fällt jeder echte Fehler nicht mehr auf | ✅ CI-Lauf auf `main` vom 02.12. und PR 32 | S |
+| ~~B01~~ | ~~CI wieder grün~~ ([PR 35](https://github.com/tostrauss/reactJamie/pull/35), 09.12.2026) — Frontend; Backend-Audit bleibt B02 | Solange `main` rot ist, fällt jeder echte Fehler nicht mehr auf | ✅ CI-Lauf auf `main` vom 02.12. und PR 32 | S |
 | [B02](bausessions/B02-sicherheitsluecken-abhaengigkeiten.md) | `npm audit`: Backend 12 high / 2 critical (body-parser, compression, multer, ws, fast-xml-parser) | DoS-Lücken in genau den Teilen, die bei Last zuerst brechen (Uploads, Kompression, WebSockets) | ✅ CI-Log | M |
 | [B03](bausessions/B03-betrieb-pruefen.md) | Produktionsbetrieb verifizieren: Redis, `DB_POOL_MAX` × Replikas, APNs, Sightengine, OpenAI-Moderation, Resend-Plan, Managed Backups, Sentry | Audit 15.09. und 2M2M-Doku lassen das ausdrücklich offen; ohne Redis darf nur **eine** Replika laufen | 🔎 Railway | S (+ Tobi in Railway) |
 
