@@ -49,6 +49,7 @@ const ChatPage = lazyWithReload(() => import('./pages/ChatPage'));
 const DirectMessagePage = lazyWithReload(() => import('./pages/DirectMessagePage'));
 const GroupDetail = lazyWithReload(() => import('./pages/GroupDetail'));
 const ClubDetail = lazyWithReload(() => import('./pages/ClubDetail'));
+const PublicPreview = lazyWithReload(() => import('./pages/PublicPreview'));
 const Events = lazyWithReload(() => import('./pages/Events'));
 const ClubMembers = lazyWithReload(() => import('./pages/ClubMembers'));
 const CreateGroup = lazyWithReload(() => import('./pages/CreateGroup'));
@@ -128,6 +129,16 @@ const ProtectedRoute = ({ children }) => {
   if (user) return children;
   savePendingTarget(target);
   return <Navigate to="/login" replace state={{ from: target }} />;
+};
+
+// Tobi 09.12.2026 (B07): Nicht-Nutzer sehen unter /group/:id und /club/:id eine
+// schlanke Vorschau mit „Mitmachen“ statt sofort das Login; eingeloggte Nutzer
+// bekommen wie bisher die volle Seite.
+const PublicOrProtected = ({ kind, children }) => {
+  const { user, loading } = useContext(AuthContext);
+  if (loading) return <PageLoader />;
+  if (user) return <ProtectedRoute>{children}</ProtectedRoute>;
+  return <Suspense fallback={<PageLoader />}><PublicPreview kind={kind} /></Suspense>;
 };
 
 const AuthRoute = ({ children, newUserAware = false }) => {
@@ -719,7 +730,7 @@ function AppRoutes() {
           <Route path="/dm/:userId" element={<ProtectedRoute><DirectMessagePage /></ProtectedRoute>} />
 
           {/* Groups */}
-          <Route path="/group/:id" element={<ProtectedRoute><GroupDetail /></ProtectedRoute>} />
+          <Route path="/group/:id" element={<PublicOrProtected kind="group"><GroupDetail /></PublicOrProtected>} />
           {/* Groups reuse the ClubMembers page (identical roster UI); it
               detects the /group/ prefix and uses the groups API + Pro gate. */}
           <Route path="/group/:id/members" element={<ProtectedRoute><ClubMembers /></ProtectedRoute>} />
@@ -727,7 +738,7 @@ function AppRoutes() {
           <Route path="/group/:id/edit" element={<ProtectedRoute><GroupEdit /></ProtectedRoute>} />
           <Route path="/create-group" element={<ProtectedRoute><CreateGroup /></ProtectedRoute>} />
           <Route path="/create-club" element={<ProtectedRoute><CreateClub /></ProtectedRoute>} />
-          <Route path="/club/:id" element={<ProtectedRoute><ClubDetail /></ProtectedRoute>} />
+          <Route path="/club/:id" element={<PublicOrProtected kind="club"><ClubDetail /></PublicOrProtected>} />
           <Route path="/club/:id/members" element={<ProtectedRoute><ClubMembers /></ProtectedRoute>} />
           {/* Clubs reuse the GroupEdit component (identical layout); it
               renders club-only fields based on type. URL stays /club/:id/edit. */}

@@ -87,3 +87,14 @@ Ergebnis 5 min im Cache. `og:url` nimmt das erste `FRONTEND_URL`. Standardbild:
 `node backend/scripts/make-og-image.js`. Treffen ohne eigenes Bild nutzen
 `image_url` direkt (kein 1200×630-Zuschnitt). Nach Deploy mit dem Facebook
 Sharing Debugger prüfen.
+
+## Öffentliche Vorschau (B07, 09.12.2026)
+
+`/group/:id` und `/club/:id` sind nicht mehr nur `ProtectedRoute`: `PublicOrProtected`
+in `App.jsx` zeigt Gästen `PublicPreview`, Eingeloggten die volle Seite. Daten
+kommen aus `GET /api/public/groups|clubs/:id` (eigener Limiter 120/min/IP, 2 min
+Cache); neue Felder gehören nur dann in `toPublicPreview`, wenn sie auch im
+Gruppenchat öffentlich sein dürfen. `noindex` setzt nur das Frontend (Meta per JS);
+`robots.txt` (statisch, `frontend/public`, Domain fest eingetragen) und `/sitemap.xml` (dynamisch, nur freigegebene öffentliche Clubs, 1 h Cache) gibt es seit Tobis Ja vom 09.12.2026. Aus dem
+Vorschau-Knopf „Mitmachen“ führt `savePendingTarget` (B04) zurück zum Treffen.
+
