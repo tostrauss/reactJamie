@@ -7,6 +7,7 @@ import { JamieWordmark } from '../components/JamieWordmark';
 import { PasswordInput } from '../components/PasswordInput';
 import { isNativeIOS } from '../utils/platform';
 import { startGoogleLogin } from '../utils/googleAuth';
+import { peekPendingTarget } from '../utils/authRedirect';
 import '../styles/auth.css';
 
 // Read from env only. App.jsx skips wrapping in GoogleOAuthProvider when this
@@ -61,7 +62,8 @@ export const Login = () => {
     setError('');
     try {
       await login(email, password);
-      navigate('/home');
+      // Tobi 09.12.2026 (B04): geteilter Link statt /home
+      navigate(peekPendingTarget() || '/home');
     } catch (err) {
       setError(serverErrorMessage(err, t, 'auth.login.errorGeneric'));
     }
@@ -81,6 +83,9 @@ export const Login = () => {
         <p className="auth-tagline">
           {t('auth.tagline')}
         </p>
+        {peekPendingTarget() && (
+          <p className="auth-invite-hint" role="status">{t('auth.invitedHint')}</p>
+        )}
       </div>
 
       {/* Middle — action buttons or form */}

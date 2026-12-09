@@ -8,6 +8,7 @@ import { safeStorage, safeSession } from '../utils/safeStorage';
 import { PasswordInput } from '../components/PasswordInput';
 import { FlowHeader } from '../components/FlowHeader';
 import { StepTitle } from '../components/StepTitle';
+import { peekPendingTarget } from '../utils/authRedirect';
 import '../styles/auth.css';
 
 const OTP_RESEND_SECONDS = 60;
@@ -218,6 +219,10 @@ export const Register = () => {
   return (
     <div className="auth-screen auth-screen--scroll reg-screen">
       <FlowHeader onBack={goBack} current={STEPS.indexOf(step) + 1} total={STEPS.length} />
+
+      {peekPendingTarget() && (
+        <div className="reg-guest-banner" role="status">{t('auth.invitedHint')}</div>
+      )}
 
       {guestBlocked && (
         <div className="reg-guest-banner">

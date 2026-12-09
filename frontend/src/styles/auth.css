@@ -1320,3 +1320,11 @@
     padding-bottom: 52px;
   }
 }
+
+/* Tobi 09.12.2026 (B04): Hinweis „Du wurdest eingeladen“ unter dem Claim */
+.auth-invite-hint {
+  margin: 12px 0 0;
+  font-size: 14px;
+  text-align: center;
+  opacity: 0.9;
+}

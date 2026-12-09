@@ -35,7 +35,7 @@ echter Stand nur in Railway, App Store Connect oder bei Tobi sichtbar.
 
 | ID | Was | Warum für 10.000 | Beleg | Aufwand |
 |---|---|---|---|---|
-| [B04](bausessions/B04-geteilte-links-nicht-verlieren.md) | Geteilter Link auf ein Treffen/einen Club führt Nicht-Nutzer auf `/login` — nach Registrierung landen sie auf `/home`, **das geteilte Treffen ist weg** | Jede Einladung per WhatsApp verliert genau den Moment, in dem jemand mitkommen will | ✅ `App.jsx` `ProtectedRoute` → `<Navigate to="/login">` ohne Rücksprung | M |
+| ~~B04~~ | ~~Geteilte Treffen-Links bleiben nach Registrierung erhalten~~ (PR-LINK, 09.12.2026) | | | |
 | [B05](bausessions/B05-link-vorschau.md) | Link-Vorschau kaputt: `og-image.png` fehlt im Repo, und alle geteilten Links zeigen dieselbe allgemeine Vorschau | Eine Vorschau mit Titel, Datum, Bezirk und Bild ist der Grund, warum jemand im Gruppenchat draufdrückt | ✅ `frontend/index.html` verweist auf `/og-image.png`, Datei existiert nirgends | M |
 | [B06](bausessions/B06-freunde-einladen.md) | Kein „Freunde einladen“: Empfehlungscodes existieren, aber Nutzer sehen ihren Code nicht und Links füllen ihn nicht aus | Persönliche Einladungen sind für eine Social-App der billigste Kanal | ✅ Code nur als Freitextfeld in `Register.jsx`, kein `?ref=` | M |
 | [B07](bausessions/B07-oeffentliche-vorschau.md) | Öffentliche Vorschauseite für Treffen/Clubs ohne Login (nur Bezirk, keine Teilnehmernamen) | Nicht-Nutzer müssen sehen, *was* sie erwartet, bevor sie ein Konto anlegen | ✅ alle Detailrouten sind `ProtectedRoute` | L, nach B04 und B05 |
