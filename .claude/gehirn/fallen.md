@@ -84,3 +84,14 @@ liefern, nie Werte.
 lesen es. Nicht mit `navigate('/home')` umgehen. Offen: Analytics-Ereignis
 „Registrierung aus geteiltem Link“ erst mit B08; Universal Links nicht auf dem
 Gerät geprüft.
+
+## Link-Vorschau (B05, 09.12.2026)
+
+Crawler (WhatsApp, iMessage, Telegram) führen kein JavaScript aus: die og:-Tags
+für `/group|/club|/deal/:id` setzt der SPA-Catch-all in `server.js` über
+`utils/linkPreview.js`, nicht React. Nur Titel, Zeit, Bezirk/Stadt, freie Plätze,
+nie Adresse oder Namen; privat/abgesagt/unbekannt/DB-Ausfall → Standard-HTML.
+Ergebnis 5 min im Cache. `og:url` nimmt das erste `FRONTEND_URL`. Standardbild:
+`node backend/scripts/make-og-image.js`. Treffen ohne eigenes Bild nutzen
+`image_url` direkt (kein 1200×630-Zuschnitt). Nach Deploy mit dem Facebook
+Sharing Debugger prüfen.
