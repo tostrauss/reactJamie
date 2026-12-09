@@ -37,7 +37,7 @@ echter Stand nur in Railway, App Store Connect oder bei Tobi sichtbar.
 |---|---|---|---|---|
 | ~~B04~~ | ~~Geteilte Treffen-Links bleiben nach Registrierung erhalten~~ ([PR 37](https://github.com/tostrauss/reactJamie/pull/37), 09.12.2026) | | | |
 | [B05](bausessions/B05-link-vorschau.md) | Link-Vorschau kaputt: `og-image.png` fehlt im Repo, und alle geteilten Links zeigen dieselbe allgemeine Vorschau | Eine Vorschau mit Titel, Datum, Bezirk und Bild ist der Grund, warum jemand im Gruppenchat draufdrückt | ✅ `frontend/index.html` verweist auf `/og-image.png`, Datei existiert nirgends | M |
-| [B06](bausessions/B06-freunde-einladen.md) | Kein „Freunde einladen“: Empfehlungscodes existieren, aber Nutzer sehen ihren Code nicht und Links füllen ihn nicht aus | Persönliche Einladungen sind für eine Social-App der billigste Kanal | ✅ Code nur als Freitextfeld in `Register.jsx`, kein `?ref=` | M |
+| ~~B06~~ | ~~Freunde einladen: Einladungslink `/r/<code>` und Code samt Zähler in den Einstellungen~~ ([PR 40](https://github.com/tostrauss/reactJamie/pull/40), 09.12.2026) | | | |
 | [B07](bausessions/B07-oeffentliche-vorschau.md) | Öffentliche Vorschauseite für Treffen/Clubs ohne Login (nur Bezirk, keine Teilnehmernamen) | Nicht-Nutzer müssen sehen, *was* sie erwartet, bevor sie ein Konto anlegen | ✅ alle Detailrouten sind `ProtectedRoute` | L, nach B04 und B05 |
 
 ## P1 — Messen

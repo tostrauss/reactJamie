@@ -19,6 +19,7 @@ import { RADIUS_OPTIONS_KM } from '../utils/geo';
 import { restorePurchases, openAppleSubscriptions } from '../utils/iap';
 import { PasswordInput } from '../components/PasswordInput';
 import { FeedbackModal } from '../components/FeedbackModal';
+import InviteFriends from '../components/InviteFriends';
 import { NewsPushToggle } from '../components/NewsPushToggle';
 import StarIcon from '../components/StarIcon';
 import { useAppVersion } from '../hooks/useAppVersion';
@@ -470,6 +471,8 @@ export const SettingsPage = () => {
         </div>
         {chevron}
       </div>
+
+      <InviteFriends />
 
       {/* Konto */}
       <div className="settings-section">

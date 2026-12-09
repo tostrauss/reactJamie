@@ -305,6 +305,19 @@ export const register = async (req, res) => {
     // Gated behind REFERRAL_CREDITS_ENABLED (Tina, 2026-06-24: "keine Gratis-Boosts"):
     // when off, registering with a code grants no boost credits to either side.
     const { referral_code } = req.body;
+    // B06 (Tobi, 09.12.2026): Einladungen werden auch OHNE Credits gezählt, damit
+    // „X Freunde über dich dabei“ stimmt. Kein Guthaben, nur der Zähler.
+    if (referral_code && !REFERRAL_CREDITS_ENABLED) {
+      try {
+        await db.query(
+          'UPDATE referral_codes SET used_count = used_count + 1 WHERE UPPER(code) = UPPER($1) AND user_id <> $2',
+          [String(referral_code).trim(), newUserId]
+        );
+      } catch (refErr) {
+        // Zähler-Fehler dürfen die Registrierung nie blockieren
+        console.error('[referral]', refErr.message);
+      }
+    }
     if (referral_code && REFERRAL_CREDITS_ENABLED) {
       try {
         const codeOwner = await db.query(
