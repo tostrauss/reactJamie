@@ -10,6 +10,7 @@ import { ImageUpload } from '../components/ImageUpload';
 import { FlowHeader } from '../components/FlowHeader';
 import { StepTitle } from '../components/StepTitle';
 import { ProfilePhotoPrompt } from '../components/ProfilePhotoPrompt';
+import { takePendingTarget } from '../utils/authRedirect';
 import '../styles/auth.css';
 import '../styles/onboarding.css';
 
@@ -117,13 +118,13 @@ export const OnboardingClubs = () => {
       .then(({ data }) => {
         if (!alive) return;
         if (!Array.isArray(data) || data.length === 0) {
-          navigate('/home', { replace: true });
+          navigate(takePendingTarget() || '/home', { replace: true });
           return;
         }
         setStates(Object.fromEntries(data.map(c => [c.id, initialState(c)])));
         setList(data);
       })
-      .catch(() => { if (alive) navigate('/home', { replace: true }); });
+      .catch(() => { if (alive) navigate(takePendingTarget() || '/home', { replace: true }); });
     return () => { alive = false; };
   }, [navigate]);
 
@@ -202,7 +203,7 @@ export const OnboardingClubs = () => {
     if (club && mountedRef.current) join(club);
   };
 
-  const finish = () => navigate('/home', { replace: true });
+  const finish = () => navigate(takePendingTarget() || '/home', { replace: true });
 
   const avatarBusy = uploading || savingAvatar;
 

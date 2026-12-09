@@ -27,7 +27,7 @@ import Navigation from './components/Navigation';
 import AvatarGateModal from './components/AvatarGateModal';
 import FriendsRedirect from './components/FriendsRedirect';
 import { InstallBanner } from './components/InstallBanner';
-import { postAuthPath } from './utils/authRedirect';
+import { postAuthPath, savePendingTarget, peekPendingTarget, clearPendingTarget } from './utils/authRedirect';
 import { shouldNudge, AVATAR_NUDGE_KEY, AVATAR_NUDGE_SNOOZE_MS } from './utils/avatarNudge';
 
 // Auth Pages (eagerly loaded - needed at startup)
@@ -115,8 +115,18 @@ const UpdateBanner = () => {
 // Protected Route
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);
+  const location = useLocation();
+  const target = location.pathname + location.search;
+  // Tobi 09.12.2026 (B04): Ziel eines geteilten Links merken, damit Login/
+  // Registrierung dorthin zurückführen. Eingeloggt am Ziel angekommen → löschen.
+  useEffect(() => {
+    if (loading) return;
+    if (user && peekPendingTarget() === target) clearPendingTarget();
+  }, [loading, user, target]);
   if (loading) return <PageLoader />;
-  return user ? children : <Navigate to="/login" replace />;
+  if (user) return children;
+  savePendingTarget(target);
+  return <Navigate to="/login" replace state={{ from: target }} />;
 };
 
 const AuthRoute = ({ children, newUserAware = false }) => {

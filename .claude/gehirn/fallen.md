@@ -68,10 +68,11 @@ Der Code gewinnt immer. Gefundene Abweichungen beim Anfassen gleich mit korrigie
 `npm update <betroffene Pakete>` — die Lockfile-Versionen steigen, `package.json`
 bleibt. Danach `npm audit --omit=dev --audit-level=high` prüfen.
 
-## Betriebsstatus zeigt nur „gesetzt“, nicht „gültig“ (B03, 09.12.2026)
+## Geteilte Links brauchen ein gemerktes Ziel (B04, 09.12.2026)
 
-`GET /api/admin/ops-status` (Karte „Betrieb“) prüft Variablen und Verbindungen,
-nie Secret-Werte, Guthaben oder Pläne. Replika-Anzahl ist von der App aus nicht
-ermittelbar. „Alles in Ordnung“ ersetzt deshalb die Liste „Nur in Railway“ in
-`betrieb.md` nicht. Neue Einträge im Endpunkt dürfen nur Ja/Nein oder Zahlen
-liefern, nie Werte.
+`ProtectedRoute` speichert Pfad + Query eines geteilten Links in `safeStorage`
+(`jamie_post_auth_target`, 1 h gültig, nur interne Pfade, siehe
+`utils/authRedirect.js`). `postAuthPath` und das Ende von `OnboardingClubs`
+lesen es. Nicht mit `navigate('/home')` umgehen. Offen: Analytics-Ereignis
+„Registrierung aus geteiltem Link“ erst mit B08; Universal Links nicht auf dem
+Gerät geprüft.
