@@ -2896,6 +2896,18 @@
         "research-wachstum": "Recherche croissance",
         "research-technik": "Recherche technique"
       }
+    },
+    "signupSources": {
+      "title": "D'où viennent les utilisateurs",
+      "days": "{{count}} jours",
+      "export": "CSV",
+      "error": "Chargement impossible.",
+      "empty": "Aucune inscription sur cette période.",
+      "source": "Source",
+      "medium": "Support",
+      "campaign": "Campagne",
+      "signups": "Inscriptions",
+      "total": "Total"
     }
   },
   "imageUpload": {

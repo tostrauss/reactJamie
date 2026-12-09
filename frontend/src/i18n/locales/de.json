@@ -2896,6 +2896,18 @@
         "research-wachstum": "Research Wachstum",
         "research-technik": "Research Technik"
       }
+    },
+    "signupSources": {
+      "title": "Woher kommen Nutzer",
+      "days": "{{count}} Tage",
+      "export": "CSV",
+      "error": "Konnte nicht geladen werden.",
+      "empty": "Noch keine Registrierungen im Zeitraum.",
+      "source": "Quelle",
+      "medium": "Medium",
+      "campaign": "Kampagne",
+      "signups": "Registrierungen",
+      "total": "Gesamt"
     }
   },
   "imageUpload": {

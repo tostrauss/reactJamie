@@ -73,6 +73,19 @@ bleibt. Danach `npm audit --omit=dev --audit-level=high` prüfen.
 `ProtectedRoute` speichert Pfad + Query eines geteilten Links in `safeStorage`
 (`jamie_post_auth_target`, 1 h gültig, nur interne Pfade, siehe
 `utils/authRedirect.js`). `postAuthPath` und das Ende von `OnboardingClubs`
-lesen es. Nicht mit `navigate('/home')` umgehen. Offen: Analytics-Ereignis
-„Registrierung aus geteiltem Link“ erst mit B08; Universal Links nicht auf dem
-Gerät geprüft.
+lesen es. Nicht mit `navigate('/home')` umgehen. Das Ereignis `signup_from_shared_link` kommt mit B08 (Register.jsx, nur mit
+Zustimmung). Offen: Universal Links nicht auf dem Gerät geprüft.
+
+## Herkunft der Registrierung (B08, 09.12.2026)
+
+`utils/attribution.js` merkt die erste Berührung (utm_*, `/r/<code>` → `invite`,
+Referrer-Domain) 30 Tage in `safeStorage` — **nur nach „Ja“ im Analytics-Banner**.
+Vorher liegt sie nur im Arbeitsspeicher und wird beim Zustimmen gespeichert
+(`ConsentBanner` → `persistFirstTouch`). Ohne Zustimmung: nichts gespeichert,
+nichts gesendet → Konto zählt im Admin als „unbekannt“. Eine Berührung ganz ohne
+Hinweis wird nicht gespeichert (blockiert keine spätere mit UTM); gesendet wird
+dann `direct` (Web) bzw. `in_app` (native App). `app_store`/`play_store` lassen
+sich ohne Store-Referrer nicht unterscheiden. Spalten `users.signup_*` sind
+bewusst nicht in `CRITICAL_SCHEMA_PROBES`: fehlen sie, fällt nur die Zuordnung
+aus. Aktivierungsquote je Quelle kommt mit B09.
+

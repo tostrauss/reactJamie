@@ -16,6 +16,7 @@ import { generateToken, setAuthCookie, clearAuthCookie } from '../middleware/aut
 import { revokeUserSessions } from '../socket.js';
 import { sendPasswordResetEmail, sendVerificationEmail, sendOTPEmail } from '../utils/email.js';
 import { REFERRAL_CREDITS_ENABLED } from '../config/features.js';
+import { saveSignupSource } from '../utils/signupSource.js';
 import { normalizeLocale } from '../utils/pushLocale.js';
 import { checkTextSafety } from '../config/moderation.js';
 import { checkImageQuality } from '../config/imageProcessor.js';
@@ -288,6 +289,9 @@ export const register = async (req, res) => {
     );
 
     const newUserId = insertResult.rows[0].id;
+
+    // B08 (Tobi, 09.12.2026): Herkunft der Registrierung (erste Berührung, nur mit Zustimmung).
+    await saveSignupSource(newUserId, req.body.attribution);
 
     // Initialize boost wallet + generate referral code
     await db.query(
@@ -1691,7 +1695,7 @@ export const googleLogin = async (req, res) => {
       googleId = data.sub;
     }
 
-    await finishGoogleLogin({ email, name, picture, googleId }, res);
+    await finishGoogleLogin({ email, name, picture, googleId, attribution: req.body.attribution }, res);
   } catch (err) {
     console.error('Google login error:', err);
     res.status(500).json({ error: 'Google Login fehlgeschlagen' });
@@ -1701,7 +1705,7 @@ export const googleLogin = async (req, res) => {
 // Shared find-or-create + token issuance for BOTH Google entry points
 // (googleLogin's credential/access-token paths above, and googleLoginCode's
 // auth-code exchange below) — same user record, same session shape either way.
-async function finishGoogleLogin({ email, name, picture, googleId }, res) {
+async function finishGoogleLogin({ email, name, picture, googleId, attribution }, res) {
   if (!email) return res.status(400).json({ error: 'Kein E-Mail von Google' });
   email = normalizeEmail(email);
   if (!isValidEmail(email)) return res.status(400).json({ error: 'Ungültige E-Mail von Google' });
@@ -1735,6 +1739,7 @@ async function finishGoogleLogin({ email, name, picture, googleId }, res) {
       [email, name || email.split('@')[0], picture || null, googleId]
     );
     userId = insert.rows[0].id;
+    await saveSignupSource(userId, attribution); // B08 (Tobi, 09.12.2026)
 
     // Initialize boost wallet
     await db.query(
@@ -1806,7 +1811,7 @@ export const googleLoginCode = async (req, res) => {
     }
 
     await finishGoogleLogin(
-      { email: payload.email, name: payload.name, picture: payload.picture, googleId: payload.sub },
+      { email: payload.email, name: payload.name, picture: payload.picture, googleId: payload.sub, attribution: req.body.attribution },
       res
     );
   } catch (err) {
@@ -1920,6 +1925,7 @@ export const appleLogin = async (req, res) => {
         [email, displayName, appleId],
       );
       userId = insert.rows[0].id;
+      await saveSignupSource(userId, req.body?.attribution); // B08 (Tobi, 09.12.2026)
 
       await db.query('INSERT INTO boost_credits (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [userId]);
       const refCode = 'JAMIE-' + crypto.randomBytes(4).toString('hex').toUpperCase();

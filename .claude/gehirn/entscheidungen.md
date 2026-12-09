@@ -33,6 +33,7 @@ Neueste oben. Quelle im Code mit `rg "<Stichwort>"` finden.
 | — | — | Treffen wiederholen sich nie wöchentlich (`is_recurring_weekly: false`); nur Club-Events dürfen das. | `CreateGroup.jsx` |
 | — | — | Kein Admin-Secret; Admin = `users.is_admin` in der DB. | `middleware/auth.js` |
 | — | — | Einladungen (B06): Link `/r/<code>`, Zähler `used_count` zählt auch bei `REFERRAL_CREDITS_ENABLED = false`; keine Credits. Hinweis nach dem ersten Treffen (`PostEventPrompts`) und eine Belohnung ohne Boosts sind noch Produktfragen an Tobi. | `utils/referral.js`, `authController.js` |
+| 09.12.2026 | Tobi | Herkunft (B08): nur mit Analytics-Zustimmung, erste Berührung 30 Tage, keine IP/Geräte-ID, Referrer nur als Domain, Einladungscode nie gespeichert. | `utils/attribution.js`, `utils/signupSource.js` |
 | — | — | Schema nur über Startup-Migrationen, nie per Hand. | `config/migrations.js` |
 
 ## Offene Punkte, die auf Tobi warten

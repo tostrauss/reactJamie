@@ -2450,6 +2450,27 @@ const runStartupMigrations = async () => {
       client.release();
     }
   });
+  // B08 (Tobi, 09.12.2026): Herkunft der Registrierung. Nullable ohne Default —
+  // Altkonten bleiben „unbekannt“ statt falsch gestempelt. Nur Kanalnamen und
+  // eine Referrer-DOMAIN, keine IP, keine Geräte-ID.
+  await migrate('users.signup_source (2026-12-09)', async () => {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(`SET LOCAL lock_timeout = '5s'`);
+      await client.query(`ALTER TABLE users
+        ADD COLUMN IF NOT EXISTS signup_source VARCHAR(40),
+        ADD COLUMN IF NOT EXISTS signup_medium VARCHAR(40),
+        ADD COLUMN IF NOT EXISTS signup_campaign VARCHAR(60),
+        ADD COLUMN IF NOT EXISTS signup_referrer VARCHAR(80)`);
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      throw err; // Registrierungen speichern dann keine Herkunft, bis zum nächsten Boot
+    } finally {
+      client.release();
+    }
+  });
   // The old lines, once — in id ranges, never holding the boot (see
   // backfillSystemKinds above). A failure leaves the rest as they were.
   await migrate('messages.system_kind backfill (2026-11-30)', async () => {

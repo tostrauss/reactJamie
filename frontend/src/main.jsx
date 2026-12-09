@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { initSentry } from './utils/sentry';
 import { isTWA } from './utils/platform';
 import { captureInstallPrompt } from './utils/installPrompt';
+import { captureFirstTouch } from './utils/attribution';
 
 // Latch TWA detection on the very first load, while document.referrer still
 // carries the android-app:// launch referrer — a later hard reload can drop it.
@@ -15,6 +16,10 @@ isTWA();
 // mounts: the install banner is not always mounted when it fires (AppIntro
 // right after sign-up replaces the whole shell). See utils/installPrompt.js.
 captureInstallPrompt();
+
+// B08 (Tobi, 09.12.2026): erste Berührung (UTM, /r/<code>, Referrer-Domain) merken,
+// bevor der Router die URL umschreibt. Gespeichert wird erst mit Zustimmung.
+captureFirstTouch();
 
 function mount() {
   ReactDOM.createRoot(document.getElementById('root')).render(

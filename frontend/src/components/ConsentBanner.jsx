@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { safeStorage } from '../utils/safeStorage';
+import { persistFirstTouch } from '../utils/attribution';
 
 export const CONSENT_KEY = 'jamie_analytics_consent';
 
@@ -12,6 +13,7 @@ export function ConsentBanner() {
 
   const accept = () => {
     safeStorage.setItem(CONSENT_KEY, 'true');
+    persistFirstTouch(); // B08 (Tobi, 09.12.2026): erste Berührung erst jetzt speichern
     setVisible(false);
   };
 

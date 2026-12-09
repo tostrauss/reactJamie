@@ -27,6 +27,18 @@ npx -y qrcode -e H -t svg -d 231B43FF -l FFFFFFFF -o marketing/jamie-app-qr.svg 
 npx -y qrcode -e H -t png -w 1024 -d 231B43FF -l FFFFFFFF -o marketing/jamie-app-qr-flyer.png "https://app.jamie-app.com/?utm_source=qr&utm_medium=flyer"
 ```
 
+## Quellen im Admin (B08)
+Das Dashboard „Woher kommen Nutzer“ zählt Registrierungen nach `utm_source` / `utm_medium` / `utm_campaign` (nur Kleinbuchstaben, Ziffern, `.`, `_`, `-`). Immer alle drei setzen und die Kampagne eindeutig benennen:
+
+| Kanal | Link |
+|---|---|
+| Flyer (`make_flyer_qr.py`) | `https://app.jamie-app.com/?utm_source=flyer&utm_medium=print&utm_campaign=<name>` |
+| Instagram | `https://app.jamie-app.com/?utm_source=instagram&utm_medium=social&utm_campaign=<name>` |
+| TV | `https://app.jamie-app.com/?utm_source=tv&utm_medium=broadcast&utm_campaign=<name>` |
+| Einladung | `/r/<code>` — zählt automatisch als Quelle `invite` |
+
+Gezählt wird nur, wer dem Analytics-Banner zustimmt; alle anderen erscheinen als „unbekannt“.
+
 ## Druck-Tipps
 - **Mindestgröße ~2 × 2 cm** auf Papier; mehr ist besser (Plakat ≥ 5 cm).
 - Den weißen Rand (Quiet Zone) **nicht** wegschneiden — sonst scannt er schlecht.

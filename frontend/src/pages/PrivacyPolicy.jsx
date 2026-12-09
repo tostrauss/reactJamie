@@ -193,6 +193,13 @@ export default function PrivacyPolicy() {
           our legitimate interests under Article 6(1)(f) GDPR, depending on the specific
           processing activity.
         </p>
+        <p>
+          Only if you accept analytics, we remember for up to 30 days through which channel you
+          first reached JAMIE (the campaign tags of a link such as utm_source, “invite link” or
+          the website you came from, domain only) and store it with your account when you sign up.
+          This tells us which flyers, posts and invitations bring new people. We store no IP
+          address, no device ID and no invite code for this, and you can decline in the banner.
+        </p>
 
         <h3 style={subhead}>Safety and Community Protection</h3>
         <ul>

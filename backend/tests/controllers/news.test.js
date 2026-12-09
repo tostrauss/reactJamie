@@ -80,7 +80,7 @@ const stubs = (names) => Object.fromEntries(names.map((n) => [n, stub(n)]));
 vi.mock('../../src/controllers/adminController.js', () => stubs([
   'getStats', 'getRecentUsers', 'getScreenTime', 'exportUsers', 'exportScreens', 'exportSuggestions',
   'getPendingClubs', 'approveClub', 'rejectClub', 'deleteUser', 'updateUserRole', 'getTopClubs',
-  'getOnlineUsers', 'getGrowth', 'getUserOrigins', 'getUserDetail', 'getIpDiagnostics',
+  'getOnlineUsers', 'getGrowth', 'getSignupSources', 'getUserOrigins', 'getUserDetail', 'getIpDiagnostics',
   'getBackupStatus', 'setUserActive', 'sendUserTestPush', 'removeUserAvatar',
   'classifyClub', 'getClubsForAdmin',
 ]));
