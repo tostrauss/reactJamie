@@ -2947,6 +2947,26 @@
       "campaign": "Campaña",
       "signups": "Registros",
       "total": "Total"
+    },
+    "activation": {
+      "title": "Activación",
+      "source": "Fuente",
+      "allSources": "Todas las fuentes",
+      "week": "Semana del",
+      "signups": "Nuevos",
+      "total": "Total",
+      "empty": "Aún no hay cohortes calculadas (se ejecuta cada noche a las 02:30).",
+      "error": "No se pudo cargar.",
+      "median": "Mediana hasta el paso (última semana): unirse {{joined}}, primer mensaje {{messaged}}, asistencia {{attended}}",
+      "note": "Porcentaje de nuevos usuarios por semana de registro. Volvió = activo los días 7–13, se cuenta tras el día 14. ▼ = mayor abandono.",
+      "step": {
+        "onboarded": "Onboarding",
+        "photo": "Foto",
+        "joined": "Se unió",
+        "messaged": "Mensaje",
+        "attended": "Asistió",
+        "d7": "Volvió (D7)"
+      }
     }
   },
   "imageUpload": {

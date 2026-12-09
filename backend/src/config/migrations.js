@@ -2471,6 +2471,27 @@ const runStartupMigrations = async () => {
       client.release();
     }
   });
+  // B09 (Tobi, 09.12.2026): Aktivierungs-Trichter je Registrierungswoche und
+  // Quelle (source '*' = alle). Nur Zählungen und Median-Stunden, nie
+  // personenbezogen. Der Nacht-Rollup (jobs/activationRollup.js) schreibt sie.
+  await migrate('activation_cohorts (2026-12-09)', () => db.query(`
+    CREATE TABLE IF NOT EXISTS activation_cohorts (
+      cohort_week   DATE        NOT NULL,
+      source        VARCHAR(40) NOT NULL,
+      signups       INTEGER     NOT NULL DEFAULT 0,
+      onboarded     INTEGER     NOT NULL DEFAULT 0,
+      photo         INTEGER     NOT NULL DEFAULT 0,
+      joined        INTEGER     NOT NULL DEFAULT 0,
+      messaged      INTEGER     NOT NULL DEFAULT 0,
+      attended      INTEGER     NOT NULL DEFAULT 0,
+      d7_eligible   INTEGER     NOT NULL DEFAULT 0,
+      d7            INTEGER     NOT NULL DEFAULT 0,
+      median_h_joined   NUMERIC(10,1),
+      median_h_messaged NUMERIC(10,1),
+      median_h_attended NUMERIC(10,1),
+      updated_at    TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (cohort_week, source)
+    )`));
   // The old lines, once — in id ranges, never holding the boot (see
   // backfillSystemKinds above). A failure leaves the rest as they were.
   await migrate('messages.system_kind backfill (2026-11-30)', async () => {

@@ -2947,6 +2947,26 @@
       "campaign": "Campagne",
       "signups": "Inscriptions",
       "total": "Total"
+    },
+    "activation": {
+      "title": "Activation",
+      "source": "Source",
+      "allSources": "Toutes les sources",
+      "week": "Semaine du",
+      "signups": "Nouveaux",
+      "total": "Total",
+      "empty": "Aucune cohorte calculée pour l'instant (chaque nuit à 02:30).",
+      "error": "Impossible de charger.",
+      "median": "Médiane jusqu'à l'étape (dernière semaine) : adhésion {{joined}}, premier message {{messaged}}, participation {{attended}}",
+      "note": "Part des nouveaux par semaine d'inscription. Revenu = actif aux jours 7–13, compté après le jour 14. ▼ = plus grand décrochage.",
+      "step": {
+        "onboarded": "Onboarding",
+        "photo": "Photo",
+        "joined": "Rejoint",
+        "messaged": "Message",
+        "attended": "Participé",
+        "d7": "Revenu (J7)"
+      }
     }
   },
   "imageUpload": {

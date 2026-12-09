@@ -6,6 +6,7 @@ import { AuthContext } from '../context/AuthContext';
 import { AdminDealsSection } from '../components/AdminDealsSection';
 import { AdminGrowthSection } from '../components/AdminGrowthSection';
 import { AdminSignupSourcesSection } from '../components/AdminSignupSourcesSection';
+import { AdminActivationSection } from '../components/AdminActivationSection';
 import { AdminTodoSection } from '../components/AdminTodoSection';
 import { AdminOpsSection } from '../components/AdminOpsSection';
 import { AdminFeedbackSection } from '../components/AdminFeedbackSection';
@@ -335,6 +336,9 @@ export const AdminDashboard = () => {
 
         {/* B08 (Tobi, 09.12.2026): Registrierungen je Quelle/Kampagne */}
         <AdminSignupSourcesSection />
+
+        {/* B09 (Tobi, 09.12.2026): Aktivierungs-Trichter je Registrierungswoche */}
+        <AdminActivationSection />
 
         {/* Cooperation redemption KPIs — sales-facing performance read at a
             glance. Sits above the deals CRUD list so opening /admin shows
