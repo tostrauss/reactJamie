@@ -2947,6 +2947,26 @@
       "campaign": "Kampagne",
       "signups": "Registrierungen",
       "total": "Gesamt"
+    },
+    "activation": {
+      "title": "Aktivierung",
+      "source": "Quelle",
+      "allSources": "Alle Quellen",
+      "week": "Woche ab",
+      "signups": "Neu",
+      "total": "Gesamt",
+      "empty": "Noch keine Kohorten berechnet (läuft nachts um 02:30).",
+      "error": "Konnte nicht geladen werden.",
+      "median": "Median bis Schritt (letzte Woche): Beitritt {{joined}}, erste Nachricht {{messaged}}, Teilnahme {{attended}}",
+      "note": "Anteil der Neuen je Registrierungswoche. Wiedergekommen = aktiv an Tag 7–13, erst nach Tag 14 gezählt. ▼ = größter Absprung.",
+      "step": {
+        "onboarded": "Onboarding",
+        "photo": "Foto",
+        "joined": "Beigetreten",
+        "messaged": "Nachricht",
+        "attended": "Teilgenommen",
+        "d7": "Wieder da (D7)"
+      }
     }
   },
   "imageUpload": {

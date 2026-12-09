@@ -34,6 +34,7 @@ Neueste oben. Quelle im Code mit `rg "<Stichwort>"` finden.
 | — | — | Kein Admin-Secret; Admin = `users.is_admin` in der DB. | `middleware/auth.js` |
 | — | — | Einladungen (B06): Link `/r/<code>`, Zähler `used_count` zählt auch bei `REFERRAL_CREDITS_ENABLED = false`; keine Credits. Hinweis nach dem ersten Treffen (`PostEventPrompts`) und eine Belohnung ohne Boosts sind noch Produktfragen an Tobi. | `utils/referral.js`, `authController.js` |
 | 09.12.2026 | Tobi | Herkunft (B08): nur mit Analytics-Zustimmung, erste Berührung 30 Tage, keine IP/Geräte-ID, Referrer nur als Domain, Einladungscode nie gespeichert. | `utils/attribution.js`, `utils/signupSource.js` |
+| 09.12.2026 | Tobi | Aktivierung (B09): Trichter aus vorhandenen Tabellen, nachts berechnet (`activation_cohorts`, nur Zahlen). „Wiedergekommen“ = aktiv an Tag 7–13, zählt erst nach Tag 14; Teilnahme = `event_reviews.was_present`; Beitritt ohne eigene Gründung. | `jobs/activationRollup.js`, `AdminActivationSection.jsx` |
 | — | — | Schema nur über Startup-Migrationen, nie per Hand. | `config/migrations.js` |
 
 ## Offene Punkte, die auf Tobi warten

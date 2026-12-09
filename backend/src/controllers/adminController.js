@@ -567,6 +567,40 @@ export const getSignupSources = async (req, res) => {
 };
 
 // ==========================================
+// AKTIVIERUNG — Trichter je Registrierungswoche (B09, Tobi 09.12.2026)
+// ==========================================
+// Liest nur die vom Nacht-Rollup (jobs/activationRollup.js) geschriebenen
+// Zahlen: die letzten 8 Wochen für eine Quelle ('*' = alle) plus die Liste der
+// Quellen, die in diesem Zeitraum vorkommen. Keine Live-Berechnung.
+export const getActivation = async (req, res) => {
+  const source = typeof req.query.source === 'string' && req.query.source.trim()
+    ? req.query.source.trim().slice(0, 40) : '*';
+  try {
+    const [cohorts, sources] = await Promise.all([
+      db.query(
+        `/* admin:activation */
+         SELECT cohort_week, signups, onboarded, photo, joined, messaged, attended,
+                d7_eligible, d7, median_h_joined, median_h_messaged, median_h_attended
+           FROM activation_cohorts
+          WHERE source = $1
+          ORDER BY cohort_week DESC
+          LIMIT 8`,
+        [source]
+      ),
+      db.query(
+        `SELECT source, SUM(signups)::int AS signups
+           FROM activation_cohorts
+          WHERE source <> '*' AND cohort_week >= CURRENT_DATE - 56
+          GROUP BY source ORDER BY signups DESC, source ASC LIMIT 50`
+      ),
+    ]);
+    res.json({ source, cohorts: cohorts.rows.reverse(), sources: sources.rows });
+  } catch (err) {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+// ==========================================
 // USER ORIGINS — Länder-/Städte-Verteilung
 // ==========================================
 // "Im Dashboard → Statistik woher die User sind" (Tobi 2026-08-05, u. a. für

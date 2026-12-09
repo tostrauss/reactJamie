@@ -162,6 +162,7 @@ import reviewRoutes from './routes/reviewRoutes.js';
 import subscriptionRoutes from './routes/subscriptionRoutes.js';
 import { subscriptionWebhook } from './controllers/subscriptionController.js';
 import { runDailyRollup, backfillIfEmpty } from './jobs/analyticsRollup.js';
+import { runActivationRollup, activationBackfillIfEmpty } from './jobs/activationRollup.js';
 import { runDbBackup, isBackupConfigured, missingBackupEnv, getBackupConfig } from './jobs/backup.js';
 import { runMediaBackupSync } from './jobs/mediaBackupSync.js';
 import { runEventReminders } from './jobs/eventReminders.js';
@@ -683,6 +684,7 @@ server.listen(PORT, async () => {
   // harmless if another instance already did it). Fire-and-forget — never block
   // startup on it.
   backfillIfEmpty().catch(err => console.error('[analytics-rollup] backfill error:', err.message));
+  activationBackfillIfEmpty();
 });
 
 // Self-ping every 14 minutes — prevents Railway from sleeping the container
@@ -702,7 +704,12 @@ if (process.env.NODE_ENV === 'production' && process.env.FRONTEND_URL) {
 // into analytics_daily. Runs at 02:30 — BEFORE the 03:00 event purge, and
 // recomputes the trailing 31 days so retention cohorts fill in over time.
 cron.schedule('30 2 * * *', () => {
-  runDailyRollup().catch(err => console.error('[cron] analytics rollup failed:', err.message));
+  // B09 (Tobi, 09.12.2026): Aktivierungs-Trichter direkt danach, auch wenn der
+  // Tages-Rollup scheitert — beide laufen vor dem 03:00-Purge der Events.
+  runDailyRollup()
+    .catch(err => console.error('[cron] analytics rollup failed:', err.message))
+    .then(() => runActivationRollup())
+    .catch(err => console.error('[cron] activation rollup failed:', err.message));
 });
 
 // Analytics retention: purge events older than 90 days, runs every day at 03:00.

@@ -1030,6 +1030,9 @@ export const admin = {
   // B08: Registrierungen je Quelle/Kampagne (7, 30 oder 90 Tage).
   getSignupSources: (days = 30) =>
     axiosInstance.get('/admin/signup-sources', { params: { days } }),
+  // B09: Aktivierungs-Trichter der letzten 8 Registrierungswochen ('*' = alle Quellen).
+  getActivation: (source = '*') =>
+    axiosInstance.get('/admin/activation', { params: { source } }),
   getGrowth: (days = 90) =>
     axiosInstance.get('/admin/growth', { params: { days } }),
 

@@ -2947,6 +2947,26 @@
       "campaign": "Campaign",
       "signups": "Sign-ups",
       "total": "Total"
+    },
+    "activation": {
+      "title": "Activation",
+      "source": "Source",
+      "allSources": "All sources",
+      "week": "Week of",
+      "signups": "New",
+      "total": "Total",
+      "empty": "No cohorts computed yet (runs nightly at 02:30).",
+      "error": "Could not be loaded.",
+      "median": "Median time to step (last week): joined {{joined}}, first message {{messaged}}, attended {{attended}}",
+      "note": "Share of new users per signup week. Returned = active on days 7–13, counted only after day 14. ▼ = biggest drop-off.",
+      "step": {
+        "onboarded": "Onboarding",
+        "photo": "Photo",
+        "joined": "Joined",
+        "messaged": "Message",
+        "attended": "Attended",
+        "d7": "Returned (D7)"
+      }
     }
   },
   "imageUpload": {
