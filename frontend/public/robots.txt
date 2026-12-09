@@ -1,0 +1,8 @@
+# Tobi 09.12.2026 (B07): öffentliche Clubs und Treffen dürfen gefunden werden,
+# private/abgesagte tragen selbst ein noindex. Der Rest ist nur für Nutzer.
+User-agent: *
+Disallow: /api/
+Disallow: /admin
+Allow: /
+
+Sitemap: https://app.jamie-app.com/sitemap.xml

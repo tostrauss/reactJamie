@@ -2980,7 +2980,28 @@
     "textBrowser": "Ti perdi messaggi e richieste di ingresso. Nella barra degli indirizzi tocca l'icona prima dell'indirizzo › Autorizzazioni › Notifiche › Consenti.",
     "later": "Più tardi"
   },
+  "publicPreview": {
+    "join": "Partecipa",
+    "login": "Ho già un account",
+    "spotsLeft_one": "{{count}} posto libero",
+    "spotsLeft_other": "{{count}} posti liberi",
+    "full": "Al completo",
+    "members_one": "{{count}} membro",
+    "members_other": "{{count}} membri",
+    "going_one": "{{count}} persona partecipa",
+    "going_other": "{{count}} persone partecipano",
+    "byClub": "Di {{club}}",
+    "privateGroup": "Questo incontro è privato",
+    "privateClub": "Questo club è privato",
+    "privateHint": "Accedi per vedere se puoi partecipare.",
+    "cancelled": "Questo incontro è stato annullato",
+    "gone": "Questa voce non esiste più",
+    "discover": "Scopri JAMIE",
+    "privacy": "Privacy",
+    "imprint": "Note legali"
+  },
   "errors": {
+    "PUBLIC_NOT_FOUND": "Questa voce non esiste più.",
     "generic": "Non ha funzionato. Riprova.",
     "network": "Nessuna connessione. Controlla la rete e riprova.",
     "EMAIL_TAKEN": "Questo indirizzo e-mail è già registrato.",

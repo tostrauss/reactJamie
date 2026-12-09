@@ -391,6 +391,12 @@ export const users = {
 // GROUPS API
 // ==========================================
 
+// Öffentliche Vorschau ohne Login (B07, Tobi 09.12.2026).
+export const publicPreview = {
+  group: (id) => axiosInstance.get(`/public/groups/${id}`),
+  club: (id) => axiosInstance.get(`/public/clubs/${id}`),
+};
+
 export const groups = {
   // Get all groups (type = 'group')
   getAll: (params = {}) => {

@@ -2980,7 +2980,28 @@
     "textBrowser": "Tu rates des messages et des demandes d'adhésion. Dans la barre d'adresse, touche l'icône devant l'adresse › Autorisations › Notifications › Autoriser.",
     "later": "Plus tard"
   },
+  "publicPreview": {
+    "join": "Participer",
+    "login": "J'ai déjà un compte",
+    "spotsLeft_one": "{{count}} place libre",
+    "spotsLeft_other": "{{count}} places libres",
+    "full": "Complet",
+    "members_one": "{{count}} membre",
+    "members_other": "{{count}} membres",
+    "going_one": "{{count}} personne inscrite",
+    "going_other": "{{count}} personnes inscrites",
+    "byClub": "Par {{club}}",
+    "privateGroup": "Cette sortie est privée",
+    "privateClub": "Ce club est privé",
+    "privateHint": "Connecte-toi pour voir si tu peux participer.",
+    "cancelled": "Cette sortie a été annulée",
+    "gone": "Cette annonce n'existe plus",
+    "discover": "Découvrir JAMIE",
+    "privacy": "Confidentialité",
+    "imprint": "Mentions légales"
+  },
   "errors": {
+    "PUBLIC_NOT_FOUND": "Cette annonce n'existe plus.",
     "generic": "Cela n’a pas fonctionné. Réessaie.",
     "network": "Pas de connexion. Vérifie ton réseau et réessaie.",
     "EMAIL_TAKEN": "Cette adresse e-mail est déjà enregistrée.",

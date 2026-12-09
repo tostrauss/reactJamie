@@ -2980,7 +2980,28 @@
     "textBrowser": "Du verpasst Nachrichten und Beitritts-Anfragen. Tippe in der Adressleiste auf das Symbol vor der Adresse › Berechtigungen › Benachrichtigungen › Zulassen.",
     "later": "Später"
   },
+  "publicPreview": {
+    "join": "Mitmachen",
+    "login": "Ich habe schon ein Konto",
+    "spotsLeft_one": "{{count}} Platz frei",
+    "spotsLeft_other": "{{count}} Plätze frei",
+    "full": "Ausgebucht",
+    "members_one": "{{count}} Mitglied",
+    "members_other": "{{count}} Mitglieder",
+    "going_one": "{{count}} Person dabei",
+    "going_other": "{{count}} Personen dabei",
+    "byClub": "Von {{club}}",
+    "privateGroup": "Dieses Treffen ist privat",
+    "privateClub": "Dieser Club ist privat",
+    "privateHint": "Melde dich an, um zu sehen, ob du dabei sein kannst.",
+    "cancelled": "Dieses Treffen wurde abgesagt",
+    "gone": "Diesen Eintrag gibt es nicht mehr",
+    "discover": "JAMIE entdecken",
+    "privacy": "Datenschutz",
+    "imprint": "Impressum"
+  },
   "errors": {
+    "PUBLIC_NOT_FOUND": "Diesen Eintrag gibt es nicht mehr.",
     "generic": "Das hat leider nicht geklappt. Bitte versuche es erneut.",
     "network": "Keine Verbindung. Prüfe dein Internet und versuche es erneut.",
     "EMAIL_TAKEN": "Diese E-Mail-Adresse ist bereits registriert.",

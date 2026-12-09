@@ -17,9 +17,12 @@ import cron from 'node-cron';
 import { initSentry, Sentry } from './config/sentry.js';
 import { redisClient, redisSubscriber, REDIS_REQUIRED } from './config/redis.js';
 import { createAdapter } from '@socket.io/redis-adapter';
-import { generalLimiter, authLimiter } from './middleware/rateLimiter.js';
+import { generalLimiter, authLimiter, publicPreviewLimiter } from './middleware/rateLimiter.js';
 import { sanitizeInputs } from './middleware/sanitize.js';
 import { finalErrorHandler } from './middleware/errors.js';
+import publicRoutes from './routes/publicRoutes.js';
+import { getSitemap } from './controllers/publicPreviewController.js';
+import { renderIndexFor } from './utils/linkPreview.js';
 
 // Fix for __dirname in ES Modules
 const __filename = fileURLToPath(import.meta.url);
@@ -474,6 +477,9 @@ app.use('/api/deals', dealRoutes);
 app.use('/api/suggestions', suggestionRoutes);
 app.use('/api/feature-interest', featureInterestRoutes);
 app.use('/api/feedback', feedbackRoutes);
+app.use('/api/public', publicRoutes);
+// Tobi 09.12.2026 (B07): Sitemap der öffentlichen Clubs; robots.txt liegt in frontend/public.
+app.get('/sitemap.xml', publicPreviewLimiter, getSitemap((process.env.FRONTEND_URL || 'https://app.jamie-app.com').split(',')[0].trim().replace(/\/$/, '')));
 // Same-origin image proxy (R2 passthrough) — deliberately OUTSIDE /api so the
 // general API rate limiter never throttles image loads (a feed page renders
 // dozens of them). Mounted before the SPA fallback so GET /media/* never
@@ -592,13 +598,22 @@ app.use('/api', (_req, res) => {
 // Placed AFTER the API 404 handler so unknown API GETs return JSON, not HTML.
 if (process.env.NODE_ENV === 'production') {
   const publicPath = path.resolve(__dirname, '../public');
-  app.get('*', (_req, res) => {
+  // Tobi 09.12.2026 (B05): index.html einmal lesen; für /group|/club|/deal/:id
+  // setzt renderIndexFor die Link-Vorschau (og:*) pro Eintrag, sonst Standard.
+  let indexHtml = null;
+  try { indexHtml = fs.readFileSync(path.join(publicPath, 'index.html'), 'utf8'); } catch { /* sendFile unten */ }
+  const previewBase = (process.env.FRONTEND_URL || 'https://app.jamie-app.com').split(',')[0].trim().replace(/\/$/, '');
+  app.get('*', async (req, res) => {
     // Same no-store policy as express.static's index.html: sendFile bypasses
     // that setHeaders hook and defaulted to `public, max-age=0` — letting
     // intermediaries cache the shell on deep-link navigations (/club/77 is
     // how most TWA sessions start) and risk serving a stale index after a
     // deploy.
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    if (indexHtml) {
+      res.type('html').send(await renderIndexFor(req.path, indexHtml, previewBase));
+      return;
+    }
     res.sendFile(path.join(publicPath, 'index.html'));
   });
 }

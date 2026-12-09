@@ -36,10 +36,10 @@ echter Stand nur in Railway, App Store Connect oder bei Tobi sichtbar.
 | ID | Was | Warum für 10.000 | Beleg | Aufwand |
 |---|---|---|---|---|
 | ~~B04~~ | ~~Geteilte Treffen-Links bleiben nach Registrierung erhalten~~ ([PR 37](https://github.com/tostrauss/reactJamie/pull/37), 09.12.2026) | | | |
-| [B05](bausessions/B05-link-vorschau.md) | Link-Vorschau kaputt: `og-image.png` fehlt im Repo, und alle geteilten Links zeigen dieselbe allgemeine Vorschau | Eine Vorschau mit Titel, Datum, Bezirk und Bild ist der Grund, warum jemand im Gruppenchat draufdrückt | ✅ `frontend/index.html` verweist auf `/og-image.png`, Datei existiert nirgends | M |
+| ~~B05~~ | ~~Link-Vorschau pro Treffen/Club/Deal~~ ([PR 39](https://github.com/tostrauss/reactJamie/pull/39), 09.12.2026) | | | |
 | ~~B06~~ | ~~Freunde einladen: Einladungslink `/r/<code>` und Code samt Zähler in den Einstellungen~~ ([PR 40](https://github.com/tostrauss/reactJamie/pull/40), 09.12.2026) | | | |
 | [B18](bausessions/B18-einladen-hinweis-abzeichen.md) | Einladen-Hinweis nach dem ersten besuchten Treffen (einmalig, abbestellbar) und Abzeichen ohne Boosts für Einladungen: Tobi hat beides am 09.12.2026 bestätigt | Macht aus B06 eine Schleife statt eines versteckten Menüpunkts | ✅ B06 liefert Link und Zähler; `PostEventPrompts.jsx` kennt den Hinweis nicht | M, nach B06 |
-| [B07](bausessions/B07-oeffentliche-vorschau.md) | Öffentliche Vorschauseite für Treffen/Clubs ohne Login (nur Bezirk, keine Teilnehmernamen) | Nicht-Nutzer müssen sehen, *was* sie erwartet, bevor sie ein Konto anlegen | ✅ alle Detailrouten sind `ProtectedRoute` | L, nach B04 und B05 |
+| ~~B07~~ | ~~Öffentliche Vorschauseite für Treffen/Clubs ohne Login~~ ([PR 44](https://github.com/tostrauss/reactJamie/pull/44), 09.12.2026) | | | |
 
 ## P1 — Messen
 
