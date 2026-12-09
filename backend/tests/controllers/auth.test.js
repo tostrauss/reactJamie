@@ -94,6 +94,26 @@ describe('register', () => {
     expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ token: expect.any(String) }));
   });
 
+  // B06 (Tobi, 09.12.2026): Einladungen zählen auch ohne Credits; falscher Code bricht nichts.
+  it('zählt eine Einladung ohne Credits zu vergeben und ignoriert unbekannte Codes', async () => {
+    db.query
+      .mockResolvedValueOnce({ rows: [] })               // email not taken
+      .mockResolvedValueOnce({ rows: [{ id: 43 }] })     // INSERT user
+      .mockResolvedValueOnce({ rows: [] })               // INSERT boost_credits
+      .mockResolvedValueOnce({ rows: [] })               // INSERT referral code
+      .mockResolvedValueOnce({ rowCount: 0, rows: [] })  // UPDATE used_count (Code unbekannt)
+      .mockResolvedValueOnce({ rows: [{ id: 43, email: 'r@b.com', name: 'R', onboarding_completed: false }] });
+
+    const req = { body: { email: 'r@b.com', password: 'Test1!abc', name: 'R', date_of_birth: '1990-01-01', referral_code: 'jamie-nope' } };
+    const res = makeRes();
+    await register(req, res, vi.fn());
+
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ token: expect.any(String) }));
+    const counter = db.query.mock.calls.find(c => /UPDATE referral_codes SET used_count/.test(c[0]));
+    expect(counter[1]).toEqual(['jamie-nope', 43]);
+    expect(db.query.mock.calls.some(c => /boost_transactions|UPDATE boost_credits/.test(c[0]))).toBe(false);
+  });
+
   // ── Regression: OTP must be bound to /register in production ───────────────
   // Without this gate, /api/auth/register can be called directly with any email
   // (the OTP flow lives only on the frontend), enabling account squatting.
