@@ -48,7 +48,7 @@ const loadTodo = async () => {
   if (!res.ok) throw new Error(`GitHub ${res.status}`);
   const plan = parsePlan(await res.text());
   return {
-    items: plan.items.map(({ id, title, prio, section, done, doneOn, pr }) => ({ id, title, prio, section, done, doneOn, pr })),
+    items: plan.items.map(({ id, title, prio, section, done, doneOn, pr, source }) => ({ id, title, prio, section, done, doneOn, pr, source })),
     url: `https://github.com/${repo}/blob/main/${PLAN_PATH}`,
     fetchedAt: new Date().toISOString(),
   };

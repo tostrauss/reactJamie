@@ -94,3 +94,8 @@ Diese Datei ist die Quelle der Karte **„To-do bis 10.000“ ganz oben in `/adm
   ab dem nächsten Tag verschwindet die Zeile von der Karte:
   `| ~~B01~~ | ~~CI wieder grün~~ ([PR 40](https://github.com/tostrauss/reactJamie/pull/40), 10.12.2026) | … |`
 - Die Karte zeigt den Stand von `main`, also erst nach dem Merge (bis zu 10 min Cache).
+- Herkunft: Ein Punkt, den ein Research-Agent eingetragen hat, trägt am Ende der
+  „Was“-Zelle `<!-- quelle: research-wachstum -->` oder `<!-- quelle: research-technik -->`.
+  Ohne Marke zeigt die Karte „Gehirn“ (Erhebung vom 09.12.2026 oder von Hand).
+- Neue Punkte finden: `/research` (beide Research-Agenten parallel). Einen Punkt
+  abarbeiten: `/bausession B..` oder der Agent `bausession`.

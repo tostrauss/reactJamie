@@ -21,11 +21,16 @@
 const SECTION_RE = /^##\s+(P\d)\s*[—–-]\s*(.+?)\s*$/;
 const ROW_RE = /^\|\s*(~~)?\s*\[?(B\d{2,3})\]?(?:\([^)]*\))?\s*(~~)?\s*\|\s*(.*?)\s*\|/;
 const PR_RE = /\/pull\/(\d+)|\bPR\s*#?(\d+)/i;
+// Herkunft (Tobi 09.12.2026: „zwei Research-Agenten“): a research agent ends
+// the „Was“ cell with <!-- quelle: research-technik -->. Rows without it come
+// from the Gehirn itself (the 09.12. survey or written by hand).
+const SOURCE_RE = /<!--\s*quelle:\s*([\w-]+)\s*-->/i;
 const DATE_RE = /\b(\d{2})\.(\d{2})\.(\d{4})\b/g;
 
 // Markdown → plain text for a dashboard row: link text instead of links, no
 // code ticks, no bold/strike markers.
 const plain = (s) => s
+  .replace(/<!--[\s\S]*?-->/g, '')
   .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
   .replace(/`([^`]*)`/g, '$1')
   .replace(/\*\*|~~/g, '')
@@ -61,6 +66,7 @@ export const parsePlan = (markdown) => {
     if (seen.has(id)) continue;
     seen.add(id);
     const prMatch = line.match(PR_RE);
+    const sourceMatch = line.match(SOURCE_RE);
     // A done row reads „~~Titel~~ (PR 40, Datum)“: the title is the struck part.
     const struck = whatCell.trim().match(/^~~(.*?)~~/);
     const text = plain(struck ? struck[1] : whatCell);
@@ -76,6 +82,7 @@ export const parsePlan = (markdown) => {
       done,
       doneOn: last ? `${last[3]}-${last[2]}-${last[1]}` : null,
       pr: prMatch ? Number(prMatch[1] || prMatch[2]) : null,
+      source: sourceMatch ? sourceMatch[1].toLowerCase() : 'gehirn',
     });
   }
   return { items, total: items.length, done: items.filter((i) => i.done).length };
