@@ -69,6 +69,7 @@
     "pioneerBadge": "Pionnier"
   },
   "auth": {
+    "invitedHint": "Tu as été invité(e). Connecte-toi et tu arriveras directement là.",
     "appName": "JAMIE",
     "tagline": "Trouve des gens pour des activités près de chez toi.",
     "shared": {
