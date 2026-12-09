@@ -33,7 +33,7 @@ Neueste oben. Quelle im Code mit `rg "<Stichwort>"` finden.
 | — | — | Treffen wiederholen sich nie wöchentlich (`is_recurring_weekly: false`); nur Club-Events dürfen das. | `CreateGroup.jsx` |
 | — | — | Kein Admin-Secret; Admin = `users.is_admin` in der DB. | `middleware/auth.js` |
 | — | — | Einladungen (B06): Link `/r/<code>`, Zähler `used_count` zählt auch bei `REFERRAL_CREDITS_ENABLED = false`; keine Credits. Hinweis nach dem ersten Treffen (`PostEventPrompts`) und eine Belohnung ohne Boosts sind noch Produktfragen an Tobi. | `utils/referral.js`, `authController.js` |
-| 09.12.2026 | Tobi (B07, Empfehlung bestätigt: noch offen) | Öffentliche Vorschau ohne Login unter `/group/:id` und `/club/:id`: nur Titel, Kategorie, Datum, Bezirk/Stadt, Bild, Teilnehmerzahl, freie Plätze, Club-Name, Beschreibung auf 160 Zeichen gekürzt. Nie Adresse, Namen, Fotos, Chat. Privat/nicht freigegeben: nur „privat“; abgesagt: nur Titel. | `publicPreviewController.js`, `pages/PublicPreview.jsx` |
+| 09.12.2026 | Tobi (B07; Empfehlung, Bestätigung offen) | Öffentliche Vorschau ohne Login unter `/group/:id` und `/club/:id`: nur Titel, Kategorie, Datum, Bezirk/Stadt, Bild, Teilnehmerzahl, freie Plätze, Club-Name, Beschreibung auf 160 Zeichen gekürzt. Nie Adresse, Namen, Fotos, Chat. Privat/nicht freigegeben: nur „privat“; abgesagt: nur Titel. | `publicPreviewController.js`, `pages/PublicPreview.jsx` |
 | — | — | Schema nur über Startup-Migrationen, nie per Hand. | `config/migrations.js` |
 
 ## Offene Punkte, die auf Tobi warten
