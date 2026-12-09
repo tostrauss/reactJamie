@@ -2889,7 +2889,12 @@
       "done": "erledigt",
       "prFmt": "PR {{pr}}",
       "sourceFmt": "Aus offen.md auf main · Stand {{time}}",
-      "openSource": "offen.md öffnen"
+      "openSource": "offen.md öffnen",
+      "sources": {
+        "gehirn": "Gehirn",
+        "research-wachstum": "Research Wachstum",
+        "research-technik": "Research Technik"
+      }
     }
   },
   "imageUpload": {

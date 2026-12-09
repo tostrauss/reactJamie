@@ -13,3 +13,5 @@ Starte eine Bausession: $ARGUMENTS
 3. Prüfe, ob der beschriebene Ist-Zustand noch stimmt (der Code kann sich seitdem geändert haben).
    Wenn die Aufgabe schon erledigt ist: Zeile in `offen.md` durchstreichen, Datei löschen, nächste nehmen.
 4. Führe die Startnachricht aus der Datei aus, als hätte Tobi sie dir geschickt.
+   Wer das nicht in der Hauptsitzung tun will: den Agenten `bausession` mit der
+   B-Nummer starten — er arbeitet bis zum PR und hakt den Punkt mit Datum ab.

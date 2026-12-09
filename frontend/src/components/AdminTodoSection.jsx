@@ -16,6 +16,9 @@ const CARD = { background: 'var(--bg-card, #1e2235)', borderRadius: 16, padding:
 const INK_MUTED = 'rgba(255,255,255,0.45)';
 const ACCENT = '#FD7666';
 const DONE = '#34D399';
+// Herkunft (Tobi 09.12.2026: „zwei Research-Agenten“): who put the point on
+// the list. Text label first, colour only repeats it.
+const SOURCE_COLOR = { 'research-wachstum': '#3B82F6', 'research-technik': '#A78BFA' };
 // Priority carried by the text label (P0/P1/P2), the colour only repeats it.
 const PRIO_COLOR = { P0: '#F87171', P1: '#FBBF24', P2: 'rgba(255,255,255,0.35)' };
 
@@ -106,6 +109,18 @@ export const AdminTodoSection = () => {
                 }} title={item.section ? `${item.section} · ${item.title}` : item.title}>
                   {item.title}
                 </span>
+                {item.source && (
+                  <span
+                    data-source={item.source}
+                    style={{
+                      fontSize: 10, fontWeight: 700, flexShrink: 0, padding: '2px 6px', borderRadius: 999,
+                      color: SOURCE_COLOR[item.source] || INK_MUTED,
+                      border: `1px solid ${SOURCE_COLOR[item.source] || 'rgba(255,255,255,0.2)'}`,
+                    }}
+                  >
+                    {t(`admin.todo.sources.${item.source}`, { defaultValue: item.source })}
+                  </span>
+                )}
                 {item.done && item.pr && (
                   <span style={{ fontSize: 11, color: DONE, flexShrink: 0 }}>{t('admin.todo.prFmt', { pr: item.pr })}</span>
                 )}
