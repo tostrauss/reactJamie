@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { reviews, postEventApi, communityNudgeApi } from '../utils/api';
+import { reviews, postEventApi, communityNudgeApi, inviteHintApi } from '../utils/api';
 import { EventReviewModal } from './EventReviewModal';
 import ConnectSheet from './ConnectSheet';
 import EventRatingModal from './EventRatingModal';
 import CommunityNudgeCard from './CommunityNudgeCard';
+import InviteHintSheet from './InviteHintSheet';
 
 // Everything the app asks or tells somebody AFTER an event, in one place and
 // one at a time (Tina 17.11.2026):
@@ -14,8 +15,11 @@ import CommunityNudgeCard from './CommunityNudgeCard';
 //   ratings    „Wie war’s bei X?“ — stars + feedback, everybody
 //   community  „Hey, [Community] hat Potenzial! ✨“ — the card for a community
 //              without a meetup; on the home screen only, one per session
+//   invite     „Freunde einladen“ — once, after the first attended meetup
+//              (B18, Tobi 09.12.2026); last, so it never pushes in front of a
+//              question. Closing it is remembered on the server.
 //
-// The server decides what is due; this only fetches the four lists and shows
+// The server decides what is due; this only fetches the five lists and shows
 // them in that order. It took over from App.jsx's single „pending reviews“
 // effect, which loaded once per login — so after a tap on the review push in
 // an app that was already running (iOS: the tap only navigates inside the
@@ -37,8 +41,8 @@ import CommunityNudgeCard from './CommunityNudgeCard';
 // `onActiveChange` tells App whether a dialog is up, so the banners yield.
 
 export const CHECK_EVERY_MS = 5 * 60 * 1000;
-export const PROMPT_ORDER = ['reviews', 'connect', 'ratings', 'community'];
-const EMPTY = { reviews: [], connect: [], ratings: [], community: [] };
+export const PROMPT_ORDER = ['reviews', 'connect', 'ratings', 'community', 'invite'];
+const EMPTY = { reviews: [], connect: [], ratings: [], community: [], invite: [] };
 
 /**
  * Which part of the queue is shown now — the first non-empty one in
@@ -64,6 +68,8 @@ const RENDERERS = {
   ratings: ({ items, done }) => <EventRatingModal items={items} onDone={() => done({ all: true })} />,
   // One card per session, the newest: closing it ends this part (see `done`).
   community: ({ items, done }) => <CommunityNudgeCard nudge={items[0]} onClose={() => done()} />,
+  // The sheet tells the server itself when it is closed (never shown twice).
+  invite: ({ items, done }) => <InviteHintSheet hint={items[0]} onClose={() => done({ all: true })} />,
 };
 
 // Each call inside its own promise: a missing export (a test's api mock) or a
@@ -102,6 +108,7 @@ export default function PostEventPrompts({ user, suppressed = false, onActiveCha
         safe(() => postEventApi.getConnectPending()),
         safe(() => postEventApi.getRatingsPending()),
         safe(() => communityNudgeApi.getMine()),
+        safe(() => inviteHintApi.getMine()),
       ]);
       const fresh = Object.fromEntries(PROMPT_ORDER.map((kind, i) => [kind, listOf(settled[i])]));
       setQueue((q) => {

@@ -1250,6 +1250,12 @@ export const communityNudgeApi = {
   dismiss: (clubId) => axiosInstance.post(`/users/me/community-nudges/${clubId}/dismiss`),
 };
 
+// „Freunde einladen“ nach dem ersten besuchten Treffen (B18, 09.12.2026).
+export const inviteHintApi = {
+  getMine: () => axiosInstance.get('/users/me/invite-hint'),
+  dismiss: () => axiosInstance.post('/users/me/invite-hint/dismiss'),
+};
+
 // Attach modules to instance for convenience
 axiosInstance.auth = auth;
 axiosInstance.users = users;

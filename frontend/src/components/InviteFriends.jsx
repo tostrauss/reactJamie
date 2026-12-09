@@ -4,6 +4,7 @@ import { boost as boostApi } from '../utils/api';
 import { shareLink } from '../utils/share';
 import { buildInviteUrl } from '../utils/referral';
 import { useToast } from '../context/ToastContext';
+import InviteBadges from './InviteBadges';
 
 // B06 (Tobi, 09.12.2026): eigener Einladungslink samt Zähler in den Einstellungen.
 // Nutzt /boost/credits (liefert referral_code + referral_used); Credits werden
@@ -47,6 +48,7 @@ export default function InviteFriends() {
       <button type="button" className="btn btn-primary" onClick={handleShare}>
         {t('invite.share')}
       </button>
+      <InviteBadges count={count} />
     </div>
   );
 }

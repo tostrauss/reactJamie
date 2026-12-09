@@ -542,3 +542,41 @@
   .pe-nudge-cta:active { transform: none; }
   .pe-rating-star { transition: none; }
 }
+
+/* ── „Freunde einladen“ nach dem ersten Treffen (InviteHintSheet, B18) ──── */
+.pe-invite .pe-nudge-title { margin: 0 0 8px; }
+.pe-invite-never {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Abzeichen-Reihe in den Einstellungen (InviteBadges) */
+.invite-badges { margin-top: 16px; }
+.invite-badges-title { margin: 0 0 8px; font-weight: 700; }
+.invite-badges-row { display: flex; gap: 10px; margin: 0 0 8px; padding: 0; list-style: none; }
+.invite-badge {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  opacity: 0.5;
+  text-align: center;
+}
+.invite-badge.is-earned { opacity: 1; background: rgba(255, 255, 255, 0.12); }
+.invite-badge-emoji { font-size: 26px; }
+.invite-badge-name { font-size: 13px; font-weight: 700; }
+.invite-badge-step { font-size: 12px; opacity: 0.8; }

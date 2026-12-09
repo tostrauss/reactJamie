@@ -3045,7 +3045,8 @@
     "JOIN_CAP_REACHED": "Tu as déjà rejoint ce club deux fois et tu ne peux plus le rejoindre.",
     "DAILY_JOIN_LIMIT": "Tu as déjà rejoint {{limit}} groupes aujourd’hui. Demain, tu pourras rejoindre un nouveau groupe.",
     "DAILY_CREATE_LIMIT": "Tu as déjà créé {{limit}} rencontres aujourd’hui. À partir de demain, tu pourras en créer de nouvelles.",
-    "TODO_UNAVAILABLE": "La liste des tâches est indisponible pour le moment. Réessaie dans quelques minutes."
+    "TODO_UNAVAILABLE": "La liste des tâches est indisponible pour le moment. Réessaie dans quelques minutes.",
+    "INVITE_HINT_UNAVAILABLE": "Impossible pour le moment. Réessaie dans un instant."
   },
   "dailyLimit": {
     "title": "Limite quotidienne atteinte",
@@ -3081,6 +3082,23 @@
     "shareTitle": "Rejoins JAMIE",
     "shareText": "Je suis sur JAMIE et je vais à des rencontres près de chez moi. Rejoins-moi !",
     "copied": "Lien copié",
-    "failed": "Le partage a échoué"
+    "failed": "Le partage a échoué",
+    "badges": {
+      "title": "Badges d’invitation",
+      "name1": "Premier invité",
+      "name5": "Cercle d’amis",
+      "name10": "Aimant",
+      "done": "obtenu",
+      "stepFmt": "dès {{n}}",
+      "earnedAria": "Badge {{name}} : obtenu",
+      "lockedAria": "Badge {{name}} : dès {{n}} invités",
+      "toNext_one": "Encore {{count}} invitation pour {{emoji}}",
+      "toNext_other": "Encore {{count}} invitations pour {{emoji}}"
+    }
+  },
+  "inviteHint": {
+    "title": "C’était ta première sortie ! 🎉",
+    "body": "C’est plus sympa entre amis. Partage ton lien : les invitations donnent des badges.",
+    "never": "Ne plus afficher"
   }
 }

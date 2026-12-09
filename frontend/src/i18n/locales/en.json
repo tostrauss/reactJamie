@@ -3045,7 +3045,8 @@
     "JOIN_CAP_REACHED": "You’ve already joined this club twice and can’t join it again.",
     "DAILY_JOIN_LIMIT": "You’ve already joined {{limit}} groups today. Tomorrow you can join a new group again.",
     "DAILY_CREATE_LIMIT": "You’ve already created {{limit}} meet-ups today. From tomorrow you can create new ones.",
-    "TODO_UNAVAILABLE": "The to-do list can't be reached right now. Try again in a few minutes."
+    "TODO_UNAVAILABLE": "The to-do list can't be reached right now. Try again in a few minutes.",
+    "INVITE_HINT_UNAVAILABLE": "This is not possible right now – please try again in a moment."
   },
   "dailyLimit": {
     "title": "Daily limit reached",
@@ -3081,6 +3082,23 @@
     "shareTitle": "Join JAMIE",
     "shareText": "I am on JAMIE and go to meetups nearby. Come join me!",
     "copied": "Link copied",
-    "failed": "Sharing did not work"
+    "failed": "Sharing did not work",
+    "badges": {
+      "title": "Badges for inviting",
+      "name1": "First guest",
+      "name5": "Circle of friends",
+      "name10": "Magnet",
+      "done": "earned",
+      "stepFmt": "from {{n}}",
+      "earnedAria": "Badge {{name}}: earned",
+      "lockedAria": "Badge {{name}}: from {{n}} invited",
+      "toNext_one": "{{count}} more invite to {{emoji}}",
+      "toNext_other": "{{count}} more invites to {{emoji}}"
+    }
+  },
+  "inviteHint": {
+    "title": "That was your first meetup! 🎉",
+    "body": "It is more fun with friends. Share your link – invitations earn badges.",
+    "never": "Do not show again"
   }
 }
