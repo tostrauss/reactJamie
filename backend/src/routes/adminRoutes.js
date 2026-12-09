@@ -30,6 +30,7 @@ import { getFeaturedClubsAdmin, setFeaturedClubs } from '../controllers/featured
 import { getNewsAudience, listNews, sendNews } from '../controllers/newsController.js';
 import { getPartnerLeadsAdmin } from '../controllers/partnerController.js';
 import { getTodo } from '../controllers/adminTodoController.js';
+import { getOpsStatus } from '../controllers/adminOpsController.js';
 import { asyncHandler } from '../middleware/errors.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
 
@@ -71,6 +72,8 @@ router.get('/ip-diagnostics', getIpDiagnostics);
 router.get('/backup-status', getBackupStatus);
 // Open points of offen.md for the „To-do bis 10.000“ card (Tobi 09.12.2026).
 router.get('/todo', asyncHandler(getTodo));
+// „Betrieb" card: Redis/Pool/Push/Moderation yes-no, never secret values (B03, Tobi 09.12.2026).
+router.get('/ops-status', asyncHandler(getOpsStatus));
 router.get('/feedback',    getFeedbackAdmin);
 router.get('/export/users',       exportUsers);
 router.get('/export/screens',     exportScreens);

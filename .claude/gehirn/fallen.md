@@ -67,3 +67,11 @@ Der Code gewinnt immer. Gefundene Abweichungen beim Anfassen gleich mit korrigie
 `Cannot read properties of null (reading 'edgesOut')`. Funktioniert hat
 `npm update <betroffene Pakete>` — die Lockfile-Versionen steigen, `package.json`
 bleibt. Danach `npm audit --omit=dev --audit-level=high` prüfen.
+
+## Betriebsstatus zeigt nur „gesetzt“, nicht „gültig“ (B03, 09.12.2026)
+
+`GET /api/admin/ops-status` (Karte „Betrieb“) prüft Variablen und Verbindungen,
+nie Secret-Werte, Guthaben oder Pläne. Replika-Anzahl ist von der App aus nicht
+ermittelbar. „Alles in Ordnung“ ersetzt deshalb die Liste „Nur in Railway“ in
+`betrieb.md` nicht. Neue Einträge im Endpunkt dürfen nur Ja/Nein oder Zahlen
+liefern, nie Werte.

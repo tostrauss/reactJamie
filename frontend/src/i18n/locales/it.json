@@ -2552,7 +2552,8 @@
       "feedbackFmt": "Feedback dall'app ({{count}})",
       "reportsFmt": "Segnalazioni ({{count}} aperte)",
       "pro": "JAMIE Pro",
-      "todo": "Da fare fino a 10.000"
+      "todo": "Da fare fino a 10.000",
+      "ops": "Operatività"
     },
     "feedback": {
       "empty": "Ancora nessun feedback.",
@@ -2894,6 +2895,44 @@
         "gehirn": "Cervello",
         "research-wachstum": "Ricerca crescita",
         "research-technik": "Ricerca tecnica"
+      }
+    },
+    "ops": {
+      "allGood": "Tutto in ordine",
+      "warnFmt": "{{count}} avvisi",
+      "yes": "Sì",
+      "no": "No",
+      "unknown": "sconosciuto",
+      "poolFmt": "{{total}} aperte · {{idle}} libere · {{waiting}} in attesa · max {{max}} di {{db}} connessioni DB",
+      "paymentsOn": "attivi",
+      "paymentsOff": "disattivati",
+      "loadError": "Stato operativo non disponibile",
+      "rows": {
+        "redis": "Redis connesso",
+        "pool": "Pool del database",
+        "apns": "Push iOS (APNs)",
+        "vapid": "Push web (VAPID)",
+        "imageMod": "Moderazione immagini",
+        "textMod": "Moderazione testo",
+        "sentry": "Sentry",
+        "resend": "E-mail (Resend)",
+        "backup": "Backup configurato",
+        "payments": "Pagamenti"
+      },
+      "checks": {
+        "REDIS_MISSING": "Nessun Redis: è consentita una sola replica.",
+        "REDIS_DOWN": "Redis è configurato ma non connesso.",
+        "REDIS_NOT_REQUIRED": "REQUIRE_REDIS non è impostato: l'avvio non verrebbe bloccato senza Redis.",
+        "POOL_EXCEEDS_DB": "Pool troppo grande per il database: DB_POOL_MAX × repliche deve restare sotto max_connections − 10.",
+        "POOL_WAITING": "Alcune richieste attendono una connessione DB.",
+        "APNS_OFF": "Il push iOS è disattivato.",
+        "VAPID_OFF": "Il push web è disattivato.",
+        "IMAGE_MODERATION_OFF": "La moderazione delle immagini è disattivata.",
+        "TEXT_MODERATION_OFF": "La moderazione del testo è disattivata.",
+        "SENTRY_OFF": "Sentry è disattivato: gli errori restano invisibili.",
+        "RESEND_OFF": "Nessuna chiave e-mail: niente e-mail di conferma o di reset.",
+        "FRONTEND_URL_MISSING": "Manca FRONTEND_URL.",
+        "BACKUP_OFF": "Il backup non è configurato."
       }
     }
   },
