@@ -94,10 +94,10 @@
       .steps, .two { grid-template-columns: 1fr; gap: 36px; }
     }
 
-    .waitlist h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; max-width: 18ch; }
-    .waitlist > .wrap > p { color: var(--muted); font-size: 17px; margin: 14px 0 28px; max-width: 46ch; }
-    form.row { display: flex; gap: 10px; max-width: 480px; }
-    @media (max-width: 520px) { form.row { flex-direction: column; } }
+    .get h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; max-width: 18ch; }
+    .get > .wrap > p { color: var(--muted); font-size: 17px; margin: 14px 0 28px; max-width: 46ch; }
+    .stores { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+    .stores .text-link { font-weight: 700; font-size: 15.5px; text-decoration: none; border-bottom: 2px solid var(--line); padding-bottom: 1px; }
     input, textarea { width: 100%; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 15px; font: inherit; font-size: 16px; color: var(--ink); outline: none; transition: border-color .15s; resize: vertical; }
     input:focus, textarea:focus { border-color: var(--ink); }
     input::placeholder, textarea::placeholder { color: rgba(22,19,31,0.4); }
@@ -148,8 +148,8 @@
         <h1 data-i18n="hero.title">Leute treffen. Was unternehmen.</h1>
         <p data-i18n="hero.sub">JAMIE bringt Menschen in Wien für Sport, Kultur und Abende zusammen.</p>
         <div class="hero-actions">
-          <a class="btn" href="https://app.jamie-app.com" data-i18n="hero.cta">App öffnen</a>
-          <a class="text-link" href="#vormerken" data-i18n="hero.waitlist">Für den Launch vormerken</a>
+          <a class="btn" id="hero-get" href="#laden" data-i18n="hero.cta">App laden</a>
+          <a class="text-link" href="https://app.jamie-app.com" data-i18n="hero.browser">Im Browser öffnen</a>
         </div>
       </div>
     </div>
@@ -174,15 +174,17 @@
       </div>
     </section>
 
-    <section class="waitlist" id="vormerken">
+    <!-- Tobi 09.12.2026: JAMIE ist live im App Store, über 2.000 Leute → Waitlist raus, Store-Links rein.
+         Links wie VITE_APP_STORE_URL / VITE_PLAY_STORE_URL in frontend/.env.production. -->
+    <section class="get" id="laden">
       <div class="wrap">
-        <h2 data-i18n="waitlist.title">Bald im App Store und bei Google Play.</h2>
-        <p data-i18n="waitlist.text">Bis dahin läuft JAMIE im Browser. Trag dich ein, dann sagen wir dir zum Launch Bescheid.</p>
-        <form class="row" id="waitlist-form" novalidate>
-          <input type="email" id="waitlist-email" placeholder="deine@email.com" data-i18n-placeholder="waitlist.placeholder" autocomplete="email" required maxlength="254" aria-label="E-Mail" data-i18n-aria="contact.email" />
-          <button type="submit" class="btn" id="waitlist-btn" data-i18n="waitlist.button">Vormerken</button>
-        </form>
-        <div class="form-msg" id="waitlist-msg" role="status"></div>
+        <h2 data-i18n="get.title">Im App Store und bei Google Play.</h2>
+        <p data-i18n="get.text">Kostenlos für iPhone und Android. Über 2.000 Leute sind schon dabei.</p>
+        <div class="stores">
+          <a class="btn" id="get-ios" href="https://apps.apple.com/at/app/id6784212397">App Store</a>
+          <a class="btn" id="get-android" href="https://play.google.com/store/apps/details?id=jamie.app">Google Play</a>
+          <a class="text-link" href="https://app.jamie-app.com" data-i18n="get.browser">Oder direkt im Browser</a>
+        </div>
       </div>
     </section>
 
@@ -295,7 +297,14 @@
       window.addEventListener('resize', onScroll);
       update();
 
-      /* ── Formulare → JAMIE-Backend. Eigene Texte je Sprache, weil das
+      /* ── „App laden“ führt aufs iPhone direkt in den App Store, auf
+         Android zu Google Play, am Computer zu beiden Links unten. ── */
+      var ua = navigator.userAgent || '';
+      var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var store = isIOS ? 'get-ios' : (/Android/.test(ua) ? 'get-android' : null);
+      if (store) document.getElementById('hero-get').href = document.getElementById(store).href;
+
+      /* ── Kontaktformular → JAMIE-Backend. Eigene Texte je Sprache, weil das
          Backend hier noch deutsche Fehlersätze ohne code liefert. ── */
       var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       function setMsg(el, key, ok) { el.textContent = t(key); el.className = 'form-msg ' + (ok ? 'ok' : 'err'); }
@@ -304,20 +313,6 @@
           .then(function (r) { return r.ok; });
       }
       function busy(btn, on, key) { btn.disabled = on; btn.textContent = t(on ? 'form.sending' : key); }
-
-      document.getElementById('waitlist-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var input = document.getElementById('waitlist-email');
-        var btn = document.getElementById('waitlist-btn');
-        var msg = document.getElementById('waitlist-msg');
-        var email = input.value.trim();
-        if (!EMAIL.test(email)) { setMsg(msg, 'form.invalidEmail', false); return; }
-        busy(btn, true);
-        post('/waitlist', { email: email })
-          .then(function (ok) { if (ok) { setMsg(msg, 'waitlist.ok', true); input.value = ''; } else { setMsg(msg, 'form.failed', false); } })
-          .catch(function () { setMsg(msg, 'form.offline', false); })
-          .then(function () { busy(btn, false, 'waitlist.button'); });
-      });
 
       document.getElementById('contact-form').addEventListener('submit', function (e) {
         e.preventDefault();

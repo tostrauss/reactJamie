@@ -20,10 +20,11 @@ const SITE_I18N = createRequire(import.meta.url)(resolve(siteDir, 'i18n.js'));
 const LANGS = ['de', 'en', 'es', 'fr', 'it'];
 const inlineScript = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
 
-function boot({ url = 'https://jamie-app.com/', languages = ['de-AT'], reduceMotion = false, innerHeight = 800 } = {}) {
+function boot({ url = 'https://jamie-app.com/', languages = ['de-AT'], reduceMotion = false, innerHeight = 800, userAgent } = {}) {
   const dom = new JSDOM(html, { url, runScripts: 'outside-only', pretendToBeVisual: true });
   const { window } = dom;
   Object.defineProperty(window.navigator, 'languages', { value: languages, configurable: true });
+  if (userAgent) Object.defineProperty(window.navigator, 'userAgent', { value: userAgent, configurable: true });
   window.matchMedia = (q) => ({ matches: reduceMotion && q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} });
   window.fetch = () => Promise.resolve({ ok: true });
   Object.defineProperty(window, 'innerHeight', { value: innerHeight, configurable: true });
@@ -84,7 +85,7 @@ describe('Website: Sprachwahl', () => {
   it('?lang= schlägt die Browsersprache, Umschalter wechselt live', () => {
     const w = boot({ url: 'https://jamie-app.com/?lang=en', languages: ['de'] });
     expect(w.document.querySelector('h1').textContent).toBe(SITE_I18N.en['hero.title']);
-    expect(w.document.getElementById('waitlist-email').getAttribute('placeholder')).toBe(SITE_I18N.en['waitlist.placeholder']);
+    expect(w.document.querySelector('[data-i18n="get.title"]').textContent).toBe(SITE_I18N.en['get.title']);
 
     w.document.querySelector('#langs button[data-lang="fr"]').click();
     expect(w.document.documentElement.lang).toBe('fr');
@@ -109,5 +110,35 @@ describe('Website: Shrinking Hero', () => {
     const w = boot({ reduceMotion: true });
     scrollTo(w, 400);
     expect(p(w)).toBe(0);
+  });
+});
+
+// Tobi 09.12.2026: JAMIE ist live im App Store und bei Google Play → keine
+// Waitlist mehr, „App laden“ führt je nach Gerät direkt in den passenden Store.
+describe('Website: Store-Links statt Waitlist', () => {
+  const APP_STORE = 'https://apps.apple.com/at/app/id6784212397';
+  const PLAY = 'https://play.google.com/store/apps/details?id=jamie.app';
+
+  it('zeigt beide Stores und keine Waitlist mehr', () => {
+    const w = boot();
+    expect(w.document.getElementById('get-ios').href).toBe(APP_STORE);
+    expect(w.document.getElementById('get-android').href).toBe(PLAY);
+    expect(w.document.getElementById('waitlist-form')).toBeNull();
+    expect(html).not.toMatch(/\/waitlist|Bald im App Store/);
+  });
+
+  it('iPhone: „App laden“ geht in den App Store', () => {
+    const w = boot({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' });
+    expect(w.document.getElementById('hero-get').href).toBe(APP_STORE);
+  });
+
+  it('Android: „App laden“ geht zu Google Play', () => {
+    const w = boot({ userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36' });
+    expect(w.document.getElementById('hero-get').href).toBe(PLAY);
+  });
+
+  it('Computer: „App laden“ springt zu den Store-Links', () => {
+    const w = boot();
+    expect(w.document.getElementById('hero-get').getAttribute('href')).toBe('#laden');
   });
 });
