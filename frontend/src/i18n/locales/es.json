@@ -2553,7 +2553,8 @@
       "feedbackFmt": "Opiniones de la app ({{count}})",
       "reportsFmt": "Denuncias ({{count}} abiertas)",
       "pro": "JAMIE Pro",
-      "todo": "Pendientes hasta 10.000"
+      "todo": "Pendientes hasta 10.000",
+      "ops": "Operación"
     },
     "feedback": {
       "empty": "Aún no se han recibido opiniones.",
@@ -2895,6 +2896,44 @@
         "gehirn": "Cerebro",
         "research-wachstum": "Investigación crecimiento",
         "research-technik": "Investigación técnica"
+      }
+    },
+    "ops": {
+      "allGood": "Todo en orden",
+      "warnFmt": "{{count}} avisos",
+      "yes": "Sí",
+      "no": "No",
+      "unknown": "desconocido",
+      "poolFmt": "{{total}} abiertas · {{idle}} libres · {{waiting}} en espera · máx. {{max}} de {{db}} conexiones de BD",
+      "paymentsOn": "activados",
+      "paymentsOff": "desactivados",
+      "loadError": "Estado de operación no disponible",
+      "rows": {
+        "redis": "Redis conectado",
+        "pool": "Pool de base de datos",
+        "apns": "Push iOS (APNs)",
+        "vapid": "Push web (VAPID)",
+        "imageMod": "Moderación de imágenes",
+        "textMod": "Moderación de texto",
+        "sentry": "Sentry",
+        "resend": "Correo (Resend)",
+        "backup": "Copia de seguridad configurada",
+        "payments": "Pagos"
+      },
+      "checks": {
+        "REDIS_MISSING": "Sin Redis: solo se permite una réplica.",
+        "REDIS_DOWN": "Redis está configurado, pero no conectado.",
+        "REDIS_NOT_REQUIRED": "REQUIRE_REDIS no está definido: el arranque no se bloquearía sin Redis.",
+        "POOL_EXCEEDS_DB": "Pool demasiado grande para la base de datos: DB_POOL_MAX × réplicas debe quedar por debajo de max_connections − 10.",
+        "POOL_WAITING": "Hay peticiones esperando una conexión de BD.",
+        "APNS_OFF": "El push de iOS está desactivado.",
+        "VAPID_OFF": "El push web está desactivado.",
+        "IMAGE_MODERATION_OFF": "La moderación de imágenes está desactivada.",
+        "TEXT_MODERATION_OFF": "La moderación de texto está desactivada.",
+        "SENTRY_OFF": "Sentry está desactivado: los errores pasan desapercibidos.",
+        "RESEND_OFF": "Sin clave de correo: no hay correos de confirmación ni de restablecimiento.",
+        "FRONTEND_URL_MISSING": "Falta FRONTEND_URL.",
+        "BACKUP_OFF": "La copia de seguridad no está configurada."
       }
     },
     "signupSources": {

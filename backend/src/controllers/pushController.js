@@ -106,6 +106,10 @@ function getApnContext() {
   return _apnCtxPromise;
 }
 
+// Tobi 09.12.2026 (B03): GET /api/admin/ops-status needs „is iOS push really
+// up?" without sending anything. true = env complete AND the provider started.
+export const isApnsReady = async () => (await getApnContext()) !== null;
+
 // ==========================================
 // GET VAPID PUBLIC KEY
 // ==========================================

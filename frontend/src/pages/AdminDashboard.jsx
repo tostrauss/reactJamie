@@ -7,6 +7,7 @@ import { AdminDealsSection } from '../components/AdminDealsSection';
 import { AdminGrowthSection } from '../components/AdminGrowthSection';
 import { AdminSignupSourcesSection } from '../components/AdminSignupSourcesSection';
 import { AdminTodoSection } from '../components/AdminTodoSection';
+import { AdminOpsSection } from '../components/AdminOpsSection';
 import { AdminFeedbackSection } from '../components/AdminFeedbackSection';
 import { AdminEventRatingsSection } from '../components/AdminEventRatingsSection';
 import { AdminFeaturedClubsSection } from '../components/AdminFeaturedClubsSection';
@@ -263,6 +264,9 @@ export const AdminDashboard = () => {
             Dashboard, wo ich sehen kann, wie alles läuft“ — „nur to-do“).
             Self-loading; hides itself on an older backend without the route. */}
         <AdminTodoSection />
+
+        {/* „Betrieb“ (B03, Tobi 09.12.2026): is production ready for 10.000? */}
+        <AdminOpsSection />
 
         {/* JAMIE Pro near the top (Tobi, 16.11.2026: „wie viele Leute eine
             Pro-Mitgliedschaft abgeschlossen haben (ganz oben)“). Team accounts
