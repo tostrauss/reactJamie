@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Fehlende Secrets sofort und VOLLSTÄNDIG benennen. Vorher brach das
       # Skript beim ERSTEN fehlenden Wert ab ("DATABASE_URL fehlt") — was wie
