@@ -29,6 +29,8 @@ import { getFeedbackAdmin } from '../controllers/feedbackController.js';
 import { getFeaturedClubsAdmin, setFeaturedClubs } from '../controllers/featuredClubController.js';
 import { getNewsAudience, listNews, sendNews } from '../controllers/newsController.js';
 import { getPartnerLeadsAdmin } from '../controllers/partnerController.js';
+import { getTodo } from '../controllers/adminTodoController.js';
+import { asyncHandler } from '../middleware/errors.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -67,6 +69,8 @@ router.get('/user-origins', getUserOrigins);
 router.get('/ip-diagnostics', getIpDiagnostics);
 // Insurance audit trail: is there a recent, successful backup? (backup_runs)
 router.get('/backup-status', getBackupStatus);
+// Open points of offen.md for the „To-do bis 10.000“ card (Tobi 09.12.2026).
+router.get('/todo', asyncHandler(getTodo));
 router.get('/feedback',    getFeedbackAdmin);
 router.get('/export/users',       exportUsers);
 router.get('/export/screens',     exportScreens);

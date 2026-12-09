@@ -2551,7 +2551,8 @@
       "growth": "Crescita e coorti",
       "feedbackFmt": "Feedback dall'app ({{count}})",
       "reportsFmt": "Segnalazioni ({{count}} aperte)",
-      "pro": "JAMIE Pro"
+      "pro": "JAMIE Pro",
+      "todo": "Da fare fino a 10.000"
     },
     "feedback": {
       "empty": "Ancora nessun feedback.",
@@ -2880,6 +2881,15 @@
         "ticket": "Evento con biglietto",
         "deal": "Deal"
       }
+    },
+    "todo": {
+      "openFmt": "{{open}} aperti",
+      "doneTodayFmt": "{{done}} fatti oggi",
+      "allDone": "Tutto fatto. Ora il prossimo obiettivo.",
+      "done": "fatto",
+      "prFmt": "PR {{pr}}",
+      "sourceFmt": "Da offen.md su main · alle {{time}}",
+      "openSource": "Apri offen.md"
     }
   },
   "imageUpload": {
@@ -2936,7 +2946,8 @@
     "CLUB_FULL": "Questo club è al completo.",
     "JOIN_CAP_REACHED": "Hai già raggiunto il limite di due adesioni a questo club.",
     "DAILY_JOIN_LIMIT": "Oggi ti sei già unito a {{limit}} gruppi. Domani potrai unirti di nuovo a un nuovo gruppo.",
-    "DAILY_CREATE_LIMIT": "Oggi hai già creato {{limit}} incontri. Da domani potrai crearne di nuovi."
+    "DAILY_CREATE_LIMIT": "Oggi hai già creato {{limit}} incontri. Da domani potrai crearne di nuovi.",
+    "TODO_UNAVAILABLE": "La lista delle cose da fare non è raggiungibile ora. Riprova tra qualche minuto."
   },
   "dailyLimit": {
     "title": "Limite giornaliero raggiunto",

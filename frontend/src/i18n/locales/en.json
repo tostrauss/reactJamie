@@ -2551,7 +2551,8 @@
       "growth": "Growth & cohorts",
       "feedbackFmt": "App feedback ({{count}})",
       "reportsFmt": "Reports ({{count}} open)",
-      "pro": "JAMIE Pro"
+      "pro": "JAMIE Pro",
+      "todo": "To-do until 10,000"
     },
     "feedback": {
       "empty": "No feedback yet.",
@@ -2880,6 +2881,15 @@
         "ticket": "Ticket event",
         "deal": "Deal"
       }
+    },
+    "todo": {
+      "openFmt": "{{open}} open",
+      "doneTodayFmt": "{{done}} done today",
+      "allDone": "All done. Time for the next goal.",
+      "done": "done",
+      "prFmt": "PR {{pr}}",
+      "sourceFmt": "From offen.md on main · as of {{time}}",
+      "openSource": "Open offen.md"
     }
   },
   "imageUpload": {
@@ -2936,7 +2946,8 @@
     "CLUB_FULL": "This club is full.",
     "JOIN_CAP_REACHED": "You’ve already joined this club twice and can’t join it again.",
     "DAILY_JOIN_LIMIT": "You’ve already joined {{limit}} groups today. Tomorrow you can join a new group again.",
-    "DAILY_CREATE_LIMIT": "You’ve already created {{limit}} meet-ups today. From tomorrow you can create new ones."
+    "DAILY_CREATE_LIMIT": "You’ve already created {{limit}} meet-ups today. From tomorrow you can create new ones.",
+    "TODO_UNAVAILABLE": "The to-do list can't be reached right now. Try again in a few minutes."
   },
   "dailyLimit": {
     "title": "Daily limit reached",

@@ -6,6 +6,7 @@ Neueste oben. Quelle im Code mit `rg "<Stichwort>"` finden.
 
 | Datum | Wer | Entscheidung | Wo im Code |
 |---|---|---|---|
+| 09.12.2026 | Tobi | Ganz oben in `/admin` steht „To-do bis 10.000“: nur die offenen Punkte aus `offen.md`; ein heute erledigter Punkt bleibt mit Haken stehen, ab dem nächsten Tag (Wiener Zeit) ist er weg. Keine App-Kennzahlen in dieser Karte. Quelle ist `offen.md` auf `main`, live von GitHub gelesen (10 min Cache). Pro steht direkt darunter. | `AdminTodoSection.jsx`, `adminTodoController.js`, `utils/planStatus.js` |
 | 02.12.2026 | Tina | Karten und „Demnächst dabei“ zeigen nur Bezirk/Stadt, nie Straße oder Lokal. | `frontend/src/utils/place.js` |
 | 01.12.2026 | Tobi | Fremdes Profil: nur die Hauptaktion im Fuß, alles Destruktive im ⋯-Menü. Bottom-Sheets per Wischen schließbar. | `UserProfile.jsx`, `FriendMenuSheet.jsx`, `useSheetSwipeDown.js` |
 | 30.11.2026 | Tobi | Profilbilder mittig zuschneiden, neue Vorschaubilder unter `thumbs-c/` (`?size=thumb&v=2`). | `imageVariants.js`, `utils/images.js` |

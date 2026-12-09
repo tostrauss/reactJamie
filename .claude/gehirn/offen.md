@@ -81,5 +81,16 @@ echter Stand nur in Railway, App Store Connect oder bei Tobi sichtbar.
 ## Pflege
 
 Wenn eine Bausession fertig ist: Zeile hier auf ~~durchgestrichen~~ mit PR-Link
-setzen, die Bausession-Datei löschen, und neue Erkenntnisse in `entscheidungen.md`
-oder `fallen.md` eintragen. Neue offene Punkte mit der nächsten freien Nummer anlegen.
+**und Datum** setzen, die Bausession-Datei löschen, und neue Erkenntnisse in
+`entscheidungen.md` oder `fallen.md` eintragen. Neue offene Punkte mit der
+nächsten freien Nummer anlegen.
+
+Diese Datei ist die Quelle der Karte **„To-do bis 10.000“ ganz oben in `/admin`**
+(`utils/planStatus.js` liest sie von `main`). Damit die Karte stimmt:
+
+- Zeilen nur unter Überschriften `## P0 — …`, `## P1 — …`, `## P2 — …`; erste
+  Spalte die ID (`B..`), zweite „Was“ als `Kurztitel: Erklärung`.
+- Erledigt sieht so aus — das Datum ist der Tag, an dem der Haken erscheint;
+  ab dem nächsten Tag verschwindet die Zeile von der Karte:
+  `| ~~B01~~ | ~~CI wieder grün~~ ([PR 40](https://github.com/tostrauss/reactJamie/pull/40), 10.12.2026) | … |`
+- Die Karte zeigt den Stand von `main`, also erst nach dem Merge (bis zu 10 min Cache).
