@@ -1018,6 +1018,9 @@ export const admin = {
   // Länder-/Städte-Verteilung der Nutzer (Woher kommen die User).
   getUserOrigins: () =>
     axiosInstance.get('/admin/user-origins'),
+  // „To-do bis 10.000“: open points of offen.md (+ those done today) →
+  // { items: [{ id, title, prio, section, done, doneOn, pr }], open, doneToday, total, url, fetchedAt }.
+  getTodo: () => axiosInstance.get('/admin/todo'),
   // In-app feedback list. Returns { feedback, total, limit, offset }.
   getFeedback: ({ limit = 50, offset = 0 } = {}) =>
     axiosInstance.get('/admin/feedback', { params: { limit, offset } }),

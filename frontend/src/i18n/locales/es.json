@@ -2551,7 +2551,8 @@
       "growth": "Crecimiento y cohortes",
       "feedbackFmt": "Opiniones de la app ({{count}})",
       "reportsFmt": "Denuncias ({{count}} abiertas)",
-      "pro": "JAMIE Pro"
+      "pro": "JAMIE Pro",
+      "todo": "Pendientes hasta 10.000"
     },
     "feedback": {
       "empty": "Aún no se han recibido opiniones.",
@@ -2880,6 +2881,15 @@
         "ticket": "Evento con entrada",
         "deal": "Deal"
       }
+    },
+    "todo": {
+      "openFmt": "{{open}} pendientes",
+      "doneTodayFmt": "{{done}} hechos hoy",
+      "allDone": "Todo hecho. Hora del siguiente objetivo.",
+      "done": "hecho",
+      "prFmt": "PR {{pr}}",
+      "sourceFmt": "De offen.md en main · a las {{time}}",
+      "openSource": "Abrir offen.md"
     }
   },
   "imageUpload": {
@@ -2936,7 +2946,8 @@
     "CLUB_FULL": "Este club está completo.",
     "JOIN_CAP_REACHED": "Ya te has unido a este club dos veces y no puedes volver a unirte.",
     "DAILY_JOIN_LIMIT": "Hoy ya te has unido a {{limit}} grupos. Mañana podrás unirte de nuevo a un grupo.",
-    "DAILY_CREATE_LIMIT": "Hoy ya has creado {{limit}} encuentros. A partir de mañana podrás crear nuevos."
+    "DAILY_CREATE_LIMIT": "Hoy ya has creado {{limit}} encuentros. A partir de mañana podrás crear nuevos.",
+    "TODO_UNAVAILABLE": "La lista de pendientes no está disponible ahora. Inténtalo de nuevo en unos minutos."
   },
   "dailyLimit": {
     "title": "Límite diario alcanzado",

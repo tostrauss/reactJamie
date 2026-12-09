@@ -2551,7 +2551,8 @@
       "growth": "Wachstum & Kohorten",
       "feedbackFmt": "App-Feedback ({{count}})",
       "reportsFmt": "Meldungen ({{count}} offen)",
-      "pro": "JAMIE Pro"
+      "pro": "JAMIE Pro",
+      "todo": "To-do bis 10.000"
     },
     "feedback": {
       "empty": "Noch kein Feedback eingegangen.",
@@ -2880,6 +2881,15 @@
         "ticket": "Ticket-Event",
         "deal": "Deal"
       }
+    },
+    "todo": {
+      "openFmt": "{{open}} offen",
+      "doneTodayFmt": "{{done}} heute erledigt",
+      "allDone": "Alles erledigt. Zeit für das nächste Ziel.",
+      "done": "erledigt",
+      "prFmt": "PR {{pr}}",
+      "sourceFmt": "Aus offen.md auf main · Stand {{time}}",
+      "openSource": "offen.md öffnen"
     }
   },
   "imageUpload": {
@@ -2936,7 +2946,8 @@
     "CLUB_FULL": "Dieser Club ist voll.",
     "JOIN_CAP_REACHED": "Du bist diesem Club bereits zweimal beigetreten und kannst ihm nicht erneut beitreten.",
     "DAILY_JOIN_LIMIT": "Du bist heute schon {{limit}} Gruppen beigetreten. Morgen kannst du wieder einer neuen Gruppe beitreten.",
-    "DAILY_CREATE_LIMIT": "Du hast heute schon {{limit}} Treffen erstellt. Ab morgen kannst du neue erstellen."
+    "DAILY_CREATE_LIMIT": "Du hast heute schon {{limit}} Treffen erstellt. Ab morgen kannst du neue erstellen.",
+    "TODO_UNAVAILABLE": "Die To-do-Liste ist gerade nicht erreichbar. Versuch es in ein paar Minuten noch einmal."
   },
   "dailyLimit": {
     "title": "Tageslimit erreicht",

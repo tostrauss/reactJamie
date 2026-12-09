@@ -5,6 +5,7 @@ import { admin } from '../utils/api';
 import { AuthContext } from '../context/AuthContext';
 import { AdminDealsSection } from '../components/AdminDealsSection';
 import { AdminGrowthSection } from '../components/AdminGrowthSection';
+import { AdminTodoSection } from '../components/AdminTodoSection';
 import { AdminFeedbackSection } from '../components/AdminFeedbackSection';
 import { AdminEventRatingsSection } from '../components/AdminEventRatingsSection';
 import { AdminFeaturedClubsSection } from '../components/AdminFeaturedClubsSection';
@@ -257,7 +258,12 @@ export const AdminDashboard = () => {
           </button>
         </div>
 
-        {/* JAMIE Pro at the very top (Tobi, 16.11.2026: „wie viele Leute eine
+        {/* To-do bis 10.000 first, Pro right under it (Tobi 09.12.2026: „ein
+            Dashboard, wo ich sehen kann, wie alles läuft“ — „nur to-do“).
+            Self-loading; hides itself on an older backend without the route. */}
+        <AdminTodoSection />
+
+        {/* JAMIE Pro near the top (Tobi, 16.11.2026: „wie viele Leute eine
             Pro-Mitgliedschaft abgeschlossen haben (ganz oben)“). Team accounts
             and store test purchases are not in the figures; the line under
             the cards says how many were left out. Rides on the stats payload:

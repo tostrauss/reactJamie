@@ -2551,7 +2551,8 @@
       "growth": "Croissance & cohortes",
       "feedbackFmt": "Avis sur l'app ({{count}})",
       "reportsFmt": "Signalements ({{count}} ouverts)",
-      "pro": "JAMIE Pro"
+      "pro": "JAMIE Pro",
+      "todo": "À faire jusqu'à 10 000"
     },
     "feedback": {
       "empty": "Aucun avis reçu pour l'instant.",
@@ -2880,6 +2881,15 @@
         "ticket": "Événement avec billet",
         "deal": "Deal"
       }
+    },
+    "todo": {
+      "openFmt": "{{open}} ouverts",
+      "doneTodayFmt": "{{done}} terminés aujourd'hui",
+      "allDone": "Tout est fait. Place au prochain objectif.",
+      "done": "terminé",
+      "prFmt": "PR {{pr}}",
+      "sourceFmt": "Depuis offen.md sur main · à {{time}}",
+      "openSource": "Ouvrir offen.md"
     }
   },
   "imageUpload": {
@@ -2936,7 +2946,8 @@
     "CLUB_FULL": "Ce club est complet.",
     "JOIN_CAP_REACHED": "Tu as déjà rejoint ce club deux fois et tu ne peux plus le rejoindre.",
     "DAILY_JOIN_LIMIT": "Tu as déjà rejoint {{limit}} groupes aujourd’hui. Demain, tu pourras rejoindre un nouveau groupe.",
-    "DAILY_CREATE_LIMIT": "Tu as déjà créé {{limit}} rencontres aujourd’hui. À partir de demain, tu pourras en créer de nouvelles."
+    "DAILY_CREATE_LIMIT": "Tu as déjà créé {{limit}} rencontres aujourd’hui. À partir de demain, tu pourras en créer de nouvelles.",
+    "TODO_UNAVAILABLE": "La liste des tâches est indisponible pour le moment. Réessaie dans quelques minutes."
   },
   "dailyLimit": {
     "title": "Limite quotidienne atteinte",
