@@ -20,7 +20,11 @@ Aufgabe passt, **bevor** du Code anfasst:
 | `.claude/gehirn/bausessions/` | du eine offene Aufgabe startest: je Punkt eine fertige Startnachricht zum Kopieren |
 
 Fertige Abläufe als Slash-Befehle: `/bausession`, `/befund`, `/code-lead-review`,
-`/release-check`, `/gehirn-update`. Für unabhängige Prüfungen gibt es den Agenten `code-lead`.
+`/release-check`, `/gehirn-update`, `/research`. Agenten in `.claude/agents/`:
+`code-lead` (unabhängige Prüfung), `research-wachstum` und `research-technik`
+(finden neue To-dos und tragen sie belegt in `offen.md` ein), `bausession`
+(arbeitet einen B-Punkt bis zum PR ab und hakt ihn ab). Die Admin-Karte
+„To-do bis 10.000“ zeigt `offen.md` von `main` samt Herkunft.
 
 ## Ziel
 

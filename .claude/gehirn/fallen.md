@@ -60,3 +60,10 @@ Der Code gewinnt immer. Gefundene Abweichungen beim Anfassen gleich mit korrigie
   Absenden (3 Tests rot, Tobi 09.12.2026). Immer relativ zu `Date.now()` rechnen.
 - Der Smoke-Test braucht Docker (`npm run test:smoke:local`) oder ein
   `SMOKE_DATABASE_URL`.
+
+## `npm audit fix` bricht im Backend ab (09.12.2026)
+
+`npm audit fix` (auch `--package-lock-only`) endet im Backend mit
+`Cannot read properties of null (reading 'edgesOut')`. Funktioniert hat
+`npm update <betroffene Pakete>` — die Lockfile-Versionen steigen, `package.json`
+bleibt. Danach `npm audit --omit=dev --audit-level=high` prüfen.

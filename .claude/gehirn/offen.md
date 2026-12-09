@@ -26,8 +26,9 @@ echter Stand nur in Railway, App Store Connect oder bei Tobi sichtbar.
 
 | ID | Was | Warum für 10.000 | Beleg | Aufwand |
 |---|---|---|---|---|
-| ~~B01~~ | ~~CI wieder grün~~ ([PR 35](https://github.com/tostrauss/reactJamie/pull/35), 09.12.2026) — Frontend; Backend-Audit bleibt B02 | Solange `main` rot ist, fällt jeder echte Fehler nicht mehr auf | ✅ CI-Lauf auf `main` vom 02.12. und PR 32 | S |
-| [B02](bausessions/B02-sicherheitsluecken-abhaengigkeiten.md) | `npm audit`: Backend 12 high / 2 critical (body-parser, compression, multer, ws, fast-xml-parser) | DoS-Lücken in genau den Teilen, die bei Last zuerst brechen (Uploads, Kompression, WebSockets) | ✅ CI-Log | M |
+| ~~B01~~ | ~~CI wieder grün~~ ([PR 35](https://github.com/tostrauss/reactJamie/pull/35), 09.12.2026) | | | |
+| ~~B02~~ | ~~Backend-`npm audit`: high/critical geschlossen~~ ([PR 34](https://github.com/tostrauss/reactJamie/pull/34), 09.12.2026) | | | |
+| ~~B17~~ | ~~Frontend `npm audit`: high/critical geschlossen~~ ([PR 35](https://github.com/tostrauss/reactJamie/pull/35), 09.12.2026) | | | |
 | [B03](bausessions/B03-betrieb-pruefen.md) | Produktionsbetrieb verifizieren: Redis, `DB_POOL_MAX` × Replikas, APNs, Sightengine, OpenAI-Moderation, Resend-Plan, Managed Backups, Sentry | Audit 15.09. und 2M2M-Doku lassen das ausdrücklich offen; ohne Redis darf nur **eine** Replika laufen | 🔎 Railway | S (+ Tobi in Railway) |
 
 ## P1 — Wachstumsschleife (größter Hebel)
@@ -94,3 +95,8 @@ Diese Datei ist die Quelle der Karte **„To-do bis 10.000“ ganz oben in `/adm
   ab dem nächsten Tag verschwindet die Zeile von der Karte:
   `| ~~B01~~ | ~~CI wieder grün~~ ([PR 40](https://github.com/tostrauss/reactJamie/pull/40), 10.12.2026) | … |`
 - Die Karte zeigt den Stand von `main`, also erst nach dem Merge (bis zu 10 min Cache).
+- Herkunft: Ein Punkt, den ein Research-Agent eingetragen hat, trägt am Ende der
+  „Was“-Zelle `<!-- quelle: research-wachstum -->` oder `<!-- quelle: research-technik -->`.
+  Ohne Marke zeigt die Karte „Gehirn“ (Erhebung vom 09.12.2026 oder von Hand).
+- Neue Punkte finden: `/research` (beide Research-Agenten parallel). Einen Punkt
+  abarbeiten: `/bausession B..` oder der Agent `bausession`.

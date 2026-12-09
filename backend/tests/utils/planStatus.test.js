@@ -22,7 +22,7 @@ const MD = `# Offen
 | ID | Was | Warum | Beleg | Aufwand |
 |---|---|---|---|---|
 | ~~[B04](bausessions/B04.md)~~ | ~~Geteilter Link führt auf **/login**~~ (PR #41) | … | ✅ | M |
-| [B05](bausessions/B05-link-vorschau.md) | Link-Vorschau kaputt: \`og-image.png\` fehlt | … | ✅ | M |
+| [B05](bausessions/B05-link-vorschau.md) | Link-Vorschau kaputt: \`og-image.png\` fehlt <!-- quelle: research-wachstum --> | … | ✅ | M |
 
 ## Für Tobi ohne Bausession (Betrieb, Konten)
 
@@ -50,6 +50,11 @@ describe('parsePlan — offen.md → dashboard rows', () => {
     expect(plan.items[1]).toMatchObject({ done: true, doneOn: '2026-12-09', pr: 40 });
     expect(plan.items[2]).toMatchObject({ done: true, doneOn: null, pr: 41 });
     expect(plan.done).toBe(2);
+  });
+
+  it('Herkunft: the research marker names the agent and stays out of the title; no marker → gehirn', () => {
+    expect(plan.items[3]).toMatchObject({ source: 'research-wachstum', title: 'Link-Vorschau kaputt' });
+    expect(plan.items[0].source).toBe('gehirn');
   });
 
   it('empty or missing input → empty plan, no throw', () => {

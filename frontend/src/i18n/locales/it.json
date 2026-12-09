@@ -2889,7 +2889,12 @@
       "done": "fatto",
       "prFmt": "PR {{pr}}",
       "sourceFmt": "Da offen.md su main · alle {{time}}",
-      "openSource": "Apri offen.md"
+      "openSource": "Apri offen.md",
+      "sources": {
+        "gehirn": "Cervello",
+        "research-wachstum": "Ricerca crescita",
+        "research-technik": "Ricerca tecnica"
+      }
     }
   },
   "imageUpload": {

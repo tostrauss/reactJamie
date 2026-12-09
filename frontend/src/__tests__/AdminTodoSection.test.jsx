@@ -36,9 +36,9 @@ const { AdminDashboard } = await import('../pages/AdminDashboard');
 
 const TODO = {
   items: [
-    { id: 'B01', title: 'CI wieder grün', prio: 'P0', section: 'Fundament', done: false, doneOn: null, pr: null },
+    { id: 'B01', title: 'CI wieder grün', prio: 'P0', section: 'Fundament', done: false, doneOn: null, pr: null, source: 'gehirn' },
     { id: 'B02', title: 'Sicherheitslücken', prio: 'P0', section: 'Fundament', done: true, doneOn: '2026-12-09', pr: 40 },
-    { id: 'B04', title: 'Geteilte Links nicht verlieren', prio: 'P1', section: 'Wachstumsschleife', done: false, doneOn: null, pr: null },
+    { id: 'B04', title: 'Geteilte Links nicht verlieren', prio: 'P1', section: 'Wachstumsschleife', done: false, doneOn: null, pr: null, source: 'research-technik' },
   ],
   open: 2, doneToday: 1, total: 16,
   url: 'https://github.com/tostrauss/reactJamie/blob/main/.claude/gehirn/offen.md',
@@ -69,6 +69,15 @@ describe('AdminTodoSection', () => {
     expect(title.style.textDecoration).toBe('line-through');
     expect(getByText('admin.todo.prFmt(pr=40)')).toBeTruthy();
     expect(getByText('admin.todo.doneTodayFmt(done=1)')).toBeTruthy();
+  });
+
+  it('shows where a point comes from (Gehirn or which research agent)', async () => {
+    vi.mocked(admin.getTodo).mockResolvedValue({ data: TODO });
+    const { container, findByText } = render(<AdminTodoSection />);
+    await findByText('CI wieder grün');
+    expect(row(container, 'B01').querySelector('[data-source]').textContent).toMatch(/^admin\.todo\.sources\.gehirn/);
+    expect(row(container, 'B04').querySelector('[data-source]').dataset.source).toBe('research-technik');
+    expect(row(container, 'B02').querySelector('[data-source]')).toBeNull();
   });
 
   it('no point left → „Alles erledigt“', async () => {
